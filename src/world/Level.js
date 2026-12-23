@@ -53,5 +53,5 @@ export class Level {
     const { sun, span } = this.lights, tx = (span * 2) / sun.shadow.mapSize.x * 4, d = U.uSunDir.value; // 텍셀 스냅으로 그림자 떨림 방지
     const x = Math.round(p.x / tx) * tx, y = Math.round(p.y / tx) * tx, z = Math.round(p.z / tx) * tx; sun.target.position.set(x, y, z); sun.position.set(x + d.x * 80, y + d.y * 80, z + d.z * 80); sun.target.updateMatrixWorld();
   }
-  dispose() { this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.isShaderMaterial || o.isSprite) o.material.dispose(); }); this.lights.sun.dispose(); this.physics.dispose(); }
+  dispose() { for (const e of this.entities) e.m?.dispose?.(); this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.isShaderMaterial || o.isSprite) o.material.dispose(); }); this.lights.sun.dispose(); this.physics.dispose(); }
 }
