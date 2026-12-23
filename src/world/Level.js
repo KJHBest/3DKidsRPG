@@ -315,7 +315,8 @@ export class Level {
     this.zone = z;
     const first = !z.seen;
     z.seen = true;
-    this.game.ui?.zone?.(z, first);
+    // 도는 기구가 구역 경계를 넘나들 때 같은 알림이 깜빡이지 않게, 처음 온 곳만 알린다
+    if (first || !this.game.player.mounted) this.game.ui?.zone?.(z, first);
     if (!first) return;
     this.game.audio.sfx('zone');
     this.game.addScore(50);

@@ -168,10 +168,6 @@ export class Game {
     this.ui.setWorld(def);
     this.ui.showHud();
     this.audio.music(id);
-    if (!this.debug) {
-      this.camera.yaw = (def.spawn.yaw ?? 0) + 0.7;
-      this.camera.pitch = 0.7;
-    }
     this._settle(2);
     await this.ui.fade(false);
     return def;
@@ -199,7 +195,7 @@ export class Game {
     this.player.spawn({ x: s.x, y: s.y ?? L.b.heightAt(s.x, s.z) ?? 0, z: s.z }, s.yaw ?? 0);
     this.player.respawns = 0;
     this.camera.yaw = s.yaw ?? 0;
-    this.camera.pitch = 0.42;
+    this.camera.pitch = s.pitch ?? 0.3;
     this.camera.snap(this.player, L.physics);
     L.updateLight(this.player.pos);
     L.nameCheckpoints(); // 경로가 살아 있는 레벨을 참조할 수 있으므로 this.level이 정해진 뒤에
