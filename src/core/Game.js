@@ -66,7 +66,7 @@ export class Game {
     if (this.debug || this.save.data.settings.quality || this.state !== 'play') return; this._low = this.fps < 28 ? this._low + dt : 0; if (this._low > 5) { this._low = -5; const n = { high: 'medium', medium: 'low' }[this.renderer.quality]; if (n) { this.renderer.setQuality(n); this.renderer.setView(this.renderer.scene, this.renderer.camera); if (this.level) this.renderer.setGrade(this.level.def.theme.grade); } }
   }
   tick(dt) {
-    this.time += dt; U.uTime.value += dt; const inp = this.input.poll(); this.lastInput = inp;
+    this.time += dt; U.uTime.value += dt; this.renderer.update(dt); const inp = this.input.poll(); this.lastInput = inp;
     if (inp.pressed.has('Escape')) this.state === 'play' ? this.pause() : this.state === 'pause' ? this.resume() : this.state === 'shop' ? this.closeShop() : 0; if (inp.pressed.has('KeyC') && this.state === 'play') this.toShop();
     if (this.level && (this.state === 'play' || this.state === 'clear')) {
       const n = Math.max(1, Math.ceil(dt / STEP - 1e-3)), h = dt / n, yaw = this.camera.yaw, s = Math.sin(yaw), c = Math.cos(yaw), busy = this.camera.cine || this.state === 'clear' || this.cutscene;

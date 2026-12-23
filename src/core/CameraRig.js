@@ -6,7 +6,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export class CameraRig {
   constructor() {
     this.cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 900);
-    this.yaw = 0; this.pitch = 0.42; this.dist = 10.5; this.curDist = 10.5; this.target = new THREE.Vector3(); this.manual = 0; this.shake = 0; this.cine = null; this.speed = 1;
+    this.yaw = 0; this.pitch = 0.42; this.dist = 9.8; this.curDist = 9.8; this.target = new THREE.Vector3(); this.manual = 0; this.shake = 0; this.cine = null; this.speed = 1;
     this.fovKick = 0;
   }
   snap(player, physics = null) { this.target.copy(player.pos); this.curDist = this.dist; this.cine = null; this.update(0, player, null, physics); }

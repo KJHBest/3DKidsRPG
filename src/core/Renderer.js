@@ -75,8 +75,9 @@ export class Renderer {
     if (this.bloom) { this.bloom.strength = this._bloom[0]; this.bloom.threshold = this._bloom[1]; }
   }
   flash(color, a) { this.final.uniforms.uFlash.value.set(color); this.final.uniforms.uFlashA.value = a; }
+  /** 섬광은 게임 시간으로 사그라든다 */
+  update(dt) { const f = this.final.uniforms.uFlashA; if (f.value > 0) f.value = Math.max(0, f.value - dt * 1.8); }
   render(dt) {
-    const f = this.final.uniforms.uFlashA; if (f.value > 0) f.value = Math.max(0, f.value - dt * 1.8);
     this.composer.render(dt);
   }
 }
