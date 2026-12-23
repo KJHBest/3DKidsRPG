@@ -49,17 +49,19 @@ const quad = () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 /** 호수 얼음: 방향키를 누르고 있으면 걷기보다 훨씬 빠르게 미끄러진다 */
 export class Skating {
-  constructor(b) {
+  /** rough: 눈이 깔려 미끄러지지 않는 자리 [[x,z]...] (낚시 구멍 둘레) */
+  constructor(b, rough = []) {
     const { LAKE } = L;
     const self = this;
     this.pos = new THREE.Vector3(LAKE.x, LAKE.y, LAKE.z);
+    this.snowy = (x, z) => rough.some((q) => Math.hypot(x - q[0], z - q[1]) < 4.4);
     this.speed = 0;
     this.far = 0;
     const glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthWrite: false });
     this.lines = new Stamps(b, quad(), glow, 150, 5);
     b.level.slips.push({
       y: LAKE.y,
-      contains: (x, z) => self.on && L.dist(x, z, LAKE) < LAKE.r,
+      contains: (x, z) => self.on && L.dist(x, z, LAKE) < LAKE.r && !self.snowy(x, z),
     });
     b.entity(this);
   }
@@ -78,7 +80,8 @@ export class Skating {
       const push = (v < 7.5 ? 5 : 14) * dt;
       if (
         (game.lastInput?.x || game.lastInput?.y || game.autopilot) &&
-        Math.cos(f) * p.vel.z + Math.sin(f) * p.vel.x > 0
+        Math.cos(f) * p.vel.z + Math.sin(f) * p.vel.x > 0 &&
+        !this.snowy(x, z)
       ) {
         p.externalV.x += Math.sin(f) * push;
         p.externalV.z += Math.cos(f) * push;

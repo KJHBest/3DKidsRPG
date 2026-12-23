@@ -257,7 +257,7 @@ export function buildLake(b, story) {
     ry: -0.9,
     name: '물놀이 요원',
     color: 'sky',
-    lines: ['솟는 분수 셋을 꽁꽁 얼려 봐!', '얼음 계단 꼭대기에 별조각이 있어!'],
+    lines: ['솟는 분수 셋을 꽁꽁 얼려 봐!', '얼음 계단 꼭대기에 별조각이 있어!', '배를 타고 작은 섬에 가면 아기가 있어!'],
   });
   b.sign({ x: X + 5.6, z: Z + 14.6, text: '여기서 방울을 타면 물길 꼭대기로!', icon: 'ride' });
   for (const [x, z, c, r] of [

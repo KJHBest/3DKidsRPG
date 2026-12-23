@@ -9,6 +9,9 @@ const isWide = () => innerWidth > innerHeight * 0.95;
 const _from = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _look = new THREE.Vector3();
+const _ray = new THREE.Raycaster();
+const SWING = 0.5; // 카메라가 좌우로 도는 폭
+const FRONT = 1.5; // 무지개 문에서 이만큼 앞에 선다(m)
 
 /** 주인공을 앞에서 가까이 비추는 카메라. 좌우로 천천히 돌고, 슬라임은 카메라를 보며 콩콩 뛴다 */
 class HeroCam {
@@ -17,37 +20,78 @@ class HeroCam {
     this.t = 0;
     this.hop = 0.8;
     const p = app.player;
-    this.base = this._openSide(p.facing + Math.PI);
+    const near = app.level.goal?.pos.distanceTo(p.pos) < 12; // 문에서 먼 곳이면 그 자리에서 축하한다
+    const goal = near ? app.level.goal : null;
+    const car = p.vehicle?.obj;
+    // 타고 온 것에서 내려 혼자 선다(조랑말 머리 뒤에 숨지 않게)
+    p.unmount();
+    p.dismount();
+    p.vel.set(0, 0, 0);
+    p.ride.set(0, 0, 0);
+    this.stand = p.pos.clone();
+    // 문을 비스듬히 지나면 슬라임이 고리에 파묻히거나 고리 뒤에 숨는다. 들어온 쪽 문 앞에 세우고 정면에서 비춘다
+    const sides = goal ? this._fronts(goal) : [p.facing + Math.PI, p.facing];
+    this.base = this._openSide(sides, goal, car);
+    if (car && goal) car.position.copy(goal.pos).lerp(_from.copy(this.stand).setY(goal.pos.y), -3); // 탈것은 문 뒤에 세워 둔다
     this.pos = app.camera.cam.position.clone();
     this.look = p.pos.clone();
   }
   get dist() {
     return isWide() ? 4.6 : 6.4;
   }
-  /** 벽에 막히지 않은 쪽을 고른다. 되도록 슬라임이 걸어온 쪽 */
-  _openSide(want) {
-    const physics = this.app.level.physics;
-    _from.copy(this.app.player.pos).setY(this.app.player.pos.y + 0.5);
-    let best = want;
-    let far = 0;
-    for (const off of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI]) {
-      const a = want + off;
-      _dir.set(Math.sin(a), 0.22, Math.cos(a)).normalize();
-      const hit = physics.raycast(_from, _dir, this.dist + 1, { staticOnly: true });
-      const d = hit ? hit.distance : 99;
-      if (d > this.dist + 0.5) return a;
-      if (d > far) {
-        far = d;
-        best = a;
+  /** 문 앞과 문 뒤의 방향. 슬라임이 있는 쪽이 먼저 */
+  _fronts(goal) {
+    const ry = goal.g.rotation.y;
+    const p = this.app.player.pos;
+    const front = (p.x - goal.pos.x) * Math.sin(ry) + (p.z - goal.pos.z) * Math.cos(ry) >= 0;
+    return front ? [ry, ry + Math.PI] : [ry + Math.PI, ry];
+  }
+  /** 벽도 나무도 가리지 않는 쪽을 고른다 */
+  _openSide(sides, goal, car) {
+    const things = this._things(goal, car);
+    for (const side of sides) {
+      if (goal) this.stand.set(goal.pos.x + Math.sin(side) * FRONT, 0, goal.pos.z + Math.cos(side) * FRONT);
+      for (const off of [0, 0.45, -0.45, 0.9, -0.9]) if (this._clear(side + off, things)) return side + off;
+    }
+    if (goal) this.stand.set(goal.pos.x + Math.sin(sides[0]) * FRONT, 0, goal.pos.z + Math.cos(sides[0]) * FRONT);
+    return sides[0];
+  }
+  /** 가까이에서 화면을 가릴 수 있는 것들 */
+  _things(goal, car) {
+    const list = [];
+    const { level, player } = this.app;
+    const skip = new Set([goal?.g, car, player.model.group, player.shadow]);
+    const walk = (o) => {
+      if (!o.visible || skip.has(o)) return;
+      if (o.isMesh && !o.material.transparent) list.push(o);
+      o.children.forEach(walk);
+    };
+    walk(level.scene);
+    return list;
+  }
+  /** 카메라가 좌우로 도는 동안 슬라임의 왼쪽·가운데·오른쪽이 모두 보이는가 */
+  _clear(a, things) {
+    for (const swing of [0, SWING, -SWING]) {
+      _dir.set(Math.sin(a + swing), 0.26, Math.cos(a + swing)).normalize();
+      for (const s of [0, 0.8, -0.8]) {
+        _from.set(this.stand.x + _dir.z * s, this.app.player.pos.y + 0.5, this.stand.z - _dir.x * s);
+        if (this.app.level.physics.raycast(_from, _dir, this.dist + 0.3, { staticOnly: true })) return false;
+        // 한쪽 면만 있는 물건도 잡히게 카메라 쪽에서 슬라임을 본다
+        _ray.set(_from.addScaledVector(_dir, this.dist), _look.copy(_dir).negate());
+        _ray.far = this.dist;
+        if (_ray.intersectObjects(things, false).length) return false;
       }
     }
-    return best;
+    return true;
   }
   update(dt) {
     const p = this.app.player;
     this.t += dt;
-    const a = this.base + Math.sin(this.t * 0.42) * 0.5;
+    const a = this.base + Math.sin(this.t * 0.42) * SWING;
     p.facing = a;
+    const slide = Math.min(1, dt * 4);
+    p.pos.x += (this.stand.x - p.pos.x) * slide;
+    p.pos.z += (this.stand.z - p.pos.z) * slide;
     if ((this.hop -= dt) <= 0 && p.onGround) {
       this.hop = 1.1;
       p.launch(7);
@@ -121,9 +165,9 @@ export class ClearScreen {
       <div class="clear-btns">${main}<div class="pair">${btn('지도', { tone: main ? 'mint' : 'sun', icon: icon('map'), attr: `data-act="map" ${main ? '' : 'data-focus'}` })}${btn('다시', { tone: 'cream', icon: icon('retry'), attr: 'data-act="restart"' })}</div></div></div>`;
     this.el.prepend(this.party.el);
     this.party.burst(110);
-    this._frame(true);
     this.cam = new HeroCam(this.ui.app);
     this._sequence(r, run);
+    this._frame(true); // 소식 글이 들어가 카드 높이가 정해진 다음에 잰다
   }
   hide() {
     this.run = this.cam = null;
@@ -143,7 +187,7 @@ export class ClearScreen {
     if (isWide()) return c.setViewOffset(W, H, W * 0.23, -H * 0.06, W, H);
     // 세로 화면: '클리어!' 글자와 카드 사이 한가운데
     const word = $(this.el, '.clear-word');
-    const gap = (word.offsetTop + word.offsetHeight + H - $(this.el, '.clear-card').offsetHeight) / 2;
+    const gap = (word.offsetTop + word.offsetHeight + $(this.el, '.clear-card').offsetTop) / 2 - H * 0.02;
     c.setViewOffset(W, H, 0, H / 2 - gap, W, H);
   }
 

@@ -16,6 +16,7 @@ export class VineSwing extends Thing {
     this.th = 0.5;
     this.v = 0;
     this.label = '덩굴 그네';
+    if (o.quest) this.mark = { icon: 'ride', label: this.label };
     this.cam = { dist: 13, pitch: 0.3, follow: 0 };
     this.g.rotation.y = o.ry ?? 0;
     this.arm = new THREE.Group();

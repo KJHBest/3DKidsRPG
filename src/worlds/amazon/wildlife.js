@@ -66,6 +66,7 @@ export class Snap extends Thing {
     this.halo = glowSprite(0xfff3a0, 5, 0.35);
     this.halo.position.y = 1.4;
     this.g.add(this.halo);
+    this.mark = { icon: 'camera', label: '숨은 동물' };
     b.entity(this);
   }
   update(dt, t, game) {
@@ -79,8 +80,13 @@ export class Snap extends Thing {
     const p = game.player;
     const close = this.near(game, this.k.r, 4) && p.state === 'play' && !game.busy;
     this.look = close ? this.look + dt : 0;
+    if (!close && !this.told && this.near(game, 16, 9)) {
+      this.told = true;
+      game.hint('snap', '바스락! 근처에 숨은 동물이 있어. 가까이 가면 찰칵!');
+    }
     if (this.look < 0.35) return;
     this.taken = true;
+    this.mark = null;
     this.pop = 1;
     this.halo.visible = false;
     game.renderer.flash(0xffffff, 0.75);

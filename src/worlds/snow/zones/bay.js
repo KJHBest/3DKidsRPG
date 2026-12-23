@@ -105,6 +105,9 @@ export function bay(b, R) {
     [62, -52],
   ])
     new IceLock(b, { x, z, link: 'poo' });
+  // 양쪽 자물쇠는 큰길의 불에서 멀다: 다른 속성으로 왔어도 바로 앞에서 다시 불이 된다
+  b.elementCoin('fire', -53, null, -45);
+  b.elementCoin('fire', 53, null, -45);
 
   // 별 2: 깨어난 푸우의 물보라를 타고 올라간다
   const h = poo.hole;

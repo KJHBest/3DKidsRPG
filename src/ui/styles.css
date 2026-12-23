@@ -1273,6 +1273,10 @@ input[type='range']::-moz-range-thumb {
   inset: 0;
   opacity: 0;
 }
+/* 전에 찾은 별은 처음부터, 이번에 찾은 별은 하나씩 튀어나온다 */
+.big-stars .got:not(.fresh) .ico + .ico {
+  opacity: 1;
+}
 .big-stars .pop .ico + .ico {
   opacity: 1;
   animation: gain 0.7s var(--boing);

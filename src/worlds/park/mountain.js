@@ -224,7 +224,7 @@ export function buildMountain(b) {
     ry: -0.5,
     name: '별 박사',
     color: 'galaxy',
-    lines: ['산꼭대기에 별똥별이 떨어졌어!', '걸어가도 되고 케이블카를 타도 돼!'],
+    lines: ['산꼭대기에 별똥별이 떨어졌어!', '걸어가도 되고 케이블카를 타도 돼!', '산길 중간쯤에서 삐약 소리가 났어!'],
   });
   b.sign({ x: 97, z: -51.8, ry: 0.3, text: '별똥별 열차 타는 곳! 고리가 두 개!', icon: 'ride' });
   T.many(

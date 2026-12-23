@@ -46,7 +46,7 @@ function land(b) {
 
 export default {
   id: 'castle',
-  name: '성곽 왕국',
+  name: '달빛 성곽',
   subtitle: '보름달 아래, 장미와 먹구름의 성',
   spawn: { x: 0, z: 157, yaw: 0 },
   killY: -14,

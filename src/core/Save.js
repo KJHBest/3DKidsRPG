@@ -7,7 +7,7 @@ const PARTS = ['color', 'hat', 'wings', 'face', 'back', 'trail'];
 const DEFAULT = () => ({
   score: 0, // 누적 점수(줄어들지 않음)
   coins: 0, // 상점에서 쓰는 지갑
-  worlds: {}, // id → {cleared, stars:[bool×3], bestScore, bestTime, quests:{id:true}, zones:{id:true}, perfect, allCoins}
+  worlds: {}, // id → {cleared, stars:[bool×3], bestScore, bestTime, quests:{id:true}, steps:{id:하다 만 개수}, zones:{id:true}, perfect, allCoins}
   owned: ['color:mint'],
   outfit: { color: 'mint', hat: null, wings: null, face: null, back: null, trail: null },
   // quality: 직접 고른 품질(null=자동), autoQuality: 자동으로 낮춘 결과(다음 접속의 시작 단계)
@@ -33,6 +33,7 @@ function cleanWorld(w) {
     bestScore: num(w.bestScore, 0),
     bestTime: num(w.bestTime, 0),
     quests: obj(w.quests),
+    steps: obj(w.steps),
     zones: obj(w.zones),
   };
 }

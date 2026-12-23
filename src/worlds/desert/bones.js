@@ -39,7 +39,13 @@ export function buildBones(b) {
       { x: -121, z: 31 },
       { x: -141, z: 24 },
       { x: -142, z: -3 },
-    ].map((o) => ({ ...o, find: 'bone', quest: 'bone', onDone: (game, toy, first) => first && dino.add(game) })),
+    ].map((o) => ({
+      ...o,
+      find: 'bone',
+      quest: 'bone',
+      mark: { icon: 'game', label: '빨간 X 자국' },
+      onDone: (game, toy, first) => first && dino.add(game),
+    })),
   );
   digSpots(
     b,

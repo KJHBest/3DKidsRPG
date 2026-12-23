@@ -195,7 +195,7 @@ export function buildEntrance(b) {
     ry: -0.6,
     name: '매표원 반짝이',
     color: 'yellow',
-    lines: ['반짝 놀이공원에 온 걸 환영해!', '별 전등 셋을 켜면 큰 불꽃놀이가 시작돼!'],
+    lines: ['반짝 놀이공원에 온 걸 환영해!', '별 전등 셋을 켜면 큰 불꽃놀이가 시작돼!', '퍼레이드 수레에 폴짝 올라타 봐!'],
   });
   T.many('pinwheel', [
     [-8.6, 141],

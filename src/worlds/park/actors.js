@@ -106,6 +106,7 @@ class ParadeFloat {
     const beat = Math.floor(this.on * 2);
     if (near && beat !== this.beat) game.audio.sfx('note', { n: [0, 2, 4, 7, 4, 2][beat % 6] });
     this.beat = beat;
+    if (near && this.on > 0.6) game.hint('parade', '퍼레이드 주인공이 됐어! 수레 위에서 조금만 더 놀자.');
     if (this.on > 7 && !this.done) {
       this.done = true;
       game.toast('퍼레이드 주인공은 나야 나!');

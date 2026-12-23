@@ -267,7 +267,7 @@ export function buildVillage(b) {
   }
   T.xylophone({ x: X + 17, z: Z + 10, ry: -Math.PI / 2 + 0.3, song: 'up', coins: 8 });
   b.ride.swing({ id: 'swing', quest: 'ride', label: '사탕 그네', x: X - 9, z: Z - 23, ry: 0.4, color: 0xff8fb8, trim: GOLD });
-  T.hideSeek({ x: X + 6, z: Z - 21, ry: 0.05, quest: null, bush: 0x6fc79a, berry: 0xff8fb8, title: '덤불 숨바꼭질' });
+  T.hideSeek({ x: X + 6, z: Z - 21, ry: 0.05, quest: 'game', bush: 0x6fc79a, berry: 0xff8fb8, title: '덤불 숨바꼭질' });
   T.flowerBed({ x: X + 24, z: Z - 8, flower: 'tulip', any: true });
   T.many('trampoline', [[X - 13, Z + 24]], { color: 0xb79bff });
   T.many(

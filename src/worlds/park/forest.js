@@ -32,6 +32,8 @@ class PeekGhost {
     const p = game.player.pos;
     const d = Math.hypot(p.x - this.home.x, p.z - this.home.z);
     if (!this.met && d < 4.6 && Math.abs(p.y - this.home.y) < 4) this.boo(game);
+    // 가까이 가면 지도에 나온다
+    if (!this.met && d < 24) this.mark ??= { icon: 'npc', label: '숨은 유령' };
     if (this.met) this.t += dt;
     const want = this.met ? 1 : d < 13 ? 0.34 + Math.sin(t * 3) * 0.1 : 0.2;
     this.up += (want - this.up) * (1 - Math.exp(-dt * (this.met ? 9 : 4)));
@@ -43,6 +45,7 @@ class PeekGhost {
   }
   boo(game) {
     this.met = true;
+    this.mark = null;
     game.audio.sfx('pop');
     game.audio.sfx('baby');
     game.toast('까꿍! 유령 친구를 찾았다!');
@@ -322,7 +325,7 @@ export function buildForest(b, story) {
       [-98, 6, -88],
     ],
   });
-  T.memory({ x: -122.5, z: -96.5, ry: 0.3, title: '비석 따라 밟기', need: 3 });
+  T.memory({ x: -122.5, z: -96.5, ry: 0.3, title: '비석 따라 밟기', need: 3, quest: 'game' });
   b.ride.swing({ id: 'treeswing', quest: 'ride', label: '삐걱 그네', x: -91.5, z: -68, ry: 1.2, color: 0x7a68b8, trim: 0xe8d4f6 });
   T.many(
     'crate',
@@ -365,7 +368,7 @@ export function buildForest(b, story) {
     ry: -0.6,
     name: '꼬마 마녀',
     color: 'grape',
-    lines: ['저택 촛대가 셋 다 꺼졌어. 불로 켜 줘!', '빗자루를 타면 하늘 고리를 지날 수 있어.'],
+    lines: ['저택 촛대가 셋 다 꺼졌어. 불로 켜 줘!', '빗자루를 타면 하늘 고리를 지날 수 있어.', '저택 뒤뜰에서 삐약 소리가 났어!'],
   });
   b.sign({ x: -92.4, z: -64.4, text: '숨은 유령에게 까꿍 해 봐!', icon: 'npc' });
   b.chest({ x: -149, z: -111, ry: 1.4, coins: 12 });

@@ -42,6 +42,7 @@ export function buildGully(b) {
   b.bounce({ x: -112, z: wind(-112) + 3, power: 19 });
   b.bounce({ x: -88, z: wind(-88) - 3, power: 19 });
   T.baby({ x: -137, z: wind(-137), color: 0x8ce8c4, hat: 0 });
+  b.sign({ x: -95.4, z: -19.6, ry: -0.3, text: '다리 밑 골짜기에서 삐약 소리가 나!', icon: 'baby' });
   T.many(
     'critter',
     [

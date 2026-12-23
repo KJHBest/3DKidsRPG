@@ -11,7 +11,14 @@ const KINDS = [
   ['황금 붕어', 0xffd34d, 1.4, 8],
 ];
 function rimGeo() {
+  // 구멍 둘레에 깔린 눈: 여기서는 미끄러지지 않고 서서 기다릴 수 있다
+  const snow = Array.from({ length: 22 }, (_, i) => {
+    const r = 3.7 + Math.sin(i * 2.3) * 0.32;
+    return new THREE.Vector2(Math.cos((i / 22) * Math.PI * 2) * r, Math.sin((i / 22) * Math.PI * 2) * r);
+  });
+  const patch = new THREE.ShapeGeometry(new THREE.Shape(snow)).rotateX(-Math.PI / 2);
   const out = [
+    LP.paint(patch, 0xeef4ff, { jitter: 0.02 }).translate(0, 0.03, 0),
     LP.paint(new THREE.CircleGeometry(1.15, 14).rotateX(-Math.PI / 2), 0x2f62b8, { jitter: 0.03 }).translate(
       0,
       0.05,

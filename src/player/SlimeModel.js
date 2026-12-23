@@ -799,7 +799,7 @@ export class SlimeModel {
     if (cat === 'wings')
       slot.sides = [1, -1].map((s) => {
         const side = new THREE.Group(),
-          hinge = itemMeshes(item);
+          hinge = itemMeshes(item, this.npc);
         side.scale.x = s;
         hinge.rotation.order = 'YXZ';
         side.add(hinge);
@@ -807,7 +807,7 @@ export class SlimeModel {
         return hinge;
       });
     else {
-      slot.inner = itemMeshes(item);
+      slot.inner = itemMeshes(item, this.npc);
       node.add(slot.inner);
     }
     this.slots[cat] = slot;

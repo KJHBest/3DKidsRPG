@@ -27,6 +27,7 @@ export function hill({ b, k, T, X, ride }) {
     repeat: true,
     link: 'finale',
     quest: 'cannon',
+    mark: { icon: 'sparkle', label: '불꽃놀이 단추' },
     hint: '빨간 단추를 밟으면 불꽃놀이 시작!',
   });
   // 언덕을 두른 불꽃 상자들

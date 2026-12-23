@@ -46,9 +46,23 @@ export function forest(b) {
     { hat: 'cone', scarf: 0x5fb8c8, seed: 42 },
     { hat: 'top', scarf: C.violet, seed: 43 },
   ].map((o) => snowman(o).std);
-  T.snowball({ x: -98, z: 104, quest: 'snowman', goal: { x: -103, z: 92.5, ry: 0.3, geo: family[0] } });
-  T.snowball({ x: -100, z: 116, quest: 'snowman', goal: { x: -112, z: 91.5, ry: 0.1, geo: family[1] } });
-  T.snowball({ x: -112, z: 124, quest: 'snowman', goal: { x: -121, z: 94, ry: -0.2, geo: family[2] } });
+  // 가까운 눈덩이는 더 빨리 자라서, 동그라미까지 곧장 굴려도 눈사람이 될 만큼 커진다
+  const roll = { quest: 'snowman', mark: { icon: 'game', label: '눈덩이' }, onDone: (game, toy) => (toy.found = true) };
+  const balls = [
+    T.snowball({ ...roll, x: -98, z: 104, grow: 0.08, goal: { x: -103, z: 92.5, ry: 0.3, geo: family[0] } }),
+    T.snowball({ ...roll, x: -100, z: 116, goal: { x: -112, z: 91.5, ry: 0.1, geo: family[1] } }),
+    T.snowball({ ...roll, x: -112, z: 124, goal: { x: -121, z: 94, ry: -0.2, geo: family[2] } }),
+  ];
+  // 아직 작은 채로 동그라미에 닿으면 왜 안 되는지 알려 준다
+  b.entity({
+    step(dt, game) {
+      for (const q of balls) {
+        const near = Math.hypot(q.pos.x - q.spot.x, q.pos.z - q.spot.z) < 2.1;
+        if (near && q.held <= 0 && q.R <= q.max * 0.8 && q.pos.distanceTo(game.player.pos) < 8)
+          game.hint('snow-small', '아직 조금 작아! 눈밭을 빙글 굴려서 더 크게 만들자.');
+      }
+    },
+  });
   T.hideSeek({ x: -102, z: 129, ry: Math.PI, bush: 0x5a9aa8, berry: 0xff6a5a, quest: 'play', color: 0x7fd4c8 });
 
   put(b, cabin({ door: 0xf0b24a, seed: 51 }), { x: -86, z: 96, ry: 0.5, s: 1.2, dy: -0.2 });

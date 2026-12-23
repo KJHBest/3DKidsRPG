@@ -143,7 +143,8 @@ export class Game {
     if (i <= 0 || WORLDS[i].free || this.params.has('unlock')) return true;
     let p = i - 1;
     while (p > 0 && WORLDS[p].free) p--;
-    return this.save.world(WORLDS[p].id).cleared;
+    // 이미 깬 세상은 앞 세상의 기록이 망가졌어도 잠그지 않는다
+    return this.save.world(WORLDS[p].id).cleared || this.save.world(id).cleared;
   }
   /** 클리어 뒤에 권할 다음 세상. 놀이공원은 순서에 끼지 않는다 */
   _nextWorld(id) {
@@ -161,6 +162,7 @@ export class Game {
     const meta = WORLDS.find((w) => w.id === id);
     await this.ui.fade(true, meta?.name);
     const def = await loadWorld(id);
+    if (meta) def.name = meta.name; // 지도·커튼·클리어 화면이 모두 같은 이름을 쓴다
     this._leave();
     this.loadLevel(def);
     if (!this.debug) await this._warmUp();
@@ -341,13 +343,16 @@ export class Game {
   onQuest(q) {
     this.guide?.busy();
     this.ui.questProgress?.(q);
-    if (!q.done) {
-      this.audio.sfx('tick');
-      return;
-    }
     const L = this.level;
     const w = this.save.world(L.def.id);
+    if (!q.done) {
+      this.audio.sfx('tick');
+      (w.steps ??= {})[q.id] = q.n; // 나갔다 와도 이어서 할 수 있게
+      this.save.write();
+      return;
+    }
     w.quests[q.id] = true;
+    if (w.steps) delete w.steps[q.id];
     this.audio.sfx('quest');
     this.player.model.emote('happy');
     this.toast(`${q.title} 완료!`);

@@ -23,17 +23,16 @@ const puck = () =>
 
 function ice(b) {
   const T = b.toy;
-  new Skating(b);
-  new Footprints(b);
-  T.kit.boot();
-  T.kit.add(new Curling(T.kit, T.kit.at({ x: X + 6, z: Z + 26, ry: 0.35, quest: 'play' })));
-  for (const [x, z, ry, first] of [
+  const holes = [
     [X - 20, Z - 16, 0.5, 0],
     [X - 10, Z - 24, -0.4, 1],
     [X - 25, Z - 5, 1.4, 2],
-  ]) {
-    T.kit.add(new IceFishing(T.kit, T.kit.at({ x, z, ry, first })));
-  }
+  ];
+  new Skating(b, holes);
+  new Footprints(b);
+  T.kit.boot();
+  T.kit.add(new Curling(T.kit, T.kit.at({ x: X + 6, z: Z + 26, ry: 0.35, quest: 'play' })));
+  for (const [x, z, ry, first] of holes) T.kit.add(new IceFishing(T.kit, T.kit.at({ x, z, ry, first })));
   T.ball({ x: X - 14, z: Z + 14, geo: puck(), r: 0.75, bounce: 0.4, roll: 0.16, leash: 60 });
   T.goalNet({ x: X - 27, z: Z + 17, ry: 1.9, keeper: true, w: 6 });
   const mates = [

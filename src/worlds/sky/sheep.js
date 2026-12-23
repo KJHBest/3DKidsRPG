@@ -69,7 +69,7 @@ class CloudSheep extends Toy {
     this.t = fx(1, 3);
     this.phase = fx(0, 3);
     this.sq = new Spring(200, 9);
-    this.mark = { icon: 'baby', label: '구름양' };
+    this.mark = { icon: 'leaf', label: '구름양' };
   }
   /** 가장 가까운 열린 문 */
   _gate() {

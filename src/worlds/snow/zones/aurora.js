@@ -92,7 +92,11 @@ export function aurora(b, sky) {
       coins: 5,
       quest: 'aurora',
       hint: '빛 북이야! 위에서 콩 뛰면 하늘 색이 바뀐대.',
-      onBeat: (game, toy) => painter.paint(p, game, toy.aim),
+      mark: { icon: 'game', label: '빛 북' },
+      onBeat: (game, toy) => {
+        toy.found = true; // 지도: 이미 울린 북
+        painter.paint(p, game, toy.aim);
+      },
     });
   });
   const swings = b.ride.swingRide({

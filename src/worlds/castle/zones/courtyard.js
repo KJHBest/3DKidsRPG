@@ -184,7 +184,7 @@ export function courtyard({ b, k, T, ride }) {
     ],
     { look: 'barrel' },
   );
-  T.xylophone({ x: -22, z: -62, ry: 1.2, song: 'star', quest: 'ball' });
+  T.xylophone({ x: -22, z: -62, ry: 1.2, song: 'star', quest: 'ball', mark: { icon: 'music', label: '별 노래 실로폰' } });
   T.many('critter', [[20, -60]], { kind: 'mouse' });
   b.npc({
     x: 6,
@@ -195,6 +195,7 @@ export function courtyard({ b, k, T, ride }) {
     lines: [
       '성 안마당에 온 걸 환영해!',
       '왼쪽은 마법사 탑, 오른쪽은 달빛 무도회장이야.',
+      '아기 슬라임이 종탑 꼭대기에 올라갔어! 방방이를 타고 통통 올라가 봐.',
       '큰 성 문은 불길로 막혔어. 물 슬라임이 되면 끌 수 있어!',
     ],
   });

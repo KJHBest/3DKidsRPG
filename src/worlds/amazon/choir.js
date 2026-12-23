@@ -59,6 +59,7 @@ class Singer extends Thing {
       pop: 0,
     });
     this.aim = this.pos.clone().setY(this.pos.y + 1);
+    this.mark = { icon: 'music', label: '졸고 있는 개구리' };
     this.body = new THREE.Group();
     this.body.rotation.y = Math.atan2(choir.x - at[0], choir.z - at[1]);
     this.g.add(this.body);
@@ -87,6 +88,7 @@ class Singer extends Thing {
       return;
     }
     this.sing = true;
+    this.mark = null;
     this.choir.join(game, this);
   }
   update(dt, t, game) {

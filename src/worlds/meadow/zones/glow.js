@@ -158,7 +158,7 @@ export function buildGlow(b) {
     name: '반짝이',
     color: 'grape',
     outfit: { hat: 'flower' },
-    lines: ['여기는 늘 저녁이라 반딧불이 날아다녀.', '빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!'],
+    lines: ['여기는 늘 저녁이라 반딧불이 날아다녀.', '빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!', '숲 쪽 버섯 계단 위에서 삐약 소리가 나!'],
   });
   b.checkpoint({ x: 87, z: -99.6, name: '반딧불 골짜기' });
   b.enemy({ x: 100, z: -124, range: 3, color: 0x7c9be0 });

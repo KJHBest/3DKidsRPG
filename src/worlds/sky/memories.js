@@ -129,6 +129,15 @@ const tent = () =>
       [2.7, 0.2, 0xb79bff],
     ].flatMap(([x, z, c]) => [cyl(0.03, 0.03, 2, 4, 0xffffff).translate(x, 0, z), ico(0.5, 1, c).translate(x, 2.4, z)]),
   ]);
+const LABEL = {
+  meadow: '초원의 추억',
+  desert: '사막의 추억',
+  snow: '눈 나라의 추억',
+  amazon: '버섯 숲의 추억',
+  volcano: '화산의 추억',
+  castle: '성의 추억',
+  park: '놀이공원의 추억',
+};
 const MODEL = { meadow: windmill, desert: pyramid, snow: snowman, amazon: jungle, volcano, castle, park: tent };
 const GLOW = {
   meadow: 0xa8f08a,
@@ -144,6 +153,7 @@ class Memory extends Toy {
   constructor(kit, o, ring) {
     super(kit, o, { size: 5, aimY: 2 });
     this.ring = ring;
+    this.mark = { icon: 'sparkle', label: LABEL[o.world] };
     this.awake = false;
     this.k = 0;
     this.w = new Spring(120, 7);
@@ -173,6 +183,7 @@ class Memory extends Toy {
     const p = game.player;
     if (this.awake || p.state !== 'play' || p.mounted || !p.onGround || this.flat(p.pos) > 5.4 || !this.level_(p, -1, 3)) return;
     this.awake = true;
+    this.mark = null;
     this.w.v = 5;
     game.audio.sfx('star');
     this.kit.note(this.ring.n * 2);

@@ -236,7 +236,9 @@ export class Dig extends Thing {
         knob(0.2, -0.85, 0, 0.3),
       ]),
     );
-    this.cull = false;
+    // 화면이 다른 곳을 비추는 사이에 다 파도 뼈가 멈추지 않게
+    this.cull = this.off = false;
+    this.farSwitch?.set(false);
   }
   update(dt, t, game) {
     if (this.active) {

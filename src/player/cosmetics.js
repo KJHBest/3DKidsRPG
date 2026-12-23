@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import * as LP from '../gfx/lowpoly.js';
 import { getMat, patch } from '../gfx/materials.js';
+import { shareGeometry } from '../gfx/detail.js';
 
 export const CATALOG = {
   color: [
@@ -2905,10 +2906,12 @@ export function buildItem(cat, id, fit = null) {
 }
 const NO_SHADOW = ['softglow', 'glow', 'visor', 'visorPink', 'jet', 'comet'];
 /** 파트들을 메시 묶음으로. 지오메트리·재질은 공유하므로 dispose 하지 말 것 */
-export function itemMeshes(item) {
+export function itemMeshes(item, npc = false) {
   const g = new THREE.Group();
   for (const p of item.parts) {
-    const m = new THREE.Mesh(p.geo, cosMat(p.mat));
+    // 먼 이웃의 옷은 월드가 그릴 범위를 줄인다. 같은 옷을 입은 주인공까지 사라지지 않게 이웃용은 따로 둔다
+    const geo = npc && !p.geo.index ? (p.npcGeo ??= shareGeometry(p.geo)) : p.geo;
+    const m = new THREE.Mesh(geo, cosMat(p.mat));
     m.castShadow = !NO_SHADOW.includes(p.mat);
     if (p.at) m.position.set(...p.at);
     if (p.name) g.userData[p.name] = m;

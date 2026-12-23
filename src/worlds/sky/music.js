@@ -109,7 +109,7 @@ function gramophone(b) {
 export function buildMusic(b) {
   b.toy.kit.boot();
   const kit = b.toy.kit;
-  kit.add(new NoteRing(kit, { r: 16.5, w: 4, n: 8, song: true, base: 0, quest: 'song' }));
+  kit.add(new NoteRing(kit, { r: 16.5, w: 4, n: 8, song: true, base: 0, quest: 'song', mark: { icon: 'music', label: '작은 별 건반' } }));
   kit.add(new NoteRing(kit, { r: 27, w: 3, n: 32, base: 0 }));
   gramophone(b);
   const at = (a, r) => ({ x: C.x + Math.cos(a) * r, z: C.z + Math.sin(a) * r });
@@ -172,7 +172,7 @@ export function buildMusic(b) {
     name: '지휘자 도레',
     color: 'pink',
     outfit: { hat: 'headphones' },
-    lines: ["음표가 떠 있는 건반을 차례로 밟으면 '작은 별'이 돼!", '바깥 고리는 한 바퀴 빙 돌아 봐. 음이 점점 높아져!'],
+    lines: ["음표가 떠 있는 건반을 차례로 밟으면 '작은 별'이 돼!", '바깥 고리는 한 바퀴 빙 돌아 봐. 음이 점점 높아져!', '서쪽 끝에서 아기 슬라임이 노래하고 있어. 들려?'],
   });
   b.checkpoint({ x: -93, z: 66, name: '음악 행성' });
   b.chest({ x: -122, z: 119.5, ry: Math.PI, coins: 10 });

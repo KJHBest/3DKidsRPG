@@ -123,6 +123,7 @@ class Carrot extends Toy {
 class Cart extends Toy {
   constructor(kit, o) {
     super(kit, o, { size: 3 });
+    this.mark = { icon: 'leaf', label: '당근밭' };
     const wood = 0xb9814f;
     this.part(
       merge([

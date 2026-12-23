@@ -179,6 +179,7 @@ try {
     }
   }
   if (!args.includes('--no-reach')) {
+    await b.page.evaluate((id) => window.__game.test.load(id), id); // 화면을 재다가 무지개 문에 닿아 클리어됐을 수 있으니 새로 시작
     const c = await b.page.evaluate(coinCheck);
     check(!c.bad.length, `코인 닿기 ${c.total}개: 걸어서 ${c.walk}, 놀이기구 길 ${c.ride}, 못 닿음 ${c.bad.length}`, '못 닿음 0');
     for (const at of c.bad.slice(0, 20)) console.log(`        코인 [${at.join(', ')}]`);

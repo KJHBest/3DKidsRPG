@@ -191,7 +191,15 @@ export class Level {
     const far = (this.def.cullEntity ?? 130) * this.view;
     const { mounted, vehicle } = this.game.player;
     for (const e of this.entities) {
-      if (e.cull === false || !e.g?.isObject3D) continue;
+      if (!e.g?.isObject3D) continue;
+      if (e.cull === false) {
+        // 멀어서 꺼져 있던 사이에 '숨기지 않음'으로 바뀐 것은 다시 켠다
+        if (e.farSwitch?.off) {
+          e.off = false;
+          e.farSwitch.set(false);
+        }
+        continue;
+      }
       // 지금 타고 있는 것은 출발한 자리에서 아무리 멀어져도 숨기지 않는다
       if (e === vehicle || (mounted && (e === mounted || e.m === mounted))) {
         e.off = false;

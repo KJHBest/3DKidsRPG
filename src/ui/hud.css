@@ -602,6 +602,10 @@
 .ride-label .ico {
   font-size: 1.9rem;
 }
+/* 말풍선이 뜬 동안에는 이름표가 겹치지 않게 내리기 버튼만 남긴다 */
+.talk .ride-label {
+  display: none;
+}
 .ride-exit {
   display: flex;
   align-items: center;

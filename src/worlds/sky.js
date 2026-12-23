@@ -112,11 +112,11 @@ export default {
 function buildQuests(b) {
   b.quest({ id: 'ride', title: '놀이기구 4가지 타기', icon: 'ride', need: 4, reward: 30 });
   b.quest({ id: 'baby', title: '아기 슬라임 5마리 찾기', icon: 'baby', need: 5, reward: 30 });
-  b.quest({ id: 'sheep', title: '구름양 5마리 몰아넣기', need: 5, reward: 25 });
-  b.quest({ id: 'memory', title: '일곱 세상 추억 깨우기', need: 7, reward: 30 });
+  b.quest({ id: 'sheep', title: '구름양 5마리 몰아넣기', icon: 'leaf', need: 5, reward: 25 });
+  b.quest({ id: 'memory', title: '일곱 세상 추억 깨우기', icon: 'sparkle', need: 7, reward: 30 });
   b.quest({ id: 'play', title: '놀이 3가지 이기기', icon: 'game', need: 3, reward: 30 });
-  b.quest({ id: 'song', title: "건반을 밟아 '작은 별' 연주", reward: 20 });
-  b.quest({ id: 'mochi', title: '달토끼와 떡 찧기', reward: 20 });
+  b.quest({ id: 'song', title: "건반을 밟아 '작은 별' 연주", icon: 'music', reward: 20 });
+  b.quest({ id: 'mochi', title: '달토끼와 떡 찧기', icon: 'sparkle', reward: 20 });
   const Z = (id, name, x, z, r, color, y) => b.zone({ id, name, x, z, r, color, y, dy: 22 });
   Z('ranch', '구름 목장', 0, 136, 56, 0x8fe0c4, 0);
   Z('village', '별 마을', 0, 28, 53, 0xffd66e, 6);

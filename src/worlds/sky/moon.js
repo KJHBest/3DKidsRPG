@@ -181,7 +181,7 @@ export function buildMoon(b) {
   rockTower(b);
   rocket(b);
   moonPlay(b);
-  b.toy.kit.add(new MochiMill(b.toy.kit, b.toy.kit.at({ x: 114, z: 88, ry: Math.PI, quest: 'mochi' })));
+  b.toy.kit.add(new MochiMill(b.toy.kit, b.toy.kit.at({ x: 114, z: 88, ry: Math.PI, quest: 'mochi', mark: { icon: 'sparkle', label: '달떡 절구' } })));
   const [h1, h2] = [igloo(0xff9f8a), igloo(0x7fb8ff)];
   [
     [h1, 97.5, 98, 0.9, 1],
@@ -278,7 +278,7 @@ export function buildMoon(b) {
     name: '달토끼 절미',
     color: 'milk',
     outfit: { hat: 'bunny' },
-    lines: ['달에서는 몸이 깃털처럼 가벼워!', '노란 단추 위에서 폴짝폴짝 뛰어서 떡을 찧어 줘.'],
+    lines: ['달에서는 몸이 깃털처럼 가벼워!', '노란 단추 위에서 폴짝폴짝 뛰어서 떡을 찧어 줘.', '동쪽 언덕 위에서 아기 목소리가 들렸어!'],
   });
   b.checkpoint({ x: 104, z: 65.6, name: '달나라' });
   b.heart(134, undefined, 37.4);

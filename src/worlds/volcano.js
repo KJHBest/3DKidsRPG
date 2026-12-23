@@ -67,7 +67,7 @@ export default {
     b.quest({ id: 'game', title: '미니게임 3개 이기기', need: 3, reward: 30, icon: 'game' });
     b.quest({ id: 'forge', title: '거대 모루에서 별 만들기', reward: 15, icon: 'star' });
     b.quest({ id: 'tickle', title: '엄마 화산 간지럽히기', reward: 15, icon: 'star' });
-    b.quest({ id: 'lamp', title: '재의 숲 등불 모두 켜기', reward: 20, icon: 'flag' });
+    b.quest({ id: 'lamp', title: '재의 숲 등불 6개 모두 켜기', reward: 20, icon: 'flag' });
 
     beach(b, T, play);
     village(b, T, play);

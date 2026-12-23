@@ -265,8 +265,9 @@ export class UI {
       !a.camera.cine &&
       !a.cutscene &&
       !a.player.mounted &&
-      a.player.onGround &&
+      (a.player.onGround || p.late > 4) && // 튀는 북 위처럼 땅에 닿지 않는 곳에서도 언젠가는 띄운다
       !this.busy;
+    if (a.state === 'play') p.late = (p.late ?? 0) + dt;
     if (!calm || this.hud.playing || this.hud.bossOn || this.hud.titleT > 0) return;
     if ((p.t -= dt) > 0) return;
     this.parties.shift();

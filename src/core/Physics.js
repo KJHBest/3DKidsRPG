@@ -9,6 +9,9 @@ const _v = new THREE.Vector3(),
 const _box = new THREE.Box3(),
   _ray = new THREE.Ray(),
   _inv = new THREE.Matrix4();
+const _tris = []; // 닿았을지 모르는 삼각형(재사용)
+const REACH = 0.3; // 한 번에 밀려나며 새로 닿을 수 있는 거리
+const PUSHES = 6; // 한 번에 밀어내는 최대 횟수
 
 /** 이 거리 안의 동적 콜라이더만 매 스텝 갱신하고 검사한다 (먼 것은 가끔만) */
 const NEAR = 48;
@@ -140,7 +143,12 @@ export class Physics {
     return f && f.distanceToSquared(pos) < (NEAR - 10 - r) ** 2 && r < NEAR - 10 ? this.near : this.dynamics;
   }
 
+  /**
+   * 닿은 삼각형 가운데 가장 깊이 파고든 것부터 밀어낸다. 순서 없이 밀면 비탈의 옆 조각 모서리가 벽처럼 걸려서
+   * 올라갈 수 있는 비탈에서도 방향에 따라 발이 막힌다
+   */
   _collide(bvh, center, r, onHit) {
+    let n = 0;
     bvh.shapecast({
       intersectsBounds: (b) => {
         _box.copy(b).expandByScalar(r);
@@ -148,16 +156,30 @@ export class Physics {
       },
       intersectsTriangle: (tri) => {
         tri.closestPointToPoint(center, _c);
-        _d.subVectors(center, _c);
-        const dist = _d.length();
-        if (dist >= r) return false;
-        if (dist > 1e-6) _n.copy(_d).divideScalar(dist);
-        else tri.getNormal(_n);
-        center.addScaledVector(_n, r - dist);
-        onHit(_n);
+        if (_c.distanceToSquared(center) >= (r + REACH) ** 2) return false;
+        const t = (_tris[n++] ??= new THREE.Triangle());
+        t.a.copy(tri.a);
+        t.b.copy(tri.b);
+        t.c.copy(tri.c);
         return false;
       },
     });
+    for (let k = 0; k < PUSHES; k++) {
+      let hit = null;
+      let best = r - 1e-5;
+      for (let i = 0; i < n; i++) {
+        const dist = _tris[i].closestPointToPoint(center, _c).distanceTo(center);
+        if (dist >= best) continue;
+        best = dist;
+        hit = _tris[i];
+        _d.copy(_c);
+      }
+      if (!hit) return;
+      if (best > 1e-6) _n.subVectors(center, _d).divideScalar(best);
+      else hit.getNormal(_n);
+      center.addScaledVector(_n, r - best);
+      onHit(_n);
+    }
   }
   /** 구를 충돌체 밖으로 밀어낸다. 반환: 접촉 목록 [{normal, collider|null}] (매 호출 재사용됨) */
   collideSphere(pos, r) {

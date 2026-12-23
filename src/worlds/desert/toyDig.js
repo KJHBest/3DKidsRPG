@@ -48,6 +48,10 @@ class DigSpot extends Toy {
     this.back = 0;
     this.sq = new Spring(260, 10);
   }
+  /** 이미 파낸 곳(지도가 읽는다) */
+  get found() {
+    return !this.first;
+  }
   hit(el, game) {
     this.dig(game);
   }

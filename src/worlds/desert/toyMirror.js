@@ -6,6 +6,7 @@ import { C, at } from './geo.js';
 
 const STEP = Math.PI / 4;
 const EYE = 2.1; // 빛이 지나가는 높이
+const MARK = { icon: 'game', label: '빛의 거울' };
 
 const standGeo = () =>
   LP.merge([
@@ -46,6 +47,11 @@ class Mirror extends Toy {
     this.cool = 0;
     this.sq = new Spring(160, 6);
     this.pose();
+  }
+  /** 지도에는 지금 돌려야 할 거울만 보인다 */
+  get mark() {
+    const { done, list } = this.line;
+    return !done && list.find((m) => m.k !== 0) === this ? MARK : null;
   }
   get angle() {
     return this.o.to - this.k * STEP;

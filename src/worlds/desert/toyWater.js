@@ -8,6 +8,7 @@ const HALF = Math.PI / 2;
 const R = 2.3;
 const DRY = 0x8c5f4c;
 const WET = 0x58d8e8;
+const MARK = { icon: 'game', label: '물길 돌판' };
 
 /** 돌판. kind 'corner' 는 북(-Z)과 동(+X)을, 'line' 은 북과 남을 잇는다 */
 const plateGeo = () => {
@@ -65,6 +66,11 @@ class ChannelTile extends Toy {
     this.sq = new Spring(200, 9);
     this.cool = 0;
     this.pose();
+  }
+  /** 지도에는 지금 돌려야 할 돌판만 보인다 */
+  get mark() {
+    const { done, tiles } = this.line;
+    return !done && tiles.find((t) => !t.fits) === this ? MARK : null;
   }
   get fits() {
     return this.o.kind === 'line' ? this.turn % 2 === 0 : this.turn % 4 === 0;

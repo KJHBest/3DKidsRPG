@@ -89,7 +89,7 @@ export function ballroom({ b, k, T, X, ride }) {
   hall(b, k);
   feast(k, T);
   X.waltz({ x, y: Y, z: z + 13, depth: 13, quest: 'ball' });
-  T.pianoTiles({ x, y: Y, z: z - r + 6, song: 'bell', quest: 'ball', title: '오르간 연주' });
+  T.pianoTiles({ x, y: Y, z: z - r + 6, song: 'bell', quest: 'ball', title: '오르간 연주', mark: { icon: 'music', label: '달빛 오르간' } });
   T.photoSpot({ x: x - 16, y: Y, z: z + 13, ry: -0.9, friends: [0xff9ac0, 0xffd86a, 0x9fd0ff] });
   const lights = ride.swingRide({
     id: 'chandelier',

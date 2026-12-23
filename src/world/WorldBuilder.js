@@ -636,9 +636,13 @@ export class WorldBuilder {
    */
   quest(o) {
     const q = { need: 1, reward: 20, n: 0, done: false, ...o };
-    if (this.game.save.world(this.level.def.id).quests[q.id]) {
+    const w = this.game.save.world(this.level.def.id);
+    if (w.quests[q.id]) {
       q.n = q.need;
       q.done = true;
+    } else {
+      // 하다 만 만큼 이어서 한다. 마지막 하나는 이 자리에서 해내야 하므로 need보다 작게
+      q.n = Math.min(q.need - 1, Math.max(0, Math.floor(+w.steps?.[q.id] || 0)));
     }
     this.level.quests.push(q);
     return q;

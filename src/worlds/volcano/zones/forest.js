@@ -19,6 +19,7 @@ export function forest(b, T) {
       '불 슬라임으로 등불 여섯 개를 모두 켜 줄래?',
       '쉿! 덤불 친구들이 숨바꼭질 중이야.',
       '큰 나무 옆 방울을 타면 나무집에 올라갈 수 있어!',
+      '나무집에서 아기 목소리가 들렸어.',
     ],
   });
   const y = b.heightAt(TREE.x, TREE.z) ?? 8;
@@ -43,7 +44,7 @@ export function forest(b, T) {
   b.ride.swing({ id: 'swing2', label: '불꽃 그네', x: 134, z: 152, ry: -Math.PI / 2, color: 0x6e4854, trim: 0x58e6bd });
   const hide = T.hideSeek({ x: 128, z: 128, ry: 0, quest: 'game', n: 8, need: 4, time: 60, bush: 0xc8425e, berry: 0xffd06a, title: '불꽃 덤불 숨바꼭질' });
   mixBushes(hide, [null, LP.place(SPIKE.forest(1.9, 3), {}), leafPile(), LP.place(LP.rock(0.8, 0x5a4058, { seed: 4, top: 0xc8644c }), { y: 0.35 })]);
-  T.many(
+  const lanterns = T.many(
     'lantern',
     [
       [107, 140],
@@ -60,6 +61,9 @@ export function forest(b, T) {
       look: 'lantern',
     },
   );
+  // 아직 안 켠 등불만 지도에 보여 준다
+  const unlit = { icon: 'fire', label: '꺼진 등불' };
+  b.animate(() => lanterns.forEach((l) => (l.mark = l.lit ? null : unlit)));
   T.firework({ x: 118, z: 164, id: 'woodfire' });
   b.elementCoin('fire', 104, null, 137);
   b.elementCoin('fire', 122, null, 158);

@@ -1,4 +1,5 @@
 // 초원에서만 되는 놀이 3: 양몰이. 뒤에서 살살 다가가면 앞으로 총총. 우리에 넣으면 한 마리 성공
+import * as THREE from 'three';
 import { Spring, Toy, clamp, wrap } from '../../../world/toys/kit.js';
 import { sheep } from '../model/creatures.js';
 
@@ -131,5 +132,6 @@ export function sheepHerd(b, pen, list) {
     ...pen,
     gate: { x: pen.x + Math.sin(pen.ry) * (pen.d / 2 + 0.8), z: pen.z + Math.cos(pen.ry) * (pen.d / 2 + 0.8) },
   };
+  b.entity({ pos: new THREE.Vector3(pen.x, b.heightAt(pen.x, pen.z), pen.z), mark: { icon: 'home', label: '양 우리' }, update() {} });
   return list.map(([x, z, color], i) => kit.add(new Sheep(kit, kit.at({ x, z, color, i, ry: i * 1.4 }), p)));
 }

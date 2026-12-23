@@ -246,7 +246,7 @@ export function buildStage(b, story) {
   );
   T.drum({ x: -11, z: -137, n: 0, color: 0xa884dc });
   T.drum({ x: -13.4, z: -134.6, n: 4, color: 0xff8fb8 });
-  T.coinRush({ x: -16, z: -123, ry: Math.PI / 2 + 0.3 });
+  T.coinRush({ x: -16, z: -123, ry: Math.PI / 2 + 0.3, quest: 'game' });
   T.many('pinwheel', [
     [-7.6, -118],
     [7.6, -118],
