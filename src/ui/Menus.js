@@ -14,7 +14,7 @@ const tile = (label, ic, act, tone, extra = '') =>
 // ── 소리 끄기 · 크게 보기 (타이틀과 일시정지에서 함께 쓴다) ─────
 const isMuted = (ui) => {
   const s = ui.app.save.data.settings;
-  return s.music === 0 && s.sfx === 0;
+  return s.music === 0 && s.sfx === 0 && s.voice === 0;
 };
 export const muteBtn = () =>
   iconBtn('소리 끄기', '', { tone: 'cream', cls: 'b-mute', attr: 'data-act="mute" data-sfx="none"' });
@@ -42,10 +42,11 @@ export function toggleMute(ui) {
     const back = s.unmute ?? {};
     s.music = back.music || 0.6;
     s.sfx = back.sfx || 0.8;
+    s.voice = back.voice || 1;
     delete s.unmute;
   } else {
-    s.unmute = { music: s.music, sfx: s.sfx };
-    s.music = s.sfx = 0;
+    s.unmute = { music: s.music, sfx: s.sfx, voice: s.voice };
+    s.music = s.sfx = s.voice = 0;
   }
   ui.app.audio.setVolumes();
   ui.app.save.write();
@@ -97,6 +98,7 @@ export function openRetry(ui) {
 }
 
 // ── 설정 ─────────────────────────────────────────────
+const SAMPLE = ['몽글 촌장', '어서 와, 말랑이! 무지개가 와장창 깨졌단다.'];
 const QUALITY = [
   ['', '자동'],
   ['low', '가볍게'],
@@ -118,7 +120,7 @@ export function openSettings(ui) {
   const S = () => g.save.data.settings;
   const box = panel(
     '설정',
-    `${slider('music', '음악', 'music', 0, 1)}${slider('sfx', '효과음', 'sound', 0, 1)}${slider('camSpeed', '둘러보기 빠르기', 'camera', 0.4, 2)}
+    `${slider('music', '음악', 'music', 0, 1)}${slider('sfx', '효과음', 'sound', 0, 1)}${slider('voice', '목소리', 'npc', 0, 1)}${slider('camSpeed', '둘러보기 빠르기', 'camera', 0.4, 2)}
     <div class="row"><i>${icon('text')}</i><span>글씨</span>${seg('text', '글씨 크기', TEXT)}</div>
     <div class="row"><i>${icon('sparkle')}</i><span>그림</span>${seg('quality', '그래픽 품질', QUALITY)}</div>
     <button type="button" class="danger" data-act="wipe">저장한 모험 모두 지우기</button>`,
@@ -152,6 +154,7 @@ export function openSettings(ui) {
     r.addEventListener('change', () => {
       g.save.write();
       if (k === 'sfx') ui.sfx('coin');
+      if (k === 'voice') g.audio.voice.say(...SAMPLE); // 바꾼 크기를 바로 들려준다
     });
   }
   paint();

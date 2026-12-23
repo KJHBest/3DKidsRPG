@@ -1,4 +1,5 @@
 // 말풍선: 한 글자씩, 한 줄씩. 누르거나 Enter로 넘기고 가만두면 저절로 넘어간다. 게임은 멈추지 않는다.
+// 음성이 있는 대사는 말이 끝날 때까지 기다린다.
 import { el, $, esc, replay, forTouch } from './dom.js';
 import { icon, slimeIcon } from './icons.js';
 
@@ -44,6 +45,8 @@ export class Speech {
     this.src = src;
     this.raw = raw;
     this.leaving = false;
+    this.name = name ?? '';
+    this.spoken = lines; // 음성은 바꾸기 전의 글로 찾는다
     this.lines = lines.map((l) => forTouch(l, this.hud.ui.touch.on));
     this.i = 0;
     $(this.el, '.face').innerHTML = portrait(name);
@@ -56,6 +59,9 @@ export class Speech {
     this.shown = 0;
     this.hold = 0;
     this.text = this.lines[this.i] ?? '';
+    const { voice } = this.hud.ui.app.audio;
+    this.voice = voice.say(this.name, this.spoken[this.i]);
+    voice.prepare(this.name, this.spoken[this.i + 1]);
     $(this.el, 'p').innerHTML = '';
     this.el.classList.toggle('last', this.i >= this.lines.length - 1);
     this.el.classList.remove('done');
@@ -90,22 +96,30 @@ export class Speech {
     const n = this.text.length;
     if (this.shown < n) {
       const before = Math.floor(this.shown);
-      this.shown = Math.min(n, this.shown + dt * CHARS_PER_SEC);
+      this.shown = Math.min(n, this.shown + dt * this._pace(n));
       if (Math.floor(this.shown) !== before) this._draw();
       return;
     }
+    if (this.voice?.busy) return;
     this.hold += dt;
+    const said = this.voice?.said;
     if (this.leaving) {
-      if (this.hold > KEEP_AFTER_LEAVE) this.close();
+      if (this.hold > (said ? 0.6 : KEEP_AFTER_LEAVE)) this.close();
       return;
     }
     const last = this.i >= this.lines.length - 1;
-    if (!last && this.hold > 1.7 + n * 0.055) {
+    if (!last && this.hold > (said ? 0.7 : 1.7 + n * 0.055)) {
       this.i++;
       this._start();
-    } else if (last && this.hold > 6 + n * 0.06) this.close();
+    } else if (last && this.hold > (said ? 3 : 6 + n * 0.06)) this.close();
+  }
+  /** 음성이 있으면 말하는 빠르기에 글자를 맞춘다 */
+  _pace(n) {
+    const v = this.voice;
+    return v?.said ? Math.max(8, n / Math.max(0.3, v.time * 0.85)) : CHARS_PER_SEC;
   }
   close() {
+    if (this.open) this.hud.ui.app.audio.voice.stop();
     this.el.hidden = true;
     this.leaving = false;
     this.src = null;

@@ -30,6 +30,7 @@ npm start        # http://localhost:8080
 - `src/worlds/_tour.js` 작은 본보기 월드. `_rides.js`, `_toys.js`는 모든 부품 전시장
 - `node tools/audit.mjs <world>` 월드 점검표(빈 곳, 성능, 모든 할 일을 끝낼 수 있는지, 모든 코인에 닿는지)
 - `src/`의 파일을 더하거나 지웠으면 `node tools/preload.mjs`(첫 화면에 미리 받을 목록을 `index.html`에 채운다)
+- 대사 음성(한국어)은 `tools/voice/README.md`
 - `npm test` 봇이 모든 월드를 처음부터 무지개 문까지 달린다(Playwright 필요)
 
 ## 오픈소스 고지
@@ -40,4 +41,4 @@ npm start        # http://localhost:8080
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) © 2018 Garrett Johnson | `vendor/three-mesh-bvh.min.js` | MIT · `vendor/LICENSE-three-mesh-bvh.txt` |
 | 주아체(Jua) © 2018 The Jua Project Authors | `assets/fonts/jua.woff2` | SIL Open Font License 1.1 · `assets/fonts/OFL-Jua.txt` |
 
-그 밖의 모델·그림·소리는 모두 코드로 만든다.
+그 밖의 모델·그림·음악·효과음은 모두 코드로 만든다. 대사 음성을 만들 때는 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)(Apache-2.0)를 쓴다.

@@ -1,0 +1,3292 @@
+[
+ {
+  "key": "27olu2dftop",
+  "world": "intro",
+  "who": "이야기",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "심술 먹구름 대왕이 무지개를 와장창 깨뜨렸어!",
+  "say": "심술 먹구름 대왕이 무지개를 와장창 깨뜨렸어!"
+ },
+ {
+  "key": "0iig4dsxh7e",
+  "world": "intro",
+  "who": "이야기",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "반짝이는 별조각이 온 세상으로 흩어졌대.",
+  "say": "반짝이는 별조각이 온 세상으로 흩어졌대."
+ },
+ {
+  "key": "0m7wf9tjcwk",
+  "world": "intro",
+  "who": "이야기",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "저 멀리 무지개 문을 찾아가자! 별조각은 가는 길에 줍줍!",
+  "say": "저 멀리 무지개 문을 찾아가자! 별조각은 가는 길에 줍줍!"
+ },
+ {
+  "key": "03yuxubocq0",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "저 아래가 우리 마을이야. 통통 뛰어가 볼까?",
+  "say": "저 아래가 우리 마을이야. 통통 뛰어가 볼까?"
+ },
+ {
+  "key": "17ome6apm9f",
+  "world": "meadow",
+  "who": "도시락이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "그네가 앞으로 쑥 올라갈 때 점프해 봐!",
+  "say": "그네가 앞으로 쑥 올라갈 때 점프해 봐!"
+ },
+ {
+  "key": "20cjucn3hw5",
+  "world": "meadow",
+  "who": "도시락이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "여기서는 농장이랑 애벌레 열차가 다 보여.",
+  "say": "여기서는 농장이랑 애벌레 열차가 다 보여."
+ },
+ {
+  "key": "03pv2zmzw84",
+  "world": "meadow",
+  "who": "몽글 촌장",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "어서 와, 말랑이! 무지개가 와장창 깨졌단다.",
+  "say": "어서 와, 말랑이! 무지개가 와장창 깨졌단다."
+ },
+ {
+  "key": "2cmh0b4tn0e",
+  "world": "meadow",
+  "who": "몽글 촌장",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "심술 먹구름 대왕 짓이야. 별조각을 찾아 주렴!",
+  "say": "심술 먹구름 대왕 짓이야. 별조각을 찾아 주렴!"
+ },
+ {
+  "key": "1ithq1a1ey7",
+  "world": "meadow",
+  "who": "몽글 촌장",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "점프하고 한 번 더 누르면 공중에서 또 뛰지!",
+  "say": "점프하고 한 번 더 누르면 공중에서 또 뛰지!"
+ },
+ {
+  "key": "1twlw0wrz9r",
+  "world": "meadow",
+  "who": "꽃님이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "버섯집 지붕에 별이 콕 박혔지 뭐야!",
+  "say": "버섯집 지붕에 별이 콕 박혔지 뭐야!"
+ },
+ {
+  "key": "2dj6kw11m87",
+  "world": "meadow",
+  "who": "꽃님이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "건초를 밟고 폴짝폴짝 올라가 봐.",
+  "say": "건초를 밟고 폴짝폴짝 올라가 봐."
+ },
+ {
+  "key": "1rywrqmbtfj",
+  "world": "meadow",
+  "who": "바삭 아저씨",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "갓 구운 빵 냄새 맡고 왔구나?",
+  "say": "갓 구운 빵 냄새 맡고 왔구나?"
+ },
+ {
+  "key": "09dp7yvt3n8",
+  "world": "meadow",
+  "who": "바삭 아저씨",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "왼쪽 길은 꽃밭, 오른쪽 길은 농장이란다.",
+  "say": "왼쪽 길은 꽃밭, 오른쪽 길은 농장이란다."
+ },
+ {
+  "key": "09k9618gqwk",
+  "world": "meadow",
+  "who": "바삭 아저씨",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "아기 슬라임을 찾으면 저 둥지로 데려오렴!",
+  "say": "아기 슬라임을 찾으면 저 둥지로 데려오렴!"
+ },
+ {
+  "key": "0z9nnoo42uo",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽은 꽃밭과 애벌레 열차, 오른쪽은 농장과 경주장!",
+  "say": "왼쪽은 꽃밭과 애벌레 열차, 오른쪽은 농장과 경주장!"
+ },
+ {
+  "key": "234px3ko7qw",
+  "world": "meadow",
+  "who": "붕붕이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "큰 꽃에 폭 안기면 꽃가루가 묻어!",
+  "say": "큰 꽃에 폭 안기면 꽃가루가 묻어!"
+ },
+ {
+  "key": "0at8c9olk8z",
+  "world": "meadow",
+  "who": "붕붕이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "색이 다른 다섯 송이를 벌집에 가져다줘.",
+  "say": "색이 다른 다섯 송이를 벌집에 가져다줘."
+ },
+ {
+  "key": "1xfb7pecyrt",
+  "world": "meadow",
+  "who": "붕붕이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "꿀단지가 차오르는 걸 보여 줄게.",
+  "say": "꿀단지가 차오르는 걸 보여 줄게."
+ },
+ {
+  "key": "00lvxx228a1",
+  "world": "meadow",
+  "who": "붕붕이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "벌집 옆 꽃밭에서 삐약 소리가 나던데?",
+  "say": "벌집 옆 꽃밭에서 삐약 소리가 나던데?"
+ },
+ {
+  "key": "1bk1dva6vaw",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "여기부터 거인 꽃밭! 큰 꽃에 폭 안겨 봐.",
+  "say": "여기부터 거인 꽃밭! 큰 꽃에 폭 안겨 봐."
+ },
+ {
+  "key": "2c8mid392zp",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "바람개비 언덕길. 바람 기둥에서 둥실 떠올라, 다음 기둥까지 날아 봐!",
+  "say": "바람개비 언덕길. 바람 기둥에서 둥실 떠올라, 다음 기둥까지 날아 봐!"
+ },
+ {
+  "key": "0qbch4maedx",
+  "world": "meadow",
+  "who": "꿈틀이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "애벌레 열차 타 볼래? 언덕을 빙글빙글 두 바퀴!",
+  "say": "애벌레 열차 타 볼래? 언덕을 빙글빙글 두 바퀴!"
+ },
+ {
+  "key": "04ctdn8v0tw",
+  "world": "meadow",
+  "who": "꿈틀이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "타는 곳은 저 비탈 위야. 노란 고리에 서 봐.",
+  "say": "타는 곳은 저 비탈 위야. 노란 고리에 서 봐."
+ },
+ {
+  "key": "0m6bzobxouh",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "꿀벌 언덕. 꼭대기에 올라가면 보물이 있대!",
+  "say": "꿀벌 언덕. 꼭대기에 올라가면 보물이 있대!"
+ },
+ {
+  "key": "1ddtup4nnzm",
+  "world": "meadow",
+  "who": "당근이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "당근을 톡톡 건드리면 쑥쑥 올라와!",
+  "say": "당근을 톡톡 건드리면 쑥쑥 올라와!"
+ },
+ {
+  "key": "0uj2bzigejy",
+  "world": "meadow",
+  "who": "당근이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "밭 가운데 왕당근은 여섯 번은 쳐야 뽑힌대.",
+  "say": "밭 가운데 왕당근은 여섯 번은 쳐야 뽑힌대."
+ },
+ {
+  "key": "2czpnxujjwy",
+  "world": "meadow",
+  "who": "당근이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "양들이 집을 못 찾아. 우리로 몰아 줄래?",
+  "say": "양들이 집을 못 찾아. 우리로 몰아 줄래?"
+ },
+ {
+  "key": "21oyypr1zcw",
+  "world": "meadow",
+  "who": "당근이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "높이 쌓은 건초 위에서 삐약 소리가 나!",
+  "say": "높이 쌓은 건초 위에서 삐약 소리가 나!"
+ },
+ {
+  "key": "1fh6bc8crtn",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "양 뒤로 돌아가면 양이 앞으로 총총 걸어가.",
+  "say": "양 뒤로 돌아가면 양이 앞으로 총총 걸어가."
+ },
+ {
+  "key": "21yj3bfqr40",
+  "world": "meadow",
+  "who": "부릉이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "당근 자동차를 타고 고리를 모두 통과해 봐!",
+  "say": "당근 자동차를 타고 고리를 모두 통과해 봐!"
+ },
+ {
+  "key": "0dhognt32o0",
+  "world": "meadow",
+  "who": "부릉이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "내릴 때는 R키나 내리기 버튼을 눌러.",
+  "say": "내릴 때는 내리기 버튼을 눌러."
+ },
+ {
+  "key": "1uk7f67c80x",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "당근 경주장! 노란 화살표를 밟으면 슝 빨라져.",
+  "say": "당근 경주장! 노란 화살표를 밟으면 슝 빨라져."
+ },
+ {
+  "key": "0ib6y7faulp",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "노래하는 해바라기 터널! 달려가면 하나씩 노래해.",
+  "say": "노래하는 해바라기 터널! 달려가면 하나씩 노래해."
+ },
+ {
+  "key": "1lgmzzyvv23",
+  "world": "meadow",
+  "who": "산들이",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "바람 언덕에 온 걸 환영해!",
+  "say": "바람 언덕에 온 걸 환영해!"
+ },
+ {
+  "key": "154ko6yftba",
+  "world": "meadow",
+  "who": "산들이",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "민들레를 콩 치면 씨앗을 잡고 날 수 있어.",
+  "say": "민들레를 콩 치면 씨앗을 잡고 날 수 있어."
+ },
+ {
+  "key": "0bam367sotm",
+  "world": "meadow",
+  "who": "산들이",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "열기구를 타면 구름 섬에 갈 수 있대!",
+  "say": "열기구를 타면 구름 섬에 갈 수 있대!"
+ },
+ {
+  "key": "2e9f09o6usf",
+  "world": "meadow",
+  "who": "산들이",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "언덕 끝 덤불 뒤에서 삐약 소리가 났어.",
+  "say": "언덕 끝 덤불 뒤에서 삐약 소리가 났어."
+ },
+ {
+  "key": "0gznsplsski",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "바람 언덕 가는 길. 열기구와 미끄럼틀이 있어!",
+  "say": "바람 언덕 가는 길. 열기구와 미끄럼틀이 있어!"
+ },
+ {
+  "key": "05dpfdupgp6",
+  "world": "meadow",
+  "who": "몽실이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "여기까지 날아왔구나! 온 마을이 한눈에 보이지?",
+  "say": "여기까지 날아왔구나! 온 마을이 한눈에 보이지?"
+ },
+ {
+  "key": "18s9yqe0hes",
+  "world": "meadow",
+  "who": "몽실이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "무지개 널판 끝에서 폴짝 뛰어내려 봐.",
+  "say": "무지개 널판 끝에서 폴짝 뛰어내려 봐."
+ },
+ {
+  "key": "06bx7npq5ni",
+  "world": "meadow",
+  "who": "몽실이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "아래에 커다란 꽃이 푹신하게 받아 줄 거야!",
+  "say": "아래에 커다란 꽃이 푹신하게 받아 줄 거야!"
+ },
+ {
+  "key": "02m03xbmm9z",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "방울 연못. 오리 배와 통나무 물길을 타 봐!",
+  "say": "방울 연못. 오리 배와 통나무 물길을 타 봐!"
+ },
+ {
+  "key": "216u9m1c22k",
+  "world": "meadow",
+  "who": "퐁당이",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "폭포 뒤에서 자꾸 삐약 소리가 나.",
+  "say": "폭포 뒤에서 자꾸 삐약 소리가 나."
+ },
+ {
+  "key": "2gdebfh2xly",
+  "world": "meadow",
+  "who": "퐁당이",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "연못 오른쪽으로 돌아가면 굴이 있대!",
+  "say": "연못 오른쪽으로 돌아가면 굴이 있대!"
+ },
+ {
+  "key": "1yst7ejd9nn",
+  "world": "meadow",
+  "who": "벌벌이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "으으, 대왕이 고갯길을 꽁꽁 얼려 버렸어.",
+  "say": "으으, 대왕이 고갯길을 꽁꽁 얼려 버렸어."
+ },
+ {
+  "key": "18sp0w1zdwz",
+  "world": "meadow",
+  "who": "벌벌이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "저 불의 코인을 먹으면 몸이 후끈해질걸?",
+  "say": "저 불의 코인을 먹으면 몸이 후끈해질걸?"
+ },
+ {
+  "key": "29yvzkdap5n",
+  "world": "meadow",
+  "who": "벌벌이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "얼음벽에 찰싹 붙거나 불꽃을 쏴 봐!",
+  "say": "얼음벽에 찰싹 붙거나 불꽃을 쏴 봐!"
+ },
+ {
+  "key": "2fb3erwc1xv",
+  "world": "meadow",
+  "who": "도톨이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "버섯 숲에 온 걸 환영해! 버섯을 콩 치면 노래를 해.",
+  "say": "버섯 숲에 온 걸 환영해! 버섯을 콩 치면 노래를 해."
+ },
+ {
+  "key": "2dmvecbwfus",
+  "world": "meadow",
+  "who": "도톨이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "왼쪽은 옛 돌 유적, 오른쪽은 반딧불 골짜기야.",
+  "say": "왼쪽은 옛 돌 유적, 오른쪽은 반딧불 골짜기야."
+ },
+ {
+  "key": "0r1a54qua81",
+  "world": "meadow",
+  "who": "도톨이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "북쪽 벼랑은 분홍 버섯을 밟고 슈웅!",
+  "say": "북쪽 벼랑은 분홍 버섯을 밟고 슈웅!"
+ },
+ {
+  "key": "1wjzeznoo6b",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "분홍 버섯을 밟으면 슈웅! 벼랑 위까지 뛰어올라.",
+  "say": "분홍 버섯을 밟으면 슈웅! 벼랑 위까지 뛰어올라."
+ },
+ {
+  "key": "0q4fhze69am",
+  "world": "meadow",
+  "who": "촉촉이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "앗 뜨거! 숲길에 불이 붙어 버렸어.",
+  "say": "앗 뜨거! 숲길에 불이 붙어 버렸어."
+ },
+ {
+  "key": "1ca3yaj67jf",
+  "world": "meadow",
+  "who": "촉촉이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "파란 물 코인을 먹고 물을 뿌려 줘!",
+  "say": "파란 물 코인을 먹고 물을 뿌려 줘!"
+ },
+ {
+  "key": "0p2kxj3c2ad",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "목마른 새싹에 올라서 물을 주면 쑥 올라가!",
+  "say": "목마른 새싹에 올라서 물을 주면 쑥 올라가!"
+ },
+ {
+  "key": "0i7casyzgjb",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "반딧불 골짜기. 등불 다섯을 켜면 잔치 시작!",
+  "say": "반딧불 골짜기. 등불 다섯을 켜면 잔치 시작!"
+ },
+ {
+  "key": "0l14rza5wem",
+  "world": "meadow",
+  "who": "반짝이",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "여기는 늘 저녁이라 반딧불이 날아다녀.",
+  "say": "여기는 늘 저녁이라 반딧불이 날아다녀."
+ },
+ {
+  "key": "113v0nz3zic",
+  "world": "meadow",
+  "who": "반짝이",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!",
+  "say": "빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!"
+ },
+ {
+  "key": "04mdnfe4qcv",
+  "world": "meadow",
+  "who": "반짝이",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "숲 쪽 버섯 계단 위에서 삐약 소리가 나!",
+  "say": "숲 쪽 버섯 계단 위에서 삐약 소리가 나!"
+ },
+ {
+  "key": "0fthif67hgd",
+  "world": "meadow",
+  "who": "돌돌이",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "저 석상은 천 년 전부터 웃고 있었대.",
+  "say": "저 석상은 천 년 전부터 웃고 있었대."
+ },
+ {
+  "key": "15pl7uff0b5",
+  "world": "meadow",
+  "who": "돌돌이",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "돌 등불 넷에 불을 붙이면 문이 스르르 열린단다.",
+  "say": "돌 등불 넷에 불을 붙이면 문이 스르르 열린단다."
+ },
+ {
+  "key": "1tyo0khxfp6",
+  "world": "meadow",
+  "who": "돌돌이",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "불의 코인은 돌문 바로 옆에 있어!",
+  "say": "불의 코인은 돌문 바로 옆에 있어!"
+ },
+ {
+  "key": "0l8c3g4e4km",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "옛 돌 유적. 등불 넷을 밝히는 자, 별을 얻으리!",
+  "say": "옛 돌 유적. 등불 넷을 밝히는 자, 별을 얻으리!"
+ },
+ {
+  "key": "219c4omabad",
+  "world": "meadow",
+  "who": "사르르",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "얼음 코인을 먹으면 물 위를 사뿐사뿐 걸을 수 있어.",
+  "say": "얼음 코인을 먹으면 물 위를 사뿐사뿐 걸을 수 있어."
+ },
+ {
+  "key": "1v4vj27puy4",
+  "world": "meadow",
+  "who": "사르르",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "솟아오르는 분수를 얼리면 발판이 된단다!",
+  "say": "솟아오르는 분수를 얼리면 발판이 된단다!"
+ },
+ {
+  "key": "2exzeu49xsk",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "연잎 징검다리! 통통 건너서 분홍 버섯에 폴짝!",
+  "say": "연잎 징검다리! 통통 건너서 분홍 버섯에 폴짝!"
+ },
+ {
+  "key": "0deezscurds",
+  "world": "meadow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "개구리 대포! 앙 삼켰다가 하늘나무 언덕까지 퉤!",
+  "say": "개구리 대포! 앙 삼켰다가 하늘나무 언덕까지 퉤!"
+ },
+ {
+  "key": "0y7ryofwrx7",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "앞으로 쭉 가면 꽃시계 광장이야!",
+  "say": "앞으로 쭉 가면 꽃시계 광장이야!"
+ },
+ {
+  "key": "0zrmj8afjwf",
+  "world": "park",
+  "who": "매표원 반짝이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "반짝 놀이공원에 온 걸 환영해!",
+  "say": "반짝 놀이공원에 온 걸 환영해!"
+ },
+ {
+  "key": "0lqyg6dffax",
+  "world": "park",
+  "who": "매표원 반짝이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "별 전등 셋을 켜면 큰 불꽃놀이가 시작돼!",
+  "say": "별 전등 셋을 켜면 큰 불꽃놀이가 시작돼!"
+ },
+ {
+  "key": "27o3mk6u909",
+  "world": "park",
+  "who": "매표원 반짝이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "퍼레이드 수레에 폴짝 올라타 봐!",
+  "say": "퍼레이드 수레에 폴짝 올라타 봐!"
+ },
+ {
+  "key": "0s4ul7jdmq6",
+  "world": "park",
+  "who": "시계 할아버지",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "시곗바늘을 밀면 별밤이 온단다!",
+  "say": "시곗바늘을 밀면 별밤이 온단다!"
+ },
+ {
+  "key": "1dsconosapp",
+  "world": "park",
+  "who": "시계 할아버지",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "서쪽은 유령 숲, 동쪽은 물놀이 섬이야.",
+  "say": "서쪽은 유령 숲, 동쪽은 물놀이 섬이야."
+ },
+ {
+  "key": "0uithqai90f",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽은 장터, 오른쪽은 해적 물놀이!",
+  "say": "왼쪽은 장터, 오른쪽은 해적 물놀이!"
+ },
+ {
+  "key": "0epost4n6hu",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "아래로 슝! 무지개 미끄럼틀이 있어!",
+  "say": "아래로 슝! 무지개 미끄럼틀이 있어!"
+ },
+ {
+  "key": "20tzmo1w6ke",
+  "world": "park",
+  "who": "찻잔 요정",
+  "voice": "elegant",
+  "pitch": 2,
+  "tune": 1,
+  "text": "우리 집은 커다란 찻주전자야!",
+  "say": "우리 집은 커다란 찻주전자야!"
+ },
+ {
+  "key": "15y01yipd4x",
+  "world": "park",
+  "who": "찻잔 요정",
+  "voice": "elegant",
+  "pitch": 2,
+  "tune": 1,
+  "text": "버섯 뒤에서 삐약 소리가 났어!",
+  "say": "버섯 뒤에서 삐약 소리가 났어!"
+ },
+ {
+  "key": "1499vgagjyc",
+  "world": "park",
+  "who": "팝콘 아저씨",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "큰일이야! 팝콘 기계에 불이 붙었어!",
+  "say": "큰일이야! 팝콘 기계에 불이 붙었어!"
+ },
+ {
+  "key": "1l7j2fcivn0",
+  "world": "park",
+  "who": "팝콘 아저씨",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "파란 물 코인을 먹고 불을 꺼 줘!",
+  "say": "파란 물 코인을 먹고 불을 꺼 줘!"
+ },
+ {
+  "key": "1infetai0f4",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "놀이 셋을 이기면 상품이 있어!",
+  "say": "놀이 셋을 이기면 상품이 있어!"
+ },
+ {
+  "key": "1y11d3vnfk8",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "다리 밑 골짜기에서 삐약 소리가 나!",
+  "say": "다리 밑 골짜기에서 삐약 소리가 나!"
+ },
+ {
+  "key": "1crj8lydc3r",
+  "world": "park",
+  "who": "꼬마 마녀",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "저택 촛대가 셋 다 꺼졌어. 불로 켜 줘!",
+  "say": "저택 촛대가 셋 다 꺼졌어. 불로 켜 줘!"
+ },
+ {
+  "key": "23v13ctgrtv",
+  "world": "park",
+  "who": "꼬마 마녀",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "빗자루를 타면 하늘 고리를 지날 수 있어.",
+  "say": "빗자루를 타면 하늘 고리를 지날 수 있어."
+ },
+ {
+  "key": "0r87h00rek4",
+  "world": "park",
+  "who": "꼬마 마녀",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "저택 뒤뜰에서 삐약 소리가 났어!",
+  "say": "저택 뒤뜰에서 삐약 소리가 났어!"
+ },
+ {
+  "key": "1n5gs39lrfm",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "숨은 유령에게 까꿍 해 봐!",
+  "say": "숨은 유령에게 까꿍 해 봐!"
+ },
+ {
+  "key": "0y2bpx0yd54",
+  "world": "park",
+  "who": "토끼 감독",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "당근 차를 타고 토끼들과 겨뤄 봐!",
+  "say": "당근 차를 타고 토끼들과 겨뤄 봐!"
+ },
+ {
+  "key": "0iy35kzzkpz",
+  "world": "park",
+  "who": "토끼 감독",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "번쩍이는 바닥을 밟으면 슝 빨라져!",
+  "say": "번쩍이는 바닥을 밟으면 슝 빨라져!"
+ },
+ {
+  "key": "07eo5p6w547",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "차에서 내릴 때는 내리기 버튼!",
+  "say": "차에서 내릴 때는 내리기 버튼!"
+ },
+ {
+  "key": "0qmwv29jko8",
+  "world": "park",
+  "who": "해적 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "해적선이 높이 올라갈 때 뛰어 봐!",
+  "say": "해적선이 높이 올라갈 때 뛰어 봐!"
+ },
+ {
+  "key": "1furr322moa",
+  "world": "park",
+  "who": "해적 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "대포를 타면 물놀이 섬까지 슝이야!",
+  "say": "대포를 타면 물놀이 섬까지 슝이야!"
+ },
+ {
+  "key": "16cwm31eyv3",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "해골 바위 입속에 보물이 있대!",
+  "say": "해골 바위 입속에 보물이 있대!"
+ },
+ {
+  "key": "2bm59sje7aw",
+  "world": "park",
+  "who": "물놀이 요원",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "솟는 분수 셋을 꽁꽁 얼려 봐!",
+  "say": "솟는 분수 셋을 꽁꽁 얼려 봐!"
+ },
+ {
+  "key": "297g3095ztd",
+  "world": "park",
+  "who": "물놀이 요원",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "얼음 계단 꼭대기에 별조각이 있어!",
+  "say": "얼음 계단 꼭대기에 별조각이 있어!"
+ },
+ {
+  "key": "2c8zsnm2z5g",
+  "world": "park",
+  "who": "물놀이 요원",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "배를 타고 작은 섬에 가면 아기가 있어!",
+  "say": "배를 타고 작은 섬에 가면 아기가 있어!"
+ },
+ {
+  "key": "2dnnd3i3me4",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "여기서 방울을 타면 물길 꼭대기로!",
+  "say": "여기서 방울을 타면 물길 꼭대기로!"
+ },
+ {
+  "key": "0h2rn1cyrkc",
+  "world": "park",
+  "who": "별 박사",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "산꼭대기에 별똥별이 떨어졌어!",
+  "say": "산꼭대기에 별똥별이 떨어졌어!"
+ },
+ {
+  "key": "1mhfvw4kr5o",
+  "world": "park",
+  "who": "별 박사",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "걸어가도 되고 케이블카를 타도 돼!",
+  "say": "걸어가도 되고 케이블카를 타도 돼!"
+ },
+ {
+  "key": "1ldges7dtgi",
+  "world": "park",
+  "who": "별 박사",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "산길 중간쯤에서 삐약 소리가 났어!",
+  "say": "산길 중간쯤에서 삐약 소리가 났어!"
+ },
+ {
+  "key": "0jbioli0yxl",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "별똥별 열차 타는 곳! 고리가 두 개!",
+  "say": "별똥별 열차 타는 곳! 고리가 두 개!"
+ },
+ {
+  "key": "2avi0gz0m90",
+  "world": "park",
+  "who": "무대 감독",
+  "voice": "lady",
+  "pitch": 0,
+  "tune": -1,
+  "text": "별 전등 셋이 켜져야 막이 올라가!",
+  "say": "별 전등 셋이 켜져야 막이 올라가!"
+ },
+ {
+  "key": "0z0rtmksr0t",
+  "world": "park",
+  "who": "무대 감독",
+  "voice": "lady",
+  "pitch": 0,
+  "tune": -1,
+  "text": "유령 숲, 장터, 물놀이 섬에 하나씩 있어!",
+  "say": "유령 숲, 장터, 물놀이 섬에 하나씩 있어!"
+ },
+ {
+  "key": "1iz27c8o2gm",
+  "world": "park",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "무지개 문은 막 뒤에 있어!",
+  "say": "무지개 문은 막 뒤에 있어!"
+ },
+ {
+  "key": "01zouzuryi6",
+  "world": "desert",
+  "who": "모래콩 상인",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "어서 와! 저 멀리 뾰족한 게 태양 피라미드야.",
+  "say": "어서 와! 저 멀리 뾰족한 게 태양 피라미드야."
+ },
+ {
+  "key": "02mi3nzjur7",
+  "world": "desert",
+  "who": "모래콩 상인",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "바쁘지 않으면 사막 곳곳에서 실컷 놀다 가!",
+  "say": "바쁘지 않으면 사막 곳곳에서 실컷 놀다 가!"
+ },
+ {
+  "key": "0amrog1j8xa",
+  "world": "desert",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "아래로 쭉 가면 오아시스 시장! 옆길로 새도 재미있어.",
+  "say": "아래로 쭉 가면 오아시스 시장! 옆길로 새도 재미있어."
+ },
+ {
+  "key": "0x2nl0v277e",
+  "world": "desert",
+  "who": "대추 할머니",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "섬 둥지에 아기 슬라임 다섯이 살았는데…",
+  "say": "섬 둥지에 아기 슬라임 다섯이 살았는데…"
+ },
+ {
+  "key": "0ooomnfca3p",
+  "world": "desert",
+  "who": "대추 할머니",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "호기심쟁이들이라 사막으로 흩어졌지 뭐냐. 데려와 줄래?",
+  "say": "호기심쟁이들이라 사막으로 흩어졌지 뭐냐. 데려와 줄래?"
+ },
+ {
+  "key": "1dn9hid4jmq",
+  "world": "desert",
+  "who": "알리 단추",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "스핑크스 문에는 불이 활활! 물 코인을 꼭 먹고 가.",
+  "say": "스핑크스 문에는 불이 활활! 물 코인을 꼭 먹고 가."
+ },
+ {
+  "key": "1zns656rczo",
+  "world": "desert",
+  "who": "알리 단추",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "하늘 양탄자는 야영지, 언덕, 항구를 한 바퀴 돌아.",
+  "say": "하늘 양탄자는 야영지, 언덕, 항구를 한 바퀴 돌아."
+ },
+ {
+  "key": "25e2veputcr",
+  "world": "desert",
+  "who": "첨벙이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "옛날엔 저 돌 수로에서 물이 콸콸 쏟아졌대.",
+  "say": "옛날엔 저 돌 수로에서 물이 콸콸 쏟아졌대."
+ },
+ {
+  "key": "0zvd279u9kr",
+  "world": "desert",
+  "who": "첨벙이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "사원 안의 끊어진 물길을 이으면 다시 흐를까?",
+  "say": "사원 안의 끊어진 물길을 이으면 다시 흐를까?"
+ },
+ {
+  "key": "1i6m2578xxc",
+  "world": "desert",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "북쪽: 스핑크스 문 · 서쪽: 화석 골짜기 · 동쪽: 선인장 꽃동산",
+  "say": "북쪽: 스핑크스 문, 서쪽: 화석 골짜기, 동쪽: 선인장 꽃동산"
+ },
+ {
+  "key": "0xzrml9kdtu",
+  "world": "desert",
+  "who": "쿵짝이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "항아리 악단을 보여 줄게! 반짝이는 걸 콩콩!",
+  "say": "항아리 악단을 보여 줄게! 반짝이는 걸 콩콩!"
+ },
+ {
+  "key": "1mgnwzq68gt",
+  "world": "desert",
+  "who": "쿵짝이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "잘 치면 바구니 속 코브라가 앙코르를 외쳐.",
+  "say": "잘 치면 바구니 속 코브라가 앙코르를 외쳐."
+ },
+ {
+  "key": "071trziqv80",
+  "world": "desert",
+  "who": "붓터치 박사",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "빨간 X 자국 밑에 공룡 뼈가 묻혀 있어!",
+  "say": "빨간 X 자국 밑에 공룡 뼈가 묻혀 있어!"
+ },
+ {
+  "key": "107v6ugp7g1",
+  "world": "desert",
+  "who": "붓터치 박사",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "위에서 콩콩콩 세 번! 다섯 조각이면 완성이야.",
+  "say": "위에서 콩콩콩 세 번! 다섯 조각이면 완성이야."
+ },
+ {
+  "key": "0b1b1uf35q3",
+  "world": "desert",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "조심! 화석 골짜기. 신나면 공룡이 춤출지도 몰라.",
+  "say": "조심! 화석 골짜기. 신나면 공룡이 춤출지도 몰라."
+ },
+ {
+  "key": "0jf98dsg9w4",
+  "world": "desert",
+  "who": "반짝이",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "거울을 콩 치면 조금씩 돌아가.",
+  "say": "거울을 콩 치면 조금씩 돌아가."
+ },
+ {
+  "key": "265uvz8ydbz",
+  "world": "desert",
+  "who": "반짝이",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "첫 거울이 둘째를, 둘째가 셋째를 보게 해 봐!",
+  "say": "첫 거울이 둘째를, 둘째가 셋째를 보게 해 봐!"
+ },
+ {
+  "key": "23fhpkaktfv",
+  "world": "desert",
+  "who": "덜컹이",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "광산 수레 출발합니다! 바위 아치를 슝 지나가!",
+  "say": "광산 수레 출발합니다! 바위 아치를 슝 지나가!"
+ },
+ {
+  "key": "1cgg292x2y1",
+  "world": "desert",
+  "who": "덜컹이",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "안쪽에는 햇빛으로 여는 창고가 있대.",
+  "say": "안쪽에는 햇빛으로 여는 창고가 있대."
+ },
+ {
+  "key": "0ppnq6p9b8w",
+  "world": "desert",
+  "who": "갈매기 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "여긴 물 대신 모래가 넘실대는 바다야!",
+  "say": "여긴 물 대신 모래가 넘실대는 바다야!"
+ },
+ {
+  "key": "1cetvbc8inr",
+  "world": "desert",
+  "who": "갈매기 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "모래배는 바람처럼 미끄러지니까 미리 꺾어!",
+  "say": "모래배는 바람처럼 미끄러지니까 미리 꺾어!"
+ },
+ {
+  "key": "1u2h66lrflc",
+  "world": "desert",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "돛단 모래배 빌려 드려요. 공짜!",
+  "say": "돛단 모래배 빌려 드려요. 공짜!"
+ },
+ {
+  "key": "0gdhcdzqde9",
+  "world": "desert",
+  "who": "따끔이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "나무만 한 선인장 꼭대기에 별이 피었어!",
+  "say": "나무만 한 선인장 꼭대기에 별이 피었어!"
+ },
+ {
+  "key": "00cu1ed6vzu",
+  "world": "desert",
+  "who": "따끔이",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "꽃 발판을 빙글빙글 돌며 올라가 봐.",
+  "say": "꽃 발판을 빙글빙글 돌며 올라가 봐."
+ },
+ {
+  "key": "25fyzn81w3t",
+  "world": "desert",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "꽃밭이 목말라해. 물 슬라임이 물을 주면 활짝!",
+  "say": "꽃밭이 목말라해. 물 슬라임이 물을 주면 활짝!"
+ },
+ {
+  "key": "0itxoxb5l6w",
+  "world": "desert",
+  "who": "미끌이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "방울을 타면 꼭대기로 슝! 썰매로 쌩!",
+  "say": "방울을 타면 꼭대기로 슝! 썰매로 쌩!"
+ },
+ {
+  "key": "2geb0d3g7qt",
+  "world": "desert",
+  "who": "미끌이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "회오리는 무섭지 않아. 쏙 들어가 봐!",
+  "say": "회오리는 무섭지 않아. 쏙 들어가 봐!"
+ },
+ {
+  "key": "01v3fdmyzqv",
+  "world": "desert",
+  "who": "두리번",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "저기 오아시스가 보여! 어? 또 사라졌네?",
+  "say": "저기 오아시스가 보여! 어? 또 사라졌네?"
+ },
+ {
+  "key": "11j6x4fsqiu",
+  "world": "desert",
+  "who": "두리번",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "신기루를 네 번 쫓아가면 선물이 나온대.",
+  "say": "신기루를 네 번 쫓아가면 선물이 나온대."
+ },
+ {
+  "key": "1ih04w76nvo",
+  "world": "desert",
+  "who": "시원이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "물길이 끊어져서 분수가 잠들었어.",
+  "say": "물길이 끊어져서 분수가 잠들었어."
+ },
+ {
+  "key": "16u9cey0gxu",
+  "world": "desert",
+  "who": "시원이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "동그란 돌판을 콩콩 쳐서 홈을 이어 줘!",
+  "say": "동그란 돌판을 콩콩 쳐서 홈을 이어 줘!"
+ },
+ {
+  "key": "1ru2o0k1yz3",
+  "world": "desert",
+  "who": "시원이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "분수가 솟으면 얼려서 계단을 만들어!",
+  "say": "분수가 솟으면 얼려서 계단을 만들어!"
+ },
+ {
+  "key": "2c1r5k5loq4",
+  "world": "desert",
+  "who": "둘둘이",
+  "voice": "grandpa",
+  "pitch": 1,
+  "tune": 1,
+  "text": "붕대가 아니라 목도리야. 사막은 밤에 춥거든.",
+  "say": "붕대가 아니라 목도리야. 사막은 밤에 춥거든."
+ },
+ {
+  "key": "1r33yd3e65f",
+  "world": "desert",
+  "who": "둘둘이",
+  "voice": "grandpa",
+  "pitch": 1,
+  "tune": 1,
+  "text": "화로는 셋! 낮은 단, 높은 단, 덤불 뒤에 있어.",
+  "say": "화로는 셋! 낮은 단, 높은 단, 덤불 뒤에 있어."
+ },
+ {
+  "key": "1q2ed5vya79",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "얼음 슬라임이면 바다도 스케이트장!",
+  "say": "얼음 슬라임이면 바다도 스케이트장!"
+ },
+ {
+  "key": "09v94rk2e4z",
+  "world": "snow",
+  "who": "보송 할머니",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "어서 와! 눈꽃 나라는 어디든 놀이터란다.",
+  "say": "어서 와! 눈꽃 나라는 어디든 놀이터란다."
+ },
+ {
+  "key": "14jwg4t2itd",
+  "world": "snow",
+  "who": "보송 할머니",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "광장의 불 코인으로 산골 얼음문을 녹여 보렴.",
+  "say": "광장의 불 코인으로 산골 얼음문을 녹여 보렴."
+ },
+ {
+  "key": "1ad92kubkc6",
+  "world": "snow",
+  "who": "보송 할머니",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "그 너머에 꽁꽁 언 고래 푸우가 있어!",
+  "say": "그 너머에 꽁꽁 언 고래 푸우가 있어!"
+ },
+ {
+  "key": "0ez099oirfu",
+  "world": "snow",
+  "who": "방울이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "회전목마 탔어? 나는 다섯 번 탔어!",
+  "say": "회전목마 탔어? 나는 다섯 번 탔어!"
+ },
+ {
+  "key": "1pmg02a6aue",
+  "world": "snow",
+  "who": "방울이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "아기 슬라임을 찾으면 둥지로 데려다줘.",
+  "say": "아기 슬라임을 찾으면 둥지로 데려다줘."
+ },
+ {
+  "key": "19u39c79jjc",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽은 눈사람 숲과 스키산, 오른쪽은 꽁꽁 호수!",
+  "say": "왼쪽은 눈사람 숲과 스키산, 오른쪽은 꽁꽁 호수!"
+ },
+ {
+  "key": "0jpra8u7g42",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "똑바로 가면 산골 얼음문. 뜨끈한 불이 필요해!",
+  "say": "똑바로 가면 산골 얼음문. 뜨끈한 불이 필요해!"
+ },
+ {
+  "key": "22i697d2o2w",
+  "world": "snow",
+  "who": "스키 선생님",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "곤돌라를 타고 꼭대기로 가 봐!",
+  "say": "곤돌라를 타고 꼭대기로 가 봐!"
+ },
+ {
+  "key": "1hm6jc6bq65",
+  "world": "snow",
+  "who": "스키 선생님",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "활강로, 점프대, 미끄럼틀. 뭘로 내려올래?",
+  "say": "활강로, 점프대, 미끄럼틀. 뭘로 내려올래?"
+ },
+ {
+  "key": "1wkqow1akqt",
+  "world": "snow",
+  "who": "스키 선생님",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "빨간 줄이 그어진 길 끝에서 날면 별에 닿아!",
+  "say": "빨간 줄이 그어진 길 끝에서 날면 별에 닿아!"
+ },
+ {
+  "key": "1hoz7hhn47e",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "스키 점프! 가운데로 쭉 달리면 별까지 슝~",
+  "say": "스키 점프! 가운데로 쭉 달리면 별까지 슝"
+ },
+ {
+  "key": "167lm643uiz",
+  "world": "snow",
+  "who": "뭉치",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "눈덩이는 굴릴수록 커진다! 동그라미까지 굴려 봐.",
+  "say": "눈덩이는 굴릴수록 커진다! 동그라미까지 굴려 봐."
+ },
+ {
+  "key": "1bqb50uw83o",
+  "world": "snow",
+  "who": "뭉치",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "큰 눈사람한테 새 모자를 골라 줄래?",
+  "say": "큰 눈사람한테 새 모자를 골라 줄래?"
+ },
+ {
+  "key": "1hbsbmaragr",
+  "world": "snow",
+  "who": "컬링 대장",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "얼음 위에선 한쪽으로 쭉 달려 봐. 점점 빨라져!",
+  "say": "얼음 위에선 한쪽으로 쭉 달려 봐. 점점 빨라져!"
+ },
+ {
+  "key": "23p7u2bzegl",
+  "world": "snow",
+  "who": "컬링 대장",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "저기 과녁 보이지? 돌을 콩 밀어서 가운데로!",
+  "say": "저기 과녁 보이지? 돌을 콩 밀어서 가운데로!"
+ },
+ {
+  "key": "1at3ft290fe",
+  "world": "snow",
+  "who": "컬링 대장",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "낚시는 찌가 쏙 들어갈 때 점프야.",
+  "say": "낚시는 찌가 쏙 들어갈 때 점프야."
+ },
+ {
+  "key": "0s651kpiiks",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "눈썰매 스쿠터! 파란 화살표를 밟으면 쌩!",
+  "say": "눈썰매 스쿠터! 파란 화살표를 밟으면 쌩!"
+ },
+ {
+  "key": "0cmhrllqz0m",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "고래 등산로. 꼬리 말고 등으로 가기!",
+  "say": "고래 등산로. 꼬리 말고 등으로 가기!"
+ },
+ {
+  "key": "0y3nrl0vlxx",
+  "world": "snow",
+  "who": "펭 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "쉿, 저 위가 고래 푸우야. 천 년째 낮잠 중!",
+  "say": "쉿, 저 위가 고래 푸우야. 천 년째 낮잠 중!"
+ },
+ {
+  "key": "1nkdn4rkjh0",
+  "world": "snow",
+  "who": "펭 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "얼음 자물쇠 셋을 녹이면 깨어날 거야.",
+  "say": "얼음 자물쇠 셋을 녹이면 깨어날 거야."
+ },
+ {
+  "key": "13rfq9ngd8n",
+  "world": "snow",
+  "who": "펭 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "가운데, 온천 쪽, 항구 쪽에 하나씩 있어!",
+  "say": "가운데, 온천 쪽, 항구 쪽에 하나씩 있어!"
+ },
+ {
+  "key": "25pt9vhu1w2",
+  "world": "snow",
+  "who": "온천 아저씨",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "어서 옵쇼! 탕에 가만히 앉아 보면 말랑해져.",
+  "say": "어서 옵쇼! 탕에 가만히 앉아 보면 말랑해져."
+ },
+ {
+  "key": "19ld7p24rxb",
+  "world": "snow",
+  "who": "온천 아저씨",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "원숭이들은 단골손님이야. 콩 하면 폴짝!",
+  "say": "원숭이들은 단골손님이야. 콩 하면 폴짝!"
+ },
+ {
+  "key": "0e39mim4kj5",
+  "world": "snow",
+  "who": "온천 아저씨",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "동동 뜬 유자를 원숭이 바구니에 밀어 넣어 줄래?",
+  "say": "동동 뜬 유자를 원숭이 바구니에 밀어 넣어 줄래?"
+ },
+ {
+  "key": "2aav8qo6z7v",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "얼음 징검다리! 건너가면 고래 만이야.",
+  "say": "얼음 징검다리! 건너가면 고래 만이야."
+ },
+ {
+  "key": "1je11fve55t",
+  "world": "snow",
+  "who": "항구 꼬마",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "눈싸움 할래? 콩 버튼으로 던지는 거야!",
+  "say": "눈싸움 할래? 콩 버튼으로 던지는 거야!"
+ },
+ {
+  "key": "15u4e0sjrny",
+  "world": "snow",
+  "who": "항구 꼬마",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "우리 해적선은 진짜 얼음이라 안 녹아. 아마도!",
+  "say": "우리 해적선은 진짜 얼음이라 안 녹아. 아마도!"
+ },
+ {
+  "key": "0gefdk39vgp",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "쉿! 수정들이 노래 연습 중. 따라 불러 볼래?",
+  "say": "쉿! 수정들이 노래 연습 중. 따라 불러 볼래?"
+ },
+ {
+  "key": "1pdkrl25rw4",
+  "world": "snow",
+  "who": "달무리",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "여긴 하늘에 색칠하는 언덕이야.",
+  "say": "여긴 하늘에 색칠하는 언덕이야."
+ },
+ {
+  "key": "1qwtve70zcw",
+  "world": "snow",
+  "who": "달무리",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "빛 북 셋을 콩콩 울려 봐. 오로라가 대답할걸?",
+  "say": "빛 북 셋을 콩콩 울려 봐. 오로라가 대답할걸?"
+ },
+ {
+  "key": "19qn37a01ua",
+  "world": "snow",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "분수야 얼음! ...땡은 하지 말 것.",
+  "say": "분수야 얼음! ...땡은 하지 말 것."
+ },
+ {
+  "key": "031j6mpd0a6",
+  "world": "snow",
+  "who": "집사 펭귄",
+  "voice": "wizard",
+  "pitch": 0,
+  "tune": -1,
+  "text": "얼음 궁전에 오신 걸 환영합니다. 에헴!",
+  "say": "얼음 궁전에 오신 걸 환영합니다. 에헴!"
+ },
+ {
+  "key": "0d03ki2m1ua",
+  "world": "snow",
+  "who": "집사 펭귄",
+  "voice": "wizard",
+  "pitch": 0,
+  "tune": -1,
+  "text": "양쪽 화로를 켜면 창문마다 불이 들어와요.",
+  "say": "양쪽 화로를 켜면 창문마다 불이 들어와요."
+ },
+ {
+  "key": "1fpff8tet7v",
+  "world": "amazon",
+  "who": "사공 두둥이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "신비한 아마존에 온 걸 환영해!",
+  "say": "신비한 아마존에 온 걸 환영해!"
+ },
+ {
+  "key": "0na6yo1m3lp",
+  "world": "amazon",
+  "who": "사공 두둥이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "저기 우뚝 솟은 게 하늘나무야. 길을 따라가 봐.",
+  "say": "저기 우뚝 솟은 게 하늘나무야. 길을 따라가 봐."
+ },
+ {
+  "key": "12m79yyq92p",
+  "world": "amazon",
+  "who": "사공 두둥이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "물 위의 배도 마음껏 몰아 봐!",
+  "say": "물 위의 배도 마음껏 몰아 봐!"
+ },
+ {
+  "key": "13i6ghx4zcb",
+  "world": "amazon",
+  "who": "사공 두둥이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "곳곳에 아기 슬라임이 숨어 있대. 삐약 소리를 따라가 봐!",
+  "say": "곳곳에 아기 슬라임이 숨어 있대. 삐약 소리를 따라가 봐!"
+ },
+ {
+  "key": "11tpsbqqsxz",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "앞으로: 나무집 마을 / 왼쪽 바닷길: 나비 온실",
+  "say": "앞으로: 나무집 마을, 왼쪽 바닷길: 나비 온실"
+ },
+ {
+  "key": "11vdnezvhd5",
+  "world": "amazon",
+  "who": "촌장 도토리",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "우리 마을 하늘나무는 숲에서 제일 커! 빙글빙글 올라가 봐.",
+  "say": "우리 마을 하늘나무는 숲에서 제일 커! 빙글빙글 올라가 봐."
+ },
+ {
+  "key": "0upwrvgrjwk",
+  "world": "amazon",
+  "who": "촌장 도토리",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "잠든 신전에 가려면 오른쪽 다리를 건너 덩굴 협곡으로 가렴.",
+  "say": "잠든 신전에 가려면 오른쪽 다리를 건너 덩굴 협곡으로 가렴."
+ },
+ {
+  "key": "0zw7yh675sc",
+  "world": "amazon",
+  "who": "촌장 도토리",
+  "voice": "grandpa",
+  "pitch": 0,
+  "tune": 0,
+  "text": "덩굴은 불, 분수는 얼음, 콩나무는 물이야!",
+  "say": "덩굴은 불, 분수는 얼음, 콩나무는 물이야!"
+ },
+ {
+  "key": "0a3sragha6w",
+  "world": "amazon",
+  "who": "탐험가 말랑",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "숨은 동물 여섯 마리를 사진에 담는 중이야.",
+  "say": "숨은 동물 여섯 마리를 사진에 담는 중이야."
+ },
+ {
+  "key": "1qhnu8zvvqg",
+  "world": "amazon",
+  "who": "탐험가 말랑",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "가까이 가면 찰칵! 하고 저절로 찍힐 거야.",
+  "say": "가까이 가면 찰칵! 하고 저절로 찍힐 거야."
+ },
+ {
+  "key": "0ee9fujwi06",
+  "world": "amazon",
+  "who": "탐험가 말랑",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "모래밭, 연꽃 늪, 폭포 옆, 하늘나무 갑판을 찾아봐!",
+  "say": "모래밭, 연꽃 늪, 폭포 옆, 하늘나무 갑판을 찾아봐!"
+ },
+ {
+  "key": "00sxemgb792",
+  "world": "amazon",
+  "who": "탐험가 말랑",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "높은 고원의 새 둥지와 공룡 골짜기에도 있어.",
+  "say": "높은 고원의 새 둥지와 공룡 골짜기에도 있어."
+ },
+ {
+  "key": "1pbo4uueyzt",
+  "world": "amazon",
+  "who": "연잎이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "저 연꽃잎들은 밟으면 소리가 나!",
+  "say": "저 연꽃잎들은 밟으면 소리가 나!"
+ },
+ {
+  "key": "2eacgbyq7m6",
+  "world": "amazon",
+  "who": "연잎이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "하나씩 모두 밟아 봐. 큰 연꽃이 듣고 깨어날 거야.",
+  "say": "하나씩 모두 밟아 봐. 큰 연꽃이 듣고 깨어날 거야."
+ },
+ {
+  "key": "1ei95lgelxm",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "연꽃잎 건반! 모두 밟으면 큰 연꽃이 핀다.",
+  "say": "연꽃잎 건반! 모두 밟으면 큰 연꽃이 핀다."
+ },
+ {
+  "key": "09wlx2awa4t",
+  "world": "amazon",
+  "who": "정원사 꽃님이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "고치가 다섯 개 숨어 있어. 톡 건드리면 나비가 나와!",
+  "say": "고치가 다섯 개 숨어 있어. 톡 건드리면 나비가 나와!"
+ },
+ {
+  "key": "11sqz0hh9xb",
+  "world": "amazon",
+  "who": "정원사 꽃님이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "나비가 다 모이면 온실의 무지개 꽃이 핀단다.",
+  "say": "나비가 다 모이면 온실의 무지개 꽃이 핀단다."
+ },
+ {
+  "key": "2e9oi27kvw6",
+  "world": "amazon",
+  "who": "지휘자 폴짝이",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "개구리들이 졸고 있어. 톡 건드려서 깨워 줄래?",
+  "say": "개구리들이 졸고 있어. 톡 건드려서 깨워 줄래?"
+ },
+ {
+  "key": "1e0pvr60p6h",
+  "world": "amazon",
+  "who": "지휘자 폴짝이",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "다섯 마리가 다 깨면 멋진 노래가 될 거야!",
+  "say": "다섯 마리가 다 깨면 멋진 노래가 될 거야!"
+ },
+ {
+  "key": "18a1m0l6rkt",
+  "world": "amazon",
+  "who": "물방울 퐁이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "폭포 뒤에는 비밀 동굴이 있대!",
+  "say": "폭포 뒤에는 비밀 동굴이 있대!"
+ },
+ {
+  "key": "0x4p4v30n9h",
+  "world": "amazon",
+  "who": "물방울 퐁이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "동굴로 가려면 동쪽 덩굴 협곡을 지나야 해.",
+  "say": "동굴로 가려면 동쪽 덩굴 협곡을 지나야 해."
+ },
+ {
+  "key": "0mhvqi3v2to",
+  "world": "amazon",
+  "who": "물방울 퐁이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "통나무 배를 타면 폭포 위를 날 수 있어!",
+  "say": "통나무 배를 타면 폭포 위를 날 수 있어!"
+ },
+ {
+  "key": "1lyrrjicuuo",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "하늘 우물의 콩은 목이 말라. 물 코인을 가져가 줘!",
+  "say": "하늘 우물의 콩은 목이 말라. 물 코인을 가져가 줘!"
+ },
+ {
+  "key": "1ff0ozs690y",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "가시덩굴은 불에 약해. 불 코인을 먹고 다가가 봐!",
+  "say": "가시덩굴은 불에 약해. 불 코인을 먹고 다가가 봐!"
+ },
+ {
+  "key": "0r8r1k3osdf",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "솟는 분수를 얼리면 튼튼한 디딤돌이 돼!",
+  "say": "솟는 분수를 얼리면 튼튼한 디딤돌이 돼!"
+ },
+ {
+  "key": "0ui9872hwl4",
+  "world": "amazon",
+  "who": "덩굴지기 말풍이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "협곡 안에서는 덩굴 그네를 탈 수 있어!",
+  "say": "협곡 안에서는 덩굴 그네를 탈 수 있어!"
+ },
+ {
+  "key": "2gobcwc7vck",
+  "world": "amazon",
+  "who": "덩굴지기 말풍이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "뛰어서 붙잡고, 앞으로 올라갈 때 점프!",
+  "say": "뛰어서 붙잡고, 앞으로 올라갈 때 점프!"
+ },
+ {
+  "key": "08fdpffin59",
+  "world": "amazon",
+  "who": "신전지기 솔솔이",
+  "voice": "elegant",
+  "pitch": 0,
+  "tune": -1,
+  "text": "신전 문은 석상 셋이 모두 깨어나야 열려.",
+  "say": "신전 문은 석상 셋이 모두 깨어나야 열려."
+ },
+ {
+  "key": "0k4vzpgcas9",
+  "world": "amazon",
+  "who": "신전지기 솔솔이",
+  "voice": "elegant",
+  "pitch": 0,
+  "tune": -1,
+  "text": "불 석상은 왼쪽, 물 석상은 오른쪽, 얼음 석상은 우물 옆 언덕!",
+  "say": "불 석상은 왼쪽, 물 석상은 오른쪽, 얼음 석상은 우물 옆 언덕!"
+ },
+ {
+  "key": "1805gpim278",
+  "world": "amazon",
+  "who": "신전지기 솔솔이",
+  "voice": "elegant",
+  "pitch": 0,
+  "tune": -1,
+  "text": "석상 옆의 코인을 먹고 톡 쏘아 주렴.",
+  "say": "석상 옆의 코인을 먹고 톡 쏘아 주렴."
+ },
+ {
+  "key": "18rmmbarn6r",
+  "world": "amazon",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽: 앵무새 숲 / 오른쪽: 공룡 골짜기 / 앞: 신전",
+  "say": "왼쪽: 앵무새 숲, 오른쪽: 공룡 골짜기, 앞: 신전"
+ },
+ {
+  "key": "1hawzb0lf4o",
+  "world": "amazon",
+  "who": "앵무새 조련사 깃이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "버섯을 밟고 나무 위로 뛰어올라 봐!",
+  "say": "버섯을 밟고 나무 위로 뛰어올라 봐!"
+ },
+ {
+  "key": "0p45tyhwhwg",
+  "world": "amazon",
+  "who": "앵무새 조련사 깃이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "제일 높은 둥지에는 반짝이는 게 있대.",
+  "say": "제일 높은 둥지에는 반짝이는 게 있대."
+ },
+ {
+  "key": "1ml514f2587",
+  "world": "amazon",
+  "who": "앵무새 조련사 깃이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "앵무새 등에 타면 숲이 한눈에 보여.",
+  "say": "앵무새 등에 타면 숲이 한눈에 보여."
+ },
+ {
+  "key": "22d2xew2too",
+  "world": "amazon",
+  "who": "뼈 박사 똑똑이",
+  "voice": "wizard",
+  "pitch": 2,
+  "tune": 1,
+  "text": "들썩이는 흙더미에 공룡 뼈가 묻혀 있어!",
+  "say": "들썩이는 흙더미에 공룡 뼈가 묻혀 있어!"
+ },
+ {
+  "key": "0x3tfx186kb",
+  "world": "amazon",
+  "who": "뼈 박사 똑똑이",
+  "voice": "wizard",
+  "pitch": 2,
+  "tune": 1,
+  "text": "흙더미를 세 번 박치기해 봐.",
+  "say": "흙더미를 세 번 박치기해 봐."
+ },
+ {
+  "key": "27q9zvcrzib",
+  "world": "amazon",
+  "who": "뼈 박사 똑똑이",
+  "voice": "wizard",
+  "pitch": 2,
+  "tune": 1,
+  "text": "뼈 다섯 개를 모으면 공룡이 춤을 춘단다!",
+  "say": "뼈 다섯 개를 모으면 공룡이 춤을 춘단다!"
+ },
+ {
+  "key": "1y7gs2v2g10",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "웃는 엄마 화산까지 모험을 떠나자! 분홍 길을 따라가면 돼.",
+  "say": "웃는 엄마 화산까지 모험을 떠나자! 분홍 길을 따라가면 돼."
+ },
+ {
+  "key": "1w153alqiim",
+  "world": "volcano",
+  "who": "모래콩",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "저기 웃는 산 보여? 꼭대기에 무지개 문이 있어!",
+  "say": "저기 웃는 산 보여? 꼭대기에 무지개 문이 있어!"
+ },
+ {
+  "key": "15u4xiblocj",
+  "world": "volcano",
+  "who": "모래콩",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "주황 불 코인을 먹고 덩굴을 활활 태워 봐!",
+  "say": "주황 불 코인을 먹고 덩굴을 활활 태워 봐!"
+ },
+ {
+  "key": "0dm21dikaq1",
+  "world": "volcano",
+  "who": "모래콩",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "아기 슬라임 다섯이 숨어 있대. 삐약 소리를 따라가 봐!",
+  "say": "아기 슬라임 다섯이 숨어 있대. 삐약 소리를 따라가 봐!"
+ },
+ {
+  "key": "26r4a5xvx0n",
+  "world": "volcano",
+  "who": "땅땅 도깨비",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "모루 위에서 쾅쾅 뛰어 봐! 쇳덩이가 별이 돼!",
+  "say": "모루 위에서 쾅쾅 뛰어 봐! 쇳덩이가 별이 돼!"
+ },
+ {
+  "key": "1eha8wtgj5n",
+  "world": "volcano",
+  "who": "땅땅 도깨비",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "섬에는 놀 데가 아주 많아. 어디부터 갈래?",
+  "say": "섬에는 놀 데가 아주 많아. 어디부터 갈래?"
+ },
+ {
+  "key": "1vbfj0qqf6r",
+  "world": "volcano",
+  "who": "풀무",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "수레 열차는 광산 앞에서 타!",
+  "say": "수레 열차는 광산 앞에서 타!"
+ },
+ {
+  "key": "0frkngzdc5c",
+  "world": "volcano",
+  "who": "풀무",
+  "voice": "girl",
+  "pitch": 2,
+  "tune": -1,
+  "text": "화산 문은 화로 두 개에 불을 붙이면 열려.",
+  "say": "화산 문은 화로 두 개에 불을 붙이면 열려."
+ },
+ {
+  "key": "1bdwzsxr8mq",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽은 온천, 오른쪽은 수정 광산, 앞쪽은 용암 호수야!",
+  "say": "왼쪽은 온천, 오른쪽은 수정 광산, 앞쪽은 용암 호수야!"
+ },
+ {
+  "key": "1zpj5bczmdq",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "용암은 불이나 얼음 슬라임만 건널 수 있어. 용암 방울을 밟아도 돼!",
+  "say": "용암은 불이나 얼음 슬라임만 건널 수 있어. 용암 방울을 밟아도 돼!"
+ },
+ {
+  "key": "2aobk5orozt",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "불벽 쪽으로 가려면 물 코인! 빨간 손잡이를 돌리면 오리가 떠올라.",
+  "say": "불벽 쪽으로 가려면 물 코인! 빨간 손잡이를 돌리면 오리가 떠올라."
+ },
+ {
+  "key": "1jzgwaly1eu",
+  "world": "volcano",
+  "who": "뽀글이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "아이 따뜻해! 물 슬라임이면 물에 둥둥 뜰 수 있어.",
+  "say": "아이 따뜻해! 물 슬라임이면 물에 둥둥 뜰 수 있어."
+ },
+ {
+  "key": "1xzrxv3w3gj",
+  "world": "volcano",
+  "who": "뽀글이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "활활 타는 불벽은 물로 꺼야 해!",
+  "say": "활활 타는 불벽은 물로 꺼야 해!"
+ },
+ {
+  "key": "02613ngittv",
+  "world": "volcano",
+  "who": "뽀글이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "오리를 타고 오르면 높은 바위 위에 아기 슬라임이 있어.",
+  "say": "오리를 타고 오르면 높은 바위 위에 아기 슬라임이 있어."
+ },
+ {
+  "key": "1eh70jma9e3",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "솟아오르는 물줄기는 얼음으로 얼리면 발판이 돼!",
+  "say": "솟아오르는 물줄기는 얼음으로 얼리면 발판이 돼!"
+ },
+ {
+  "key": "11e0i691icd",
+  "world": "volcano",
+  "who": "곡괭이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "저 높은 수정 위에 별이 있어. 물줄기를 얼려 봐!",
+  "say": "저 높은 수정 위에 별이 있어. 물줄기를 얼려 봐!"
+ },
+ {
+  "key": "0cy5uci87jm",
+  "world": "volcano",
+  "who": "곡괭이",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "흐르는 용암도 얼리면 계단이 된대! 그 위에서 아기 소리가 나.",
+  "say": "흐르는 용암도 얼리면 계단이 된대! 그 위에서 아기 소리가 나."
+ },
+ {
+  "key": "1b2s3ylre6c",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "알 다섯 개가 오들오들… 불로 따뜻하게 데워 주자!",
+  "say": "알 다섯 개가 오들오들… 불로 따뜻하게 데워 주자!"
+ },
+ {
+  "key": "1br9nvndxd9",
+  "world": "volcano",
+  "who": "용용이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "불 슬라임이 알 옆에 있으면 따끈따끈해져!",
+  "say": "불 슬라임이 알 옆에 있으면 따끈따끈해져!"
+ },
+ {
+  "key": "0kpgshv3y8b",
+  "world": "volcano",
+  "who": "용용이",
+  "voice": "tiny",
+  "pitch": 4,
+  "tune": 1,
+  "text": "꼭대기에서 큰 용을 타면 화산을 한 바퀴 돌 수 있어.",
+  "say": "꼭대기에서 큰 용을 타면 화산을 한 바퀴 돌 수 있어."
+ },
+ {
+  "key": "03qpum94rzo",
+  "world": "volcano",
+  "who": "푸슝이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "하얀 구멍 위에 서 봐. 부글부글… 하늘로 푸슝!",
+  "say": "하얀 구멍 위에 서 봐. 부글부글… 하늘로 푸슝!"
+ },
+ {
+  "key": "1q3h6zslnfx",
+  "world": "volcano",
+  "who": "푸슝이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "높이 떴을 때 옆 간헐천 쪽으로 가면 또 날 수 있어!",
+  "say": "높이 떴을 때 옆 간헐천 쪽으로 가면 또 날 수 있어!"
+ },
+ {
+  "key": "1pjjpb96z8f",
+  "world": "volcano",
+  "who": "푸슝이",
+  "voice": "boy",
+  "pitch": 5,
+  "tune": 1,
+  "text": "저 커다란 물기둥 로켓도 타 봐!",
+  "say": "저 커다란 물기둥 로켓도 타 봐!"
+ },
+ {
+  "key": "1dsea97c1dh",
+  "world": "volcano",
+  "who": "재먼지",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "불 슬라임으로 등불 여섯 개를 모두 켜 줄래?",
+  "say": "불 슬라임으로 등불 여섯 개를 모두 켜 줄래?"
+ },
+ {
+  "key": "23q02hmvg7z",
+  "world": "volcano",
+  "who": "재먼지",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "쉿! 덤불 친구들이 숨바꼭질 중이야.",
+  "say": "쉿! 덤불 친구들이 숨바꼭질 중이야."
+ },
+ {
+  "key": "1gq7wgfxcux",
+  "world": "volcano",
+  "who": "재먼지",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "큰 나무 옆 방울을 타면 나무집에 올라갈 수 있어!",
+  "say": "큰 나무 옆 방울을 타면 나무집에 올라갈 수 있어!"
+ },
+ {
+  "key": "27562mspv1e",
+  "world": "volcano",
+  "who": "재먼지",
+  "voice": "tiny",
+  "pitch": 2,
+  "tune": -1,
+  "text": "나무집에서 아기 목소리가 들렸어.",
+  "say": "나무집에서 아기 목소리가 들렸어."
+ },
+ {
+  "key": "2ft62w5i2wr",
+  "world": "volcano",
+  "who": "부릉이",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "탐사차를 타고 하트 길을 달려 보자!",
+  "say": "탐사차를 타고 하트 길을 달려 보자!"
+ },
+ {
+  "key": "0h6g45hjibw",
+  "world": "volcano",
+  "who": "부릉이",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "반짝이는 화살표를 밟으면 슝 빨라져!",
+  "say": "반짝이는 화살표를 밟으면 슝 빨라져!"
+ },
+ {
+  "key": "0kuv4eqygju",
+  "world": "volcano",
+  "who": "부릉이",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "점프대에서 붕 날아 봐!",
+  "say": "점프대에서 붕 날아 봐!"
+ },
+ {
+  "key": "0yueubcd8gt",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "불 슬라임으로 양쪽 화로를 켜 줘!",
+  "say": "불 슬라임으로 양쪽 화로를 켜 줘!"
+ },
+ {
+  "key": "08bz4wnzii4",
+  "world": "volcano",
+  "who": "엄마바라기",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "엄마 화산 발가락을 콩 건드려 봐! 까르르 웃는대!",
+  "say": "엄마 화산 발가락을 콩 건드려 봐! 까르르 웃는대!"
+ },
+ {
+  "key": "1ng82pg8wt7",
+  "world": "volcano",
+  "who": "엄마바라기",
+  "voice": "girl",
+  "pitch": 4,
+  "tune": 1,
+  "text": "오른쪽 길로 빙 돌면 꼭대기야.",
+  "say": "오른쪽 길로 빙 돌면 꼭대기야."
+ },
+ {
+  "key": "1e85g7rk47u",
+  "world": "volcano",
+  "who": "덜덜이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "으으, 심술 대왕이 길을 얼려 버렸어!",
+  "say": "으으, 심술 대왕이 길을 얼려 버렸어!"
+ },
+ {
+  "key": "04nkmjby18o",
+  "world": "volcano",
+  "who": "덜덜이",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "불 슬라임이면 사르르 녹일 수 있을 거야.",
+  "say": "불 슬라임이면 사르르 녹일 수 있을 거야."
+ },
+ {
+  "key": "0uefzme5m4d",
+  "world": "volcano",
+  "who": "연날리",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "와, 바다가 한눈에 보여! 용들이 인사하네!",
+  "say": "와, 바다가 한눈에 보여! 용들이 인사하네!"
+ },
+ {
+  "key": "1cmpwnjcbrq",
+  "world": "volcano",
+  "who": "연날리",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "저 앞 용암 내는 불이나 얼음이면 건너.",
+  "say": "저 앞 용암 내는 불이나 얼음이면 건너."
+ },
+ {
+  "key": "0depds2n249",
+  "world": "volcano",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "목마른 새싹에 물을 주면 쑥쑥! 별까지 올라가자.",
+  "say": "목마른 새싹에 물을 주면 쑥쑥! 별까지 올라가자."
+ },
+ {
+  "key": "1ya18b37azq",
+  "world": "volcano",
+  "who": "콩콩이",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "우아, 꼭대기까지 왔구나! 최고야!",
+  "say": "우아, 꼭대기까지 왔구나! 최고야!"
+ },
+ {
+  "key": "1leyojgao9f",
+  "world": "volcano",
+  "who": "반짝이",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "저 아래 섬이 다 보여! 짚라인도 타 봐!",
+  "say": "저 아래 섬이 다 보여! 짚라인도 타 봐!"
+ },
+ {
+  "key": "1nu1bavma0w",
+  "world": "volcano",
+  "who": "따끈이",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "엄마 화산이 정말 기뻐하고 있어!",
+  "say": "엄마 화산이 정말 기뻐하고 있어!"
+ },
+ {
+  "key": "23tscsyg29c",
+  "world": "castle",
+  "who": "토리",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "어서 와! 여기는 성문 앞 장터야.",
+  "say": "어서 와! 여기는 성문 앞 장터야."
+ },
+ {
+  "key": "234er1zhkmw",
+  "world": "castle",
+  "who": "토리",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "다리를 내리려면 북쪽 화로 둘에 불을 붙여야 해!",
+  "say": "다리를 내리려면 북쪽 화로 둘에 불을 붙여야 해!"
+ },
+ {
+  "key": "1iye0jholey",
+  "world": "castle",
+  "who": "토리",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "아기 슬라임을 찾으면 장터 둥지로 데려와 줘. 장터 동쪽에도 하나 숨었대!",
+  "say": "아기 슬라임을 찾으면 장터 둥지로 데려와 줘. 장터 동쪽에도 하나 숨었대!"
+ },
+ {
+  "key": "16iz7hdua27",
+  "world": "castle",
+  "who": "토리",
+  "voice": "girl",
+  "pitch": 3,
+  "tune": 0,
+  "text": "그 전에 실컷 놀아도 돼. 왼쪽은 장미 미로, 오른쪽은 기사 훈련장!",
+  "say": "그 전에 실컷 놀아도 돼. 왼쪽은 장미 미로, 오른쪽은 기사 훈련장!"
+ },
+ {
+  "key": "1dobmhbkin5",
+  "world": "castle",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "북쪽: 큰 성. 서쪽: 장미 미로와 마구간. 동쪽: 훈련장과 백조 호수!",
+  "say": "북쪽: 큰 성. 서쪽: 장미 미로와 마구간. 동쪽: 훈련장과 백조 호수!"
+ },
+ {
+  "key": "0pwlo0sllj2",
+  "world": "castle",
+  "who": "정원사 봉봉",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "미로 안에 잠꾸러기 장미가 다섯 송이 있어.",
+  "say": "미로 안에 잠꾸러기 장미가 다섯 송이 있어."
+ },
+ {
+  "key": "18zqgr3jbzd",
+  "world": "castle",
+  "who": "정원사 봉봉",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "톡 건드리면 깨어나! 활짝 핀 꽃을 밟으면 하늘로 통!",
+  "say": "톡 건드리면 깨어나! 활짝 핀 꽃을 밟으면 하늘로 통!"
+ },
+ {
+  "key": "1z72zs541vg",
+  "world": "castle",
+  "who": "정원사 봉봉",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "길을 잃으면 울타리 위로 폴짝 올라가도 돼.",
+  "say": "길을 잃으면 울타리 위로 폴짝 올라가도 돼."
+ },
+ {
+  "key": "2eezct8cyd2",
+  "world": "castle",
+  "who": "정원사 봉봉",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "미로 맨 구석에서 아기 슬라임 목소리도 들렸어!",
+  "say": "미로 맨 구석에서 아기 슬라임 목소리도 들렸어!"
+ },
+ {
+  "key": "20n2cl65cfx",
+  "world": "castle",
+  "who": "대장 투구리",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "차렷! 꼬마 기사 훈련을 시작한다!",
+  "say": "차렷! 꼬마 기사 훈련을 시작한다!"
+ },
+ {
+  "key": "1max61yj983",
+  "world": "castle",
+  "who": "대장 투구리",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "허수아비 방패를 콩 치면 솜주머니가 돌아와. 폴짝 뛰어넘어!",
+  "say": "허수아비 방패를 콩 치면 솜주머니가 돌아와. 폴짝 뛰어넘어!"
+ },
+ {
+  "key": "29qylwsf5ko",
+  "world": "castle",
+  "who": "대장 투구리",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "훈련 네 가지를 다 하면 진짜 기사야!",
+  "say": "훈련 네 가지를 다 하면 진짜 기사야!"
+ },
+ {
+  "key": "1uli101z4jk",
+  "world": "castle",
+  "who": "마부 히힝",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "조랑말은 달리기를 제일 좋아해!",
+  "say": "조랑말은 달리기를 제일 좋아해!"
+ },
+ {
+  "key": "0t9r2vgk8n6",
+  "world": "castle",
+  "who": "마부 히힝",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "등에 폴짝 올라타 봐. 울타리는 점프로 넘으면 돼!",
+  "say": "등에 폴짝 올라타 봐. 울타리는 점프로 넘으면 돼!"
+ },
+ {
+  "key": "162u4chj120",
+  "world": "castle",
+  "who": "마부 히힝",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "꽃 고리를 다 지나면 왕실 기수가 될 수 있어.",
+  "say": "꽃 고리를 다 지나면 왕실 기수가 될 수 있어."
+ },
+ {
+  "key": "1bv9lqjtedo",
+  "world": "castle",
+  "who": "마부 히힝",
+  "voice": "man",
+  "pitch": 1,
+  "tune": 0,
+  "text": "큰 마구간 뒤에서 아기 슬라임 목소리가 들려!",
+  "say": "큰 마구간 뒤에서 아기 슬라임 목소리가 들려!"
+ },
+ {
+  "key": "1elxagyebnu",
+  "world": "castle",
+  "who": "뱃사공 꽥이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "백조 배에 올라타 볼래?",
+  "say": "백조 배에 올라타 볼래?"
+ },
+ {
+  "key": "0wjw6dmia5v",
+  "world": "castle",
+  "who": "뱃사공 꽥이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "물 위의 고리를 다 지나면 백조가 기뻐해!",
+  "say": "물 위의 고리를 다 지나면 백조가 기뻐해!"
+ },
+ {
+  "key": "0d1ua989j33",
+  "world": "castle",
+  "who": "뱃사공 꽥이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "연잎을 폴짝폴짝 밟으면 달섬이야. 아기 슬라임이 거기 있어!",
+  "say": "연잎을 폴짝폴짝 밟으면 달섬이야. 아기 슬라임이 거기 있어!"
+ },
+ {
+  "key": "1vtkuzx2f78",
+  "world": "castle",
+  "who": "뱃사공 꽥이",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "물에 빠져도 방울이 데려다주니까 괜찮아.",
+  "say": "물에 빠져도 방울이 데려다주니까 괜찮아."
+ },
+ {
+  "key": "27v326vpb9z",
+  "world": "castle",
+  "who": "문지기 뿌뿌",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "성 안마당에 온 걸 환영해!",
+  "say": "성 안마당에 온 걸 환영해!"
+ },
+ {
+  "key": "0ebe9td3pgj",
+  "world": "castle",
+  "who": "문지기 뿌뿌",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "왼쪽은 마법사 탑, 오른쪽은 달빛 무도회장이야.",
+  "say": "왼쪽은 마법사 탑, 오른쪽은 달빛 무도회장이야."
+ },
+ {
+  "key": "2ev5gwfwwk1",
+  "world": "castle",
+  "who": "문지기 뿌뿌",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "아기 슬라임이 종탑 꼭대기에 올라갔어! 방방이를 타고 통통 올라가 봐.",
+  "say": "아기 슬라임이 종탑 꼭대기에 올라갔어! 방방이를 타고 통통 올라가 봐."
+ },
+ {
+  "key": "27i6vcfpz6i",
+  "world": "castle",
+  "who": "문지기 뿌뿌",
+  "voice": "captain",
+  "pitch": 0,
+  "tune": 1,
+  "text": "큰 성 문은 불길로 막혔어. 물 슬라임이 되면 끌 수 있어!",
+  "say": "큰 성 문은 불길로 막혔어. 물 슬라임이 되면 끌 수 있어!"
+ },
+ {
+  "key": "0uwcqymnioj",
+  "world": "castle",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "왼쪽: 마법사 탑. 오른쪽: 무도회장. 앞: 큰 성!",
+  "say": "왼쪽: 마법사 탑. 오른쪽: 무도회장. 앞: 큰 성!"
+ },
+ {
+  "key": "27k8z2ivejc",
+  "world": "castle",
+  "who": "마법사 수리수리",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "쉿! 도서관의 큰 책을 콩 건드려 봐. 깜짝 놀랄걸?",
+  "say": "쉿! 도서관의 큰 책을 콩 건드려 봐. 깜짝 놀랄걸?"
+ },
+ {
+  "key": "1ea7hunaddh",
+  "world": "castle",
+  "who": "마법사 수리수리",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "책장 꼭대기에 아기 슬라임이 숨어 있단다.",
+  "say": "책장 꼭대기에 아기 슬라임이 숨어 있단다."
+ },
+ {
+  "key": "05hh3d186x2",
+  "world": "castle",
+  "who": "마법사 수리수리",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "물결치는 그림도 있어. 그냥 걸어 들어가면 돼!",
+  "say": "물결치는 그림도 있어. 그냥 걸어 들어가면 돼!"
+ },
+ {
+  "key": "2cjssbm6f8n",
+  "world": "castle",
+  "who": "마법사 수리수리",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "빗자루는 점프를 꾹 누르면 하늘로 올라간단다.",
+  "say": "빗자루는 점프를 꾹 누르면 하늘로 올라간단다."
+ },
+ {
+  "key": "0w4uwhfx56k",
+  "world": "castle",
+  "who": "공주 라라",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "달빛 무도회에 온 걸 환영해!",
+  "say": "달빛 무도회에 온 걸 환영해!"
+ },
+ {
+  "key": "08e1vvqlrt5",
+  "world": "castle",
+  "who": "공주 라라",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "달빛 동그라미를 따라다니면 저절로 춤이 돼.",
+  "say": "달빛 동그라미를 따라다니면 저절로 춤이 돼."
+ },
+ {
+  "key": "0we455m3mdn",
+  "world": "castle",
+  "who": "공주 라라",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "오르간 건반도 밟아 봐. 반짝이는 순서대로!",
+  "say": "오르간 건반도 밟아 봐. 반짝이는 순서대로!"
+ },
+ {
+  "key": "0f48ob9y7fw",
+  "world": "castle",
+  "who": "포병 뻥이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "저기 심술 구름들 보이지? 대포에 올라타 봐!",
+  "say": "저기 심술 구름들 보이지? 대포에 올라타 봐!"
+ },
+ {
+  "key": "15mdjfile9c",
+  "world": "castle",
+  "who": "포병 뻥이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "구름을 겨누고 있으면 저절로 뻥! 하고 나가.",
+  "say": "구름을 겨누고 있으면 저절로 뻥! 하고 나가."
+ },
+ {
+  "key": "1for3x71jan",
+  "world": "castle",
+  "who": "포병 뻥이",
+  "voice": "boy",
+  "pitch": 3,
+  "tune": -1,
+  "text": "맞은 구름은 하얗고 착한 구름이 돼!",
+  "say": "맞은 구름은 하얗고 착한 구름이 돼!"
+ },
+ {
+  "key": "23stj58okod",
+  "world": "castle",
+  "who": "불꽃 장인 펑이",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "꼭대기에 있는 빨간 단추를 꾹 밟아 봐!",
+  "say": "꼭대기에 있는 빨간 단추를 꾹 밟아 봐!"
+ },
+ {
+  "key": "2ekzpo8utg8",
+  "world": "castle",
+  "who": "불꽃 장인 펑이",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "펑! 펑! 온 하늘에 꽃이 필 거야.",
+  "say": "펑! 펑! 온 하늘에 꽃이 필 거야."
+ },
+ {
+  "key": "0oj3nieueee",
+  "world": "castle",
+  "who": "불꽃 장인 펑이",
+  "voice": "man",
+  "pitch": 0,
+  "tune": -1,
+  "text": "내려올 땐 별빛 미끄럼틀이 최고지!",
+  "say": "내려올 땐 별빛 미끄럼틀이 최고지!"
+ },
+ {
+  "key": "2cvmdjnk513",
+  "world": "sky",
+  "who": "별지기 루루",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "어서 와! 여기는 구름 위 별나라야.",
+  "say": "어서 와! 여기는 구름 위 별나라야."
+ },
+ {
+  "key": "0wvw7f9uvz1",
+  "world": "sky",
+  "who": "별지기 루루",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "별등 셋이 심술에 갇혀서 무지개가 사라졌어.",
+  "say": "별등 셋이 심술에 갇혀서 무지개가 사라졌어."
+ },
+ {
+  "key": "0v5890iuhi3",
+  "world": "sky",
+  "who": "별지기 루루",
+  "voice": "elegant",
+  "pitch": 1,
+  "tune": 0,
+  "text": "무지개 다리를 건너 별 마을로 가 봐!",
+  "say": "무지개 다리를 건너 별 마을로 가 봐!"
+ },
+ {
+  "key": "159r602vdds",
+  "world": "sky",
+  "who": "양치기 몽몽",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "구름양 다섯 마리가 도망갔어!",
+  "say": "구름양 다섯 마리가 도망갔어!"
+ },
+ {
+  "key": "2g0va9gue3x",
+  "world": "sky",
+  "who": "양치기 몽몽",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "양 뒤로 살금살금 가면 앞으로 달아나. 울타리로 몰아 줘!",
+  "say": "양 뒤로 살금살금 가면 앞으로 달아나. 울타리로 몰아 줘!"
+ },
+ {
+  "key": "1l9thjl8rru",
+  "world": "sky",
+  "who": "양치기 몽몽",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "노란 방울을 울리면 졸졸 따라오기도 해.",
+  "say": "노란 방울을 울리면 졸졸 따라오기도 해."
+ },
+ {
+  "key": "0umf5966ovd",
+  "world": "sky",
+  "who": "양치기 몽몽",
+  "voice": "boy",
+  "pitch": 4,
+  "tune": 0,
+  "text": "저기 서쪽 열기구 옆에서 아기 목소리도 들렸어!",
+  "say": "저기 서쪽 열기구 옆에서 아기 목소리도 들렸어!"
+ },
+ {
+  "key": "04dkyfo4ff9",
+  "world": "sky",
+  "who": "촌장 별빛",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "유리 정원, 달나라, 고래 바다에 별등이 하나씩 있어!",
+  "say": "유리 정원, 달나라, 고래 바다에 별등이 하나씩 있어!"
+ },
+ {
+  "key": "037bfxevgnj",
+  "world": "sky",
+  "who": "촌장 별빛",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "셋을 모두 켜면 북쪽 별 문이 열린단다.",
+  "say": "셋을 모두 켜면 북쪽 별 문이 열린단다."
+ },
+ {
+  "key": "1z8s5sdnand",
+  "world": "sky",
+  "who": "촌장 별빛",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "아기 슬라임은 목장, 음악, 달, 고래, 유리 섬에 하나씩 숨었어!",
+  "say": "아기 슬라임은 목장, 음악, 달, 고래, 유리 섬에 하나씩 숨었어!"
+ },
+ {
+  "key": "1pn33cj6tnq",
+  "world": "sky",
+  "who": "촌장 별빛",
+  "voice": "grandma",
+  "pitch": -2,
+  "tune": 0,
+  "text": "찾으면 마을 둥지로 데려와 줘. 놀이기구도 실컷 타고 가렴!",
+  "say": "찾으면 마을 둥지로 데려와 줘. 놀이기구도 실컷 타고 가렴!"
+ },
+ {
+  "key": "07n75vsamlp",
+  "world": "sky",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "서쪽: 유리 정원·음악 행성 / 동쪽: 고래 바다·달나라 / 북쪽: 천문대",
+  "say": "서쪽: 유리 정원, 음악 행성, 동쪽: 고래 바다, 달나라, 북쪽: 천문대"
+ },
+ {
+  "key": "0wudnecr02a",
+  "world": "sky",
+  "who": "지휘자 도레",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "음표가 떠 있는 건반을 차례로 밟으면 '작은 별'이 돼!",
+  "say": "음표가 떠 있는 건반을 차례로 밟으면 작은 별이 돼!"
+ },
+ {
+  "key": "2fpv8eu4imz",
+  "world": "sky",
+  "who": "지휘자 도레",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "바깥 고리는 한 바퀴 빙 돌아 봐. 음이 점점 높아져!",
+  "say": "바깥 고리는 한 바퀴 빙 돌아 봐. 음이 점점 높아져!"
+ },
+ {
+  "key": "0svgdqwbb1y",
+  "world": "sky",
+  "who": "지휘자 도레",
+  "voice": "wizard",
+  "pitch": 1,
+  "tune": 0,
+  "text": "서쪽 끝에서 아기 슬라임이 노래하고 있어. 들려?",
+  "say": "서쪽 끝에서 아기 슬라임이 노래하고 있어. 들려?"
+ },
+ {
+  "key": "299uthkqm94",
+  "world": "sky",
+  "who": "달토끼 절미",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "달에서는 몸이 깃털처럼 가벼워!",
+  "say": "달에서는 몸이 깃털처럼 가벼워!"
+ },
+ {
+  "key": "01lcyk5vxrj",
+  "world": "sky",
+  "who": "달토끼 절미",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "노란 단추 위에서 폴짝폴짝 뛰어서 떡을 찧어 줘.",
+  "say": "노란 단추 위에서 폴짝폴짝 뛰어서 떡을 찧어 줘."
+ },
+ {
+  "key": "0u5on29rbvu",
+  "world": "sky",
+  "who": "달토끼 절미",
+  "voice": "tiny",
+  "pitch": 3,
+  "tune": 0,
+  "text": "동쪽 언덕 위에서 아기 목소리가 들렸어!",
+  "say": "동쪽 언덕 위에서 아기 목소리가 들렸어!"
+ },
+ {
+  "key": "1xo5yyxvyqj",
+  "world": "sky",
+  "who": "물개 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "얼음 슬라임이 되면 물 위를 걸을 수 있어!",
+  "say": "얼음 슬라임이 되면 물 위를 걸을 수 있어!"
+ },
+ {
+  "key": "19ytraxehah",
+  "world": "sky",
+  "who": "물개 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "바위 앞 분수를 얼려서 밟고 올라가 봐.",
+  "say": "바위 앞 분수를 얼려서 밟고 올라가 봐."
+ },
+ {
+  "key": "1iph74vzv1l",
+  "world": "sky",
+  "who": "물개 선장",
+  "voice": "captain",
+  "pitch": -1,
+  "tune": 0,
+  "text": "아기 슬라임이 동쪽 모래밭 끝까지 놀러 갔어!",
+  "say": "아기 슬라임이 동쪽 모래밭 끝까지 놀러 갔어!"
+ },
+ {
+  "key": "0ujtbujejey",
+  "world": "sky",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "하늘 고래 타는 곳! 소원의 나무 뒤를 돌아 유리 정원까지.",
+  "say": "하늘 고래 타는 곳! 소원의 나무 뒤를 돌아 유리 정원까지."
+ },
+ {
+  "key": "2b7rq50puz6",
+  "world": "sky",
+  "who": "정원사 반짝",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "서쪽 뜰의 별등이 꽁꽁 얼어 버렸어!",
+  "say": "서쪽 뜰의 별등이 꽁꽁 얼어 버렸어!"
+ },
+ {
+  "key": "26b8pwrjym2",
+  "world": "sky",
+  "who": "정원사 반짝",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "빨간 불 코인을 먹고 얼음벽을 녹여 줘.",
+  "say": "빨간 불 코인을 먹고 얼음벽을 녹여 줘."
+ },
+ {
+  "key": "0w092r764fd",
+  "world": "sky",
+  "who": "정원사 반짝",
+  "voice": "lady",
+  "pitch": 1,
+  "tune": 0,
+  "text": "아기 슬라임도 서쪽 끝에 숨어 있어!",
+  "say": "아기 슬라임도 서쪽 끝에 숨어 있어!"
+ },
+ {
+  "key": "0qa84kf5qzb",
+  "world": "sky",
+  "who": "표지판",
+  "voice": "narrator",
+  "pitch": 0,
+  "tune": 0,
+  "text": "거울을 톡 쳐서 돌려 봐. 별빛이 장미에 닿으면 꽃이 펴!",
+  "say": "거울을 톡 쳐서 돌려 봐. 별빛이 장미에 닿으면 꽃이 펴!"
+ },
+ {
+  "key": "09c4nr842nl",
+  "world": "sky",
+  "who": "별박사 아롱",
+  "voice": "wizard",
+  "pitch": 2,
+  "tune": 1,
+  "text": "광장의 별 셋은 불, 물, 얼음 별이야.",
+  "say": "광장의 별 셋은 불, 물, 얼음 별이야."
+ },
+ {
+  "key": "15uzfa8xvdv",
+  "world": "sky",
+  "who": "별박사 아롱",
+  "voice": "wizard",
+  "pitch": 2,
+  "tune": 1,
+  "text": "같은 색 코인을 먹고 하나씩 깨우면 별 계단이 나타나!",
+  "say": "같은 색 코인을 먹고 하나씩 깨우면 별 계단이 나타나!"
+ },
+ {
+  "key": "0txgiew6fj3",
+  "world": "sky",
+  "who": "추억지기 도담",
+  "voice": "narrator",
+  "pitch": -1,
+  "tune": -1,
+  "text": "지금까지 여행한 일곱 세상의 추억이 잠들어 있어.",
+  "say": "지금까지 여행한 일곱 세상의 추억이 잠들어 있어."
+ },
+ {
+  "key": "0lbsa65ogky",
+  "world": "sky",
+  "who": "추억지기 도담",
+  "voice": "narrator",
+  "pitch": -1,
+  "tune": -1,
+  "text": "하나씩 가까이 가서 깨워 줘. 다 깨우면 가운데 별섬에 갈 수 있어!",
+  "say": "하나씩 가까이 가서 깨워 줘. 다 깨우면 가운데 별섬에 갈 수 있어!"
+ },
+ {
+  "key": "122k08w0q7i",
+  "world": "sky",
+  "who": "조종사 붕붕",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "구름차에 타고 점프를 꾹 누르면 날아올라!",
+  "say": "구름차에 타고 점프를 꾹 누르면 날아올라!"
+ },
+ {
+  "key": "166vrrfohn8",
+  "world": "sky",
+  "who": "조종사 붕붕",
+  "voice": "man",
+  "pitch": 2,
+  "tune": 1,
+  "text": "고리 경주에도 도전해 봐. 온 하늘이 다 놀이터야!",
+  "say": "고리 경주에도 도전해 봐. 온 하늘이 다 놀이터야!"
+ },
+ {
+  "key": "16mrcs9vlns",
+  "world": "sky",
+  "who": "나무 할아버지",
+  "voice": "grandpa",
+  "pitch": -1,
+  "tune": -1,
+  "text": "여기까지 잘 왔구나! 등불을 톡 건드려 소원을 빌어 보렴.",
+  "say": "여기까지 잘 왔구나! 등불을 톡 건드려 소원을 빌어 보렴."
+ },
+ {
+  "key": "218m7tlhfqa",
+  "world": "sky",
+  "who": "나무 할아버지",
+  "voice": "grandpa",
+  "pitch": -1,
+  "tune": -1,
+  "text": "무지개 문으로 들어가면 모두가 축하해 줄 거야.",
+  "say": "무지개 문으로 들어가면 모두가 축하해 줄 거야."
+ },
+ {
+  "key": "02wj8h4nw5o",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "흥! 내 얼음 갑옷은 절대 안 녹아!",
+  "say": "흥! 내 얼음 갑옷은 절대 안 녹아!"
+ },
+ {
+  "key": "1130opif7qy",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "앗 차차! 이번엔 활활 불꽃 망토다!",
+  "say": "앗 차차! 이번엔 활활 불꽃 망토다!"
+ },
+ {
+  "key": "20ujzgfdaw1",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "으으… 출렁출렁 방울 몸은 못 잡을걸!",
+  "say": "으으… 출렁출렁 방울 몸은 못 잡을걸!"
+ },
+ {
+  "key": "1gakxyk65sr",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "누구야! 내 낮잠을 깨운 게!",
+  "say": "누구야! 내 낮잠을 깨운 게!"
+ },
+ {
+  "key": "1mtby4n2j2q",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "휴, 정신 차렸다! 메롱~",
+  "say": "휴, 정신 차렸다! 메롱"
+ },
+ {
+  "key": "1yttqmfgbkf",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "미안해… 나도 친구가 갖고 싶었어.",
+  "say": "미안해… 나도 친구가 갖고 싶었어."
+ },
+ {
+  "key": "12ngwliiv42",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "어, 다시 왔네! 자, 계속하자!",
+  "say": "어, 다시 왔네! 자, 계속하자!"
+ },
+ {
+  "key": "2gju21wd54x",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "어디 갔어? 여기서 기다릴게!",
+  "say": "어디 갔어? 여기서 기다릴게!"
+ },
+ {
+  "key": "23xqrvg2roq",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "와줘서 고마워! 우리 이제 친구지?",
+  "say": "와줘서 고마워! 우리 이제 친구지?"
+ },
+ {
+  "key": "1rtlm19fqtm",
+  "world": "castle",
+  "who": "심술 먹구름 대왕",
+  "voice": "king",
+  "pitch": -2,
+  "tune": 0,
+  "text": "무지개 문을 열어 뒀어. 또 놀러 와!",
+  "say": "무지개 문을 열어 뒀어. 또 놀러 와!"
+ }
+]

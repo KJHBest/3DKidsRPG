@@ -1,7 +1,8 @@
-// WebAudio로 전부 합성하는 음악/효과음 (외부 음원 없음)
+// WebAudio로 전부 합성하는 음악/효과음. 대사 음성만 파일을 쓴다(Voice.js)
 import { SONGS, SCALES } from './songs.js';
 import { VOICES, KITS, SOFT_LEAD, MOODS } from './voices.js';
 import { SFX, GAPS } from './sfx.js';
+import { Voice } from './Voice.js';
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 export class Audio {
@@ -13,6 +14,7 @@ export class Audio {
     this.last = {};
     this.intensity = 0;
     this.away = false;
+    this.voice = new Voice(this);
     const go = () => this.unlock();
     for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, go, { passive: true });
   }
@@ -73,6 +75,9 @@ export class Audio {
     this.sfxBus = c.createGain();
     this.musBus = c.createGain();
     this.duck = c.createGain();
+    this.quiet = c.createGain(); // 누가 말하는 동안 음악을 낮춘다
+    this.voiceBus = c.createGain();
+    this.voiceBus.connect(this.master);
     this.out = this.sfxBus;
     this.sfxBus.connect(this.master);
     this.tone = c.createBiquadFilter();
@@ -80,7 +85,8 @@ export class Audio {
     this.tone.Q.value = 0.3;
     this.tone.frequency.value = 6500 + 11500 * this.intensity;
     this.musBus.connect(this.tone);
-    this.tone.connect(this.duck);
+    this.tone.connect(this.quiet);
+    this.quiet.connect(this.duck);
     this.duck.connect(this.master);
     // 잔향: 감쇠 노이즈 임펄스
     const len = c.sampleRate * 1.8,
@@ -114,6 +120,11 @@ export class Audio {
     const t = this.ctx.currentTime;
     this.musBus.gain.setTargetAtTime(this.settings.music ** 1.4 * 0.55, t, 0.05);
     this.sfxBus.gain.setTargetAtTime(this.settings.sfx ** 1.4 * 0.9, t, 0.02);
+    this.voiceBus.gain.setTargetAtTime((this.settings.voice ?? 1) ** 1.4 * 1.3, t, 0.02);
+  }
+  /** 말소리가 잘 들리게 음악을 잠깐 줄인다 */
+  hush(on) {
+    if (this.ctx) this.quiet.gain.setTargetAtTime(on ? 0.4 : 1, this.ctx.currentTime, on ? 0.08 : 0.35);
   }
   /** 일시정지: 음악을 작게 */
   pause(on) {

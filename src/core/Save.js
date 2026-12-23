@@ -11,7 +11,7 @@ const DEFAULT = () => ({
   owned: ['color:mint'],
   outfit: { color: 'mint', hat: null, wings: null, face: null, back: null, trail: null },
   // quality: 직접 고른 품질(null=자동), autoQuality: 자동으로 낮춘 결과(다음 접속의 시작 단계)
-  settings: { music: 0.6, sfx: 0.8, quality: null, autoQuality: null, camSpeed: 1 },
+  settings: { music: 0.6, sfx: 0.8, voice: 1, quality: null, autoQuality: null, camSpeed: 1 },
   seen: {}, // 튜토리얼/도움말 표시 여부
 });
 const WORLD = () => ({ cleared: false, stars: [false, false, false], bestScore: 0, bestTime: 0, quests: {} });
@@ -60,6 +60,7 @@ export function cleanSave(d) {
       ...s,
       music: num(s.music, base.settings.music, 0, 1),
       sfx: num(s.sfx, base.settings.sfx, 0, 1),
+      voice: num(s.voice, base.settings.voice, 0, 1),
       quality: pick(s.quality, QUALITIES, null),
       autoQuality: pick(s.autoQuality, QUALITIES, null),
       camSpeed: num(s.camSpeed, 1, 0.2, 3),

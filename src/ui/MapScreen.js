@@ -14,7 +14,8 @@ const BLURB = {
   castle: '심술 먹구름 대왕이 사는 성',
   sky: '무지개를 되찾을 마지막 하늘',
 };
-const STORY = [
+export const NARRATOR = '이야기';
+export const STORY = [
   ['cloudKing', '심술 먹구름 대왕이<br>무지개를 와장창 깨뜨렸어!'],
   ['star', '반짝이는 별조각이<br>온 세상으로 흩어졌대.'],
   ['goal', '저 멀리 <b>무지개 문</b>을 찾아가자!<br>별조각은 가는 길에 줍줍!'],
@@ -189,11 +190,12 @@ export class MapScreen {
     const draw = () => {
       $(box, 'i').innerHTML = icon(STORY[k][0]);
       $(box, 'p').innerHTML = STORY[k][1];
+      this.ui.app.audio.voice.say(NARRATOR, STORY[k][1].replace(/<br>/g, ' ').replace(/<[^>]+>/g, ''));
       box.querySelectorAll('.dots b').forEach((d, i) => d.classList.toggle('on', i === k));
       $(box, 'button span').textContent = k < STORY.length - 1 ? '다음' : '좋아, 가자!';
     };
     draw();
     const nextPage = () => (++k < STORY.length ? draw() : this.ui.closeModal());
-    this.ui.openModal({ el: box, actions: { nextPage } });
+    this.ui.openModal({ el: box, actions: { nextPage }, onClose: () => this.ui.app.audio.voice.stop() });
   }
 }
