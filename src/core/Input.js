@@ -32,7 +32,7 @@ export class Input {
     if (!p) return out;
     const dz = (v) => (Math.abs(v) > 0.18 ? v : 0);
     out.x = dz(p.axes[0]); out.y = dz(p.axes[1]); this.look.x += dz(p.axes[2] ?? 0) * 14; this.look.y += dz(p.axes[3] ?? 0) * 9;
-    const map = { 0: 'Space', 2: 'Attack', 3: 'KeyC', 9: 'Escape', 8: 'KeyM' };
+    const map = { 0: 'Space', 2: 'Attack', 3: 'KeyC', 9: 'Escape', 8: 'KeyM', 1: 'KeyR' };
     p.buttons.forEach((b, i) => { if (b.pressed && !this.padPrev[i] && map[i]) this.pressed.add(map[i]); this.padPrev[i] = b.pressed; });
     out.jump = p.buttons[0]?.pressed; return out;
   }
@@ -46,10 +46,11 @@ export class Input {
     const f = {
       x, y, jump: k.has('Space') || this.touch.jump || pad.jump, jumpPressed: this.pressed.has('Space'),
       attack: this.pressed.has('Attack') || this.pressed.has('KeyF') || this.pressed.has('KeyJ') || this.pressed.has('KeyX'),
+      leave: this.pressed.has('KeyR'),
       lookX: this.look.x + turn * 8, lookY: this.look.y, zoom: this.zoom, pressed: new Set(this.pressed),
     };
     this.pressed.clear(); this.look.x = this.look.y = 0; this.zoom = 0;
-    if (!this.enabled) { f.x = f.y = 0; f.jump = f.jumpPressed = f.attack = false; f.lookX = f.lookY = 0; }
+    if (!this.enabled) { f.x = f.y = 0; f.jump = f.jumpPressed = f.attack = f.leave = false; f.lookX = f.lookY = 0; }
     return f;
   }
 }

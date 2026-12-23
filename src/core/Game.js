@@ -12,6 +12,7 @@ import { Stage } from '../player/Stage.js';
 import { UI } from '../ui/UI.js';
 import { Audio } from '../audio/Audio.js';
 import { WORLDS, loadWorld } from '../worlds/index.js';
+import { captureMap } from '../world/mapImage.js';
 
 const STEP = 1 / 60;
 export class Game {
@@ -31,7 +32,8 @@ export class Game {
   resume() { if (this.state !== 'pause') return; this.state = 'play'; this.audio.pause(false); this.input.poll(); this.ui.showHud(); }
   restart() { return this.enterWorld(this.level.def.id); }
   _leave() { this.timers.length = 0; if (this.level) { this.level.dispose(); this.level = null; } this.audio.pause(false); }
-  isUnlocked(id) { const i = WORLDS.findIndex((w) => w.id === id); return i <= 0 || this.save.world(WORLDS[i - 1].id).cleared || this.params.has('unlock'); }
+  /** free 월드(놀이공원)는 언제나 열려 있고, 나머지는 바로 앞의 free 아닌 월드를 깨면 열린다 */
+  isUnlocked(id) { const i = WORLDS.findIndex((w) => w.id === id); if (i <= 0 || WORLDS[i].free || this.params.has('unlock')) return true; let p = i - 1; while (p > 0 && WORLDS[p].free) p--; return this.save.world(WORLDS[p].id).cleared; }
   async enterWorld(id) {
     this.state = 'loading'; const meta = WORLDS.find((w) => w.id === id); await this.ui.fade(true, meta?.name); const def = await loadWorld(id); this._leave(); this.loadLevel(def); this.state = 'play'; this.ui.setWorld(def); this.ui.showHud(); this.audio.music(id);
     if (!this.debug) { const s = def.spawn; this.camera.yaw = (s.yaw ?? 0) + 0.7; this.camera.pitch = 0.7; }
@@ -40,7 +42,7 @@ export class Game {
   loadLevel(def) {
     const L = (this.level = new Level(this, def)); this.particles = new Particles(L.scene); this.particles.setAmbient(def.theme.ambient); this.player.addTo(L.scene); this.renderer.setView(L.scene, this.camera.cam); this.renderer.setGrade(def.theme.grade);
     const s = def.spawn; this.player.spawn({ x: s.x, y: s.y ?? L.b.heightAt(s.x, s.z) ?? 0, z: s.z }, s.yaw ?? 0); this.player.respawns = 0; this.camera.yaw = s.yaw ?? 0; this.camera.pitch = 0.42; this.camera.snap(this.player, L.physics); L.updateLight(this.player.pos);
-    this.ui.setScore(0); this.ui.setCoins(this.save.data.coins); this.ui.setStars(L.starsGot); this.ui.setHearts(this.player.hearts, this.player.maxHearts); this.ui.setElement(null); this.combo = 0; this.comboT = 0; def.onStart?.(this, L);
+    this.ui.setScore(0); this.ui.setCoins(this.save.data.coins); this.ui.setStars(L.starsGot); this.ui.setHearts(this.player.hearts, this.player.maxHearts); this.ui.setElement(null); this.combo = 0; this.comboT = 0; this.ui.setQuests?.(L.quests); def.onStart?.(this, L);
   }
   applyOutfit() { const o = this.save.data.outfit; this.player.model.setOutfit(o); this.stage.setOutfit(o); }
   // ── 진행 ─────────────────────────────────────────────
@@ -49,6 +51,23 @@ export class Game {
   collectCoin(p) { this.comboT = 1.2; this.combo++; this.level.coinsGot++; this.save.data.coins++; this.audio.sfx('coin', { combo: this.combo }); this.addScore(10 + Math.min(40, Math.floor(this.combo / 5) * 5)); this.ui.setCoins(this.save.data.coins, this.combo); this.particles.burst({ pos: p, colors: [0xffe066, 0xffffff, 0xffb52e], count: 6, speed: 4, size: 0.11, glow: 1.8, life: 0.45 }); }
   collectStar(s) { this.level.starsGot[s.idx] = true; const w = this.save.world(this.level.def.id); w.stars[s.idx] = true; this.save.write(); this.addScore(500); this.ui.setStars(this.level.starsGot, s.idx); this.audio.sfx('star'); this.player.model.emote('star'); this.toast('별조각 발견!'); this.renderer.flash(0xfff0a0, 0.45); this.particles.burst({ pos: s.pos, colors: [0xffe066, 0xffffff, 0xff9fd0, 0x9fe8ff], count: 60, speed: 9, glow: 2, size: 0.2, life: 1.2 }); }
   onSolved(gate, small) { this.addScore(small ? 50 : 100); if (!small) { this.camera.shake = 0.35; this.audio.sfx('solve'); } this.player.model.emote('happy'); }
+  /** 할 일이 진행되거나 끝났을 때 */
+  onQuest(q) {
+    this.ui.questProgress?.(q); if (!q.done) { this.audio.sfx('tick'); return; }
+    const L = this.level, w = this.save.world(L.def.id); w.quests[q.id] = true; this.audio.sfx('quest'); this.player.model.emote('happy'); this.toast(`${q.title} 완료!`); this.addScore(300);
+    for (let i = 0; i < q.reward; i++) this.after(0.3 + i * 0.05, () => this.collectCoin(this.player.pos)); this.particles.burst({ pos: this.player.pos, colors: [0xffe066, 0xff9fd0, 0x9fe8ff, 0x7dff9f], count: 50, speed: 8, up: 0.8, size: 0.2, glow: 1.6 });
+    if (L.quests.every((v) => w.quests[v.id])) { const first = !w.perfect; w.perfect = true; if (first) this.after(2, () => this.ui.worldPerfect?.(L.def)); } this.save.write();
+  }
+  /** 꾸미기를 선물로 얻는다. key: 'hat:conductor' */
+  giveItem(key) { if (this.save.data.owned.includes(key)) return false; this.save.data.owned.push(key); this.save.write(); this.ui.gotItem?.(key); return true; }
+  // ── 지도 · 순간이동 ───────────────────────────────────
+  /** 위에서 내려다본 월드 그림(처음 부를 때 한 번 그림). {canvas, x0,z0,x1,z1} */
+  getMap() { return this.level && (this.level.map ??= captureMap(this)); }
+  /** 켜 둔 체크포인트로 순간이동 */
+  warpTo(cp) {
+    if (!this.level || !cp?.on) return false; const p = this.player; if (this.state === 'pause') this.resume(); if (p.mounted) p.unmount(); p.dismount(); p.pos.set(cp.pos.x, cp.pos.y + p.radius + 0.3, cp.pos.z + 1.4); p.vel.set(0, 0, 0); p.safe = [p.pos.clone()]; p.setCheckpoint(cp.pos, cp.o.yaw); p.invul = 1;
+    this.camera.yaw = cp.o.yaw ?? this.camera.yaw; this.camera.snap(p, this.level.physics); this.renderer.flash(0xffffff, 0.8); this.audio.sfx('warp'); this.particles.burst({ pos: p.pos, colors: [0xffffff, 0xc9a8ff, 0x9fe8ff], count: 40, speed: 7, glow: 1.8 }); return true;
+  }
   hint(key, msg) { const now = this.time; if ((this.hintAt[key] ?? -99) > now - 9) return; this.hintAt[key] = now; this.ui.hint(msg, key); }
   toast(msg) { this.ui.toast(msg); }
   /** 장치가 열린 곳을 잠깐 비춘다 */
@@ -67,11 +86,11 @@ export class Game {
   }
   tick(dt) {
     this.time += dt; U.uTime.value += dt; this.renderer.update(dt); const inp = this.input.poll(); this.lastInput = inp;
-    if (inp.pressed.has('Escape')) this.state === 'play' ? this.pause() : this.state === 'pause' ? this.resume() : this.state === 'shop' ? this.closeShop() : 0; if (inp.pressed.has('KeyC') && this.state === 'play') this.toShop();
+    if (inp.pressed.has('Escape')) this.state === 'play' ? this.pause() : this.state === 'pause' ? this.resume() : this.state === 'shop' ? this.closeShop() : 0; if (inp.pressed.has('KeyC') && this.state === 'play') this.toShop(); if (inp.pressed.has('KeyM') && this.state === 'play') this.ui.openWorldMap?.();
     if (this.level && (this.state === 'play' || this.state === 'clear')) {
       const n = Math.max(1, Math.ceil(dt / STEP - 1e-3)), h = dt / n, yaw = this.camera.yaw, s = Math.sin(yaw), c = Math.cos(yaw), busy = this.camera.cine || this.state === 'clear' || this.cutscene;
-      let w = { x: inp.x * c - inp.y * s, z: -inp.x * s - inp.y * c, jump: inp.jump, jumpPressed: inp.jumpPressed, attack: inp.attack }; if (busy) w = { x: 0, z: 0, jump: false, jumpPressed: false, attack: false }; if (this.autopilot) w = this.autopilot(dt) ?? w;
-      for (let i = 0; i < n; i++) { this.level.step(h, w); w.jumpPressed = false; w.attack = false; }
+      let w = { x: inp.x * c - inp.y * s, z: -inp.x * s - inp.y * c, jump: inp.jump, jumpPressed: inp.jumpPressed, attack: inp.attack, leave: inp.leave }; if (busy) w = { x: 0, z: 0, jump: false, jumpPressed: false, attack: false, leave: false }; if (this.autopilot) w = this.autopilot(dt) ?? w;
+      for (let i = 0; i < n; i++) { this.level.step(h, w); w.jumpPressed = false; w.attack = false; w.leave = false; }
       for (let i = this.timers.length - 1; i >= 0; i--) { const t = this.timers[i]; if ((t.t -= dt) <= 0) { this.timers.splice(i, 1); t.fn(); } }
       if (this.comboT > 0 && (this.comboT -= dt) <= 0) { this.combo = 0; this.ui.setCoins(this.save.data.coins, 0); }
       if (this.level) { this.level.update(dt); this.player.updateVisual(dt); U.uPlayer.value.copy(this.player.pos); if (this.state === 'clear') { this.camera.yaw += dt * 0.5; this.camera.manual = 1; } this.camera.speed = this.save.data.settings.camSpeed; this.camera.update(dt, this.player, inp, this.level.physics); this.level.sky.update(dt, this.camera.cam.position); this.particles.update(dt, this.camera.cam.position); }

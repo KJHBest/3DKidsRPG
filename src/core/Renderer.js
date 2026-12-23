@@ -56,7 +56,7 @@ export class Renderer {
     const old = this.final?.uniforms;
     this.final = new ShaderPass(FinalShader);
     if (old) for (const k in old) if (k !== 'tDiffuse') this.final.uniforms[k].value = old[k].value;
-    this.composer.addPass(this.final);
+    this.composer.addPass(this.final); if (this.bloom && this._bloom) { this.bloom.strength = this._bloom[0]; this.bloom.threshold = this._bloom[1]; }
     this.resize();
   }
   resize() {

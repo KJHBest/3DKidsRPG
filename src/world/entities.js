@@ -286,7 +286,7 @@ export class Goal {
 
 // ───────────────── 캐릭터 ─────────────────
 export class Npc {
-  constructor(level, o) { this.o = o; this.pos = V(o.x, o.y, o.z); this.m = new SlimeModel({ color: o.color ?? 'pink', outfit: o.outfit, npc: true }); this.m.group.position.copy(this.pos); this.m.group.scale.setScalar(o.scale ?? 1.05); this.ry = o.ry ?? 0; this.m.group.rotation.y = this.ry; level.scene.add(this.m.group); this.near = false; this.hop = Math.random() * 3; this.col = level.physics.addDynamic(new THREE.CylinderGeometry(.6, .7, 1.2, 8).translate(0, .6, 0), anchor(this.pos), { entity: this, ghost: true }); }
+  constructor(level, o) { this.o = o; this.pos = V(o.x, o.y, o.z); this.m = new SlimeModel({ color: o.color ?? 'pink', outfit: o.outfit, npc: true }); this.m.group.position.copy(this.pos); this.m.group.scale.setScalar(o.scale ?? 1.05); this.ry = o.ry ?? 0; this.m.group.rotation.y = this.ry; this.g = this.m.group; level.scene.add(this.m.group); this.near = false; this.hop = Math.random() * 3; this.col = level.physics.addDynamic(new THREE.CylinderGeometry(.6, .7, 1.2, 8).translate(0, .6, 0), anchor(this.pos), { entity: this, ghost: true }); }
   update(dt, t, game) {
     const d = game.player.pos.distanceTo(this.pos), g = this.m.group; this.hop -= dt; let vy = 0; if (this.hop < 0) { this.hop = 2 + Math.random() * 2; this.m.jump?.(1); }
     this.m.update(dt, { speed: 0, vy, onGround: true, element: null, state: 'play' });

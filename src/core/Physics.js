@@ -26,7 +26,7 @@ export class Collider {
     this.sphere = new THREE.Sphere(); this.geometry.computeBoundingSphere();
   }
   sync() {
-    this.prev.copy(this.matrix); this.object.updateWorldMatrix(true, false); this.matrix.copy(this.object.matrixWorld);
+    this.prev.copy(this.matrix); this.object.updateWorldMatrix(true, false); if (this.still && this.matrix.equals(this.object.matrixWorld)) return; this.matrix.copy(this.object.matrixWorld); this.still = true; // 가만히 있으면 역행렬 계산 생략
     this.inv.copy(this.matrix).invert(); this.sphere.copy(this.geometry.boundingSphere).applyMatrix4(this.matrix);
   }
   /** 이 콜라이더 위에 서 있는 점을 이번 스텝 이동량만큼 옮긴다 */
@@ -81,6 +81,7 @@ export class Physics {
     if (this.bvh) test(this.bvh, origin, dir, null);
     if (!opts.staticOnly) for (const c of this.dynamics) {
       if (!c.enabled || c.opts.ghost) continue;
+      _ray.origin.copy(origin); _ray.direction.copy(dir); if (origin.distanceTo(c.sphere.center) - c.sphere.radius > (best ? best.distance : far) || !_ray.intersectsSphere(c.sphere)) continue;
       const prev = best;
       const o = origin.clone().applyMatrix4(c.inv), d = dir.clone().transformDirection(c.inv);
       test(c.bvh, o, d, c);

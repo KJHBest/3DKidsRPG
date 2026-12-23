@@ -3,28 +3,30 @@ import * as THREE from 'three';
 import * as LP from '../gfx/lowpoly.js';
 import { getMat, makeLiquid } from '../gfx/materials.js';
 import * as E from './entities.js';
+import { makeRides } from './rides.js';
+import { makeToys } from './toys.js';
 
 const CHUNK = 48;
 export class WorldBuilder {
-  constructor(game, level) { this.game = game; this.level = level; this.scene = level.scene; this.LP = LP; this.THREE = THREE; this.buckets = new Map(); this.terrains = []; this.coinPts = []; this.stars = 0; this._liq = []; this.density = game.renderer?.q?.grass ?? 1; }
+  constructor(game, level) { this.game = game; this.level = level; this.scene = level.scene; this.LP = LP; this.THREE = THREE; this.buckets = new Map(); this.terrains = []; this.coinPts = []; this.stars = 0; this._liq = []; this.density = game.renderer?.q?.grass ?? 1; /** 놀이기구·탈것: docs/RIDES.md */ this.ride = makeRides(this); /** 상호작용 소품·놀이: docs/TOYS.md */ this.toy = makeToys(this); }
 
   // ── 정적 지오메트리 ──────────────────────────────────────
-  /** 월드 좌표로 배치 완료된 지오메트리를 추가. 청크별로 병합되어 드로우콜이 준다. o:{mat,collide,cast,receive} */
+  /** 월드 좌표로 배치 완료된 지오메트리를 추가. 청크별로 병합되어 드로우콜이 준다. o:{mat,collide,cast,receive, far:true(def.cull을 켠 월드에서도 멀리서 계속 보이는 랜드마크·원경)} */
   add(geo, o = {}) {
     const { mat = 'std', collide = mat === 'std', cast = mat === 'std' || mat === 'foliage' } = o;
     if (!geo.attributes.color) throw new Error('add(): LP.paint()로 칠한 지오메트리가 필요합니다');
     geo.computeBoundingBox(); const bb = geo.boundingBox;
     if (mat === 'foliage' && !geo.attributes.aSway) { const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) a[i] = Math.min(1.4, Math.max(0, p.getY(i) - bb.min.y) * (o.sway ?? 0.16)); geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1)); }
     if (collide) this.level.physics.addStatic(o.collider ?? geo);
-    const key = [mat, cast ? 1 : 0, Math.floor((bb.min.x + bb.max.x) / 2 / CHUNK), Math.floor((bb.min.z + bb.max.z) / 2 / CHUNK)].join('|');
+    const key = [mat, cast ? 1 : 0, o.far ? 1 : 0, Math.floor((bb.min.x + bb.max.x) / 2 / CHUNK), Math.floor((bb.min.z + bb.max.z) / 2 / CHUNK)].join('|');
     if (!this.buckets.has(key)) this.buckets.set(key, []); this.buckets.get(key).push(geo); return geo;
   }
   /** 지오메트리 + 배치({x,y,z,ry,s,...}). y 생략 시 지형 높이. 원본 geo는 보존(clone) */
   prop(geo, at, o) { const p = { ...at }; if (p.y == null) p.y = (this.heightAt(p.x, p.z) ?? 0) + (p.dy ?? 0); return this.add(LP.place(geo.clone(), p), o); }
   /** 보이지 않는 충돌 상자. 중심 바닥 (x,y,z) */
   wall(x, y, z, w, h, d, ry = 0) { this.level.physics.addWall(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(ry).translate(x, y, z)); }
-  /** 움직이는/개별 오브젝트. fn(dt,t,game,obj)는 매 프레임 호출 */
-  object(obj, fn) { this.scene.add(obj); if (fn) this.level.animated.push((dt, t, g) => fn(dt, t, g, obj)); return obj; }
+  /** 움직이는/개별 오브젝트. fn(dt,t,game,obj)는 매 프레임 호출. o.cull(m): 이 거리보다 멀면 숨기고 fn도 쉰다(제자리 장식에만) */
+  object(obj, fn, o = {}) { this.scene.add(obj); const c = o.cull ? this.level.cullable(obj, o.cull) : null; if (fn) this.level.animated.push((dt, t, g) => { if (!c?.off) fn(dt, t, g, obj); }); return obj; }
   mesh(geo, mat, cast) { return E.mesh(geo, mat, cast); }
   animate(fn) { this.level.animated.push(fn); }
 
@@ -42,7 +44,7 @@ export class WorldBuilder {
       const pos = [], col = [], nor = [];
       const tri = (p, q, s) => { if (Number.isNaN(p[1] + q[1] + s[1])) return; a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(s[0] - p[0], s[1] - p[1], s[2] - p[2]); n.crossVectors(a, b).normalize(); const cx = (p[0] + q[0] + s[0]) / 3, cy = (p[1] + q[1] + s[1]) / 3, cz = (p[2] + q[2] + s[2]) / 3; c.set(o.color(cx, cy, cz, 1 - n.y, r())); c.multiplyScalar(1 + (r() * 2 - 1) * (o.jitter ?? 0.045)); for (const k of [p, q, s]) { pos.push(k[0], k[1], k[2]); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); } };
       for (let j = tj; j < Math.min(nz, tj + tile); j++) for (let i = ti; i < Math.min(nx, ti + tile); i++) { const P = (q, s) => [x0 + q * seg, h(q, s), z0 + s * seg]; const p00 = P(i, j), p10 = P(i + 1, j), p01 = P(i, j + 1), p11 = P(i + 1, j + 1); if ((i + j) & 1) { tri(p00, p01, p10); tri(p11, p10, p01); } else { tri(p00, p11, p10); tri(p00, p01, p11); } }
-      if (!pos.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.add(g, { cast: o.cast ?? true, collide: o.collide ?? true });
+      if (!pos.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.add(g, { cast: o.cast ?? true, collide: o.collide ?? true, far: o.far });
     }
     this.terrains.push(T); return T;
   }
@@ -64,7 +66,7 @@ export class WorldBuilder {
     if (!pts.length) return null; if ((o.mat === 'foliage') && !geo.attributes.aSway) { const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) a[i] = Math.max(0, p.getY(i)) * (o.sway ?? 0.2); geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1)); }
     const made = [], groups = new Map(); for (const p of pts) { const k = Math.floor(p.x / CHUNK) + '|' + Math.floor(p.z / CHUNK); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
-    for (const g of groups.values()) { const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length); g.forEach((p, i) => { im.setMatrixAt(i, m4.compose(v.set(p.x, p.y ?? this.heightAt(p.x, p.z) ?? 0, p.z), q.setFromEuler(e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0)), s.setScalar(p.s ?? 1))); if (o.tint) im.setColorAt(i, c.set(p.color ?? 0xffffff)); }); im.castShadow = o.cast ?? false; im.receiveShadow = true; this.scene.add(im); made.push(im); }
+    for (const g of groups.values()) { const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length); g.forEach((p, i) => { im.setMatrixAt(i, m4.compose(v.set(p.x, p.y ?? this.heightAt(p.x, p.z) ?? 0, p.z), q.setFromEuler(e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0)), s.setScalar(p.s ?? 1))); if (o.tint) im.setColorAt(i, c.set(p.color ?? 0xffffff)); }); im.castShadow = o.cast ?? false; im.receiveShadow = true; this.scene.add(im); made.push(im); this.level.cullable(im, o.far ?? this.level.def.cullProps ?? 130); }
     return made;
   }
   /** 영역에 무작위 점. area:[x0,z0,x1,z1], ok:(x,z,y)=>bool, minDist */
@@ -116,10 +118,16 @@ export class WorldBuilder {
   /** 미끄러운 바닥 (AABB) */
   slippery(o) { this.level.slips.push(new E.Liquid(o)); }
   /** 직접 만든 엔티티(update/step/reacts/hit 규약)를 등록 */
-  entity(e) { return this._e(e); }
+  entity(e) { e.cull ??= false; return this._e(e); }
+
+  // ── 넓은 월드: 구역 · 할 일 ───────────────────────────
+  /** 이름 있는 구역. 처음 들어가면 이름이 뜨고 지도에 표시된다. o:{id,name,x,z,r, icon?, color?} */
+  zone(o) { this.level.zones.push({ r: 25, seen: false, ...o }); return o; }
+  /** 할 일(퀘스트). o:{id,title(짧은 한 줄),icon?,need(기본 1),reward(코인, 기본 20)} → level.progress(id) 로 진행 */
+  quest(o) { const q = { need: 1, reward: 20, n: 0, done: false, ...o }; this.level.quests.push(q); return q; }
 
   finish() {
-    for (const [key, list] of this.buckets) { const [mat, cast] = key.split('|'); const want = mat === 'foliage' ? ['position', 'normal', 'color', 'aSway'] : ['position', 'normal', 'color']; for (const g of list) for (const k of Object.keys(g.attributes)) if (!want.includes(k)) g.deleteAttribute(k); const g = LP.merge(list); if (!g) throw new Error('merge 실패: ' + key); const m = new THREE.Mesh(g, getMat(mat)); m.castShadow = cast === '1'; m.receiveShadow = mat === 'std' || mat === 'foliage'; this.scene.add(m); }
+    for (const [key, list] of this.buckets) { const [mat, cast, far] = key.split('|'); const want = mat === 'foliage' ? ['position', 'normal', 'color', 'aSway'] : ['position', 'normal', 'color']; for (const g of list) for (const k of Object.keys(g.attributes)) if (!want.includes(k)) g.deleteAttribute(k); const g = LP.merge(list); if (!g) throw new Error('merge 실패: ' + key); const m = new THREE.Mesh(g, getMat(mat)); m.castShadow = cast === '1'; m.receiveShadow = mat === 'std' || mat === 'foliage'; this.scene.add(m); if (far !== '1' && this.level.def.cull) this.level.cullable(m, this.level.def.cull); }
     this.buckets.clear(); this.level.physics.build(); for (const o of this._liq) this._buildLiquid(o); this.level.coins = new E.CoinField(this.level, this.coinPts); this.level.floes = new E.Floes(this.level); this.level.entities.push(this.level.coins, this.level.floes);
   }
 }
