@@ -45,7 +45,7 @@ export class Sky {
     const R = rng(cl.seed ?? 5);
     for (let i = 0; i < (cl.count ?? 14); i++) {
       const a = R() * 6.28, r = R.range(cl.rMin ?? 90, cl.rMax ?? 210), sc = R.range(3, 8) * (cl.size ?? 1);
-      const m = new THREE.Mesh(cloud({ s: sc, seed: i + 1, color: cl.color ?? 0xffffff, bottom: cl.bottom ?? 0xd6e6ff }), getMat('softglow'));
+      const m = new THREE.Mesh(cloud({ s: sc, seed: i + 1, color: cl.color ?? 0xffffff, bottom: cl.bottom ?? 0xd6e6ff }), getMat('cloud'));
       m.position.set(Math.cos(a) * r, R.range(cl.yMin ?? 38, cl.yMax ?? 80), Math.sin(a) * r);
       m.rotation.y = R() * 6.28; m.userData.speed = R.range(0.3, 1);
       this.clouds.push(m); this.group.add(m);

@@ -5,7 +5,7 @@
 //   onContact(player, normal)    콜라이더에 플레이어가 닿음
 import * as THREE from 'three';
 import * as LP from '../gfx/lowpoly.js';
-import { getMat, glowSprite, patch } from '../gfx/materials.js';
+import { getMat, glowSprite, patch, makeFlame } from '../gfx/materials.js';
 import { ELEMENTS } from '../player/Player.js';
 import { SlimeModel } from '../player/SlimeModel.js';
 
@@ -66,14 +66,14 @@ export class ElementCoin {
   constructor(level, el, p) {
     this.el = el; this.pos = V(...p); this.cool = 0; const E = ELEMENTS[el];
     this.g = new THREE.Group(); this.g.position.copy(this.pos);
-    const body = LP.merge([LP.cyl(.72, .72, .2, 8, E.color, { jitter: .08 }).translate(0, -.1, 0).rotateX(Math.PI / 2), LP.paint(new THREE.TorusGeometry(.72, .1, 5, 16), E.light)]);
+    const body = LP.merge([LP.cyl(.72, .72, .2, 8, el === 'ice' ? 0x45b4ee : E.color, { jitter: .08 }).translate(0, -.1, 0).rotateX(Math.PI / 2), LP.paint(new THREE.TorusGeometry(.72, .1, 5, 16), el === 'ice' ? 0xbfeeff : E.light)]);
     this.spin = new THREE.Group(); this.spin.add(mesh(body, 'softglow'), mesh(elementIcon(el, .82), 'glow', false));
-    this.halo = glowSprite(E.color, 4.4, .55); this.g.add(this.spin, this.halo); level.scene.add(this.g);
+    this.haloA = el === 'ice' ? .28 : .45; this.halo = glowSprite(E.color, 4.4, .5); this.g.add(this.spin, this.halo); level.scene.add(this.g);
     const ped = mesh(LP.merge([LP.cyl(.9, 1.1, .22, 8, 0xe9e2f5), LP.cyl(.7, .8, .12, 8, E.color).translate(0, .22, 0)])); ped.position.set(p[0], p[1] - 1.05, p[2]); level.scene.add(ped);
   }
   update(dt, t, game) {
     this.cool -= dt; const on = this.cool <= 0; this.g.visible = on; if (!on) return;
-    this.spin.rotation.y = t * 1.8; this.g.position.y = this.pos.y + Math.sin(t * 2) * .14; this.halo.material.opacity = .45 + Math.sin(t * 4) * .12;
+    this.spin.rotation.y = t * 1.8; this.g.position.y = this.pos.y + Math.sin(t * 2) * .14; this.halo.material.opacity = this.haloA + Math.sin(t * 4) * .1;
     if (Math.random() < dt * 9) game.particles.burst({ pos: this.g.position, colors: ELEMENTS[this.el].colors, count: 1, radius: .8, speed: .8, gravity: this.el === 'fire' ? 3 : -2, size: .1, glow: 2, life: .8 });
     if (game.player.state === 'play' && near(this.pos, game.player.pos, 1.5)) {
       this.cool = 2.5;
@@ -108,8 +108,8 @@ export class IceWall extends Gate {
     const R = LP.rng(o.seed ?? 4), parts = [], n = Math.max(3, Math.round(this.w / 1.1));
     for (let i = 0; i < n; i++) {
       const x = (i / (n - 1) - .5) * this.w * .92, hh = this.h * R.range(.72, 1.1), r = this.w / n * .85;
-      parts.push(LP.place(LP.merge([LP.cyl(r * .8, r, hh * .75, 6, 0x9fe6ff, { top: 0xe8fbff, seed: i }), LP.place(LP.cone(r * .8, hh * .28, 6, 0xffffff), { y: hh * .75 })]), { x, z: R.range(-.25, .25), ry: R() * 3, rz: R.range(-.12, .12) }));
-      parts.push(LP.place(LP.cone(r * .5, hh * .4, 5, 0xc8f4ff), { x: x + R.range(-.4, .4), z: this.d * .55, rx: .35, rz: R.range(-.5, .5) }));
+      parts.push(LP.place(LP.merge([LP.cyl(r * .8, r, hh * .75, 6, 0x5cbcf2, { top: 0xbdeeff, seed: i }), LP.place(LP.cone(r * .8, hh * .28, 6, 0xe6f9ff), { y: hh * .75 })]), { x, z: R.range(-.25, .25), ry: R() * 3, rz: R.range(-.12, .12) }));
+      parts.push(LP.place(LP.cone(r * .5, hh * .4, 5, 0x86d4fa), { x: x + R.range(-.4, .4), z: this.d * .55, rx: .35, rz: R.range(-.5, .5) }));
     }
     this.m = mesh(LP.merge(parts), 'ice'); this.g.add(this.m); this.glow = glowSprite(0x9feaff, this.w * 1.6, .22); this.glow.position.y = this.h * .5; this.g.add(this.glow);
   }
@@ -125,11 +125,13 @@ export class IceWall extends Gate {
 export class FireWall extends Gate {
   constructor(level, o) {
     super(level, o, ['water']); this.hintKey = 'firewall'; this.hintMsg = '활활 타는 불길이야. 물의 코인을 먹고 꺼보자!';
-    const n = Math.max(3, Math.round(this.w / .8)); this.fl = [];
+    const n = Math.max(3, Math.round(this.w / .8));
     const logs = []; for (let i = 0; i < n; i++) logs.push(LP.place(LP.cyl(.17, .2, 1.5, 6, 0x5a3a2c, { seed: i }), { x: (i / (n - 1) - .5) * this.w, y: .15, z: -.5 + (i % 2) * .3, rx: 1.4, ry: i })); this.g.add(mesh(LP.merge(logs)));
-    const fg = LP.merge([[0xff4a14, 1, 0], [0xff9a1f, .68, .12], [0xfff0a0, .38, .2]].map(([c, k, z]) => LP.paint(LP.roughen(new THREE.ConeGeometry(.62 * k, 2.2 * k, 6, 3), .1 * k).translate(0, 1.1 * k, z * 2), c)));
-    for (let i = 0; i < n * 2; i++) { const f = mesh(fg, 'glow', false); f.position.set(((i + .5) / (n * 2) - .5) * this.w, 0, (i % 2 ? .35 : -.35)); f.userData.k = (.75 + ((i * 37) % 10) / 18) * this.h / 3; this.fl.push(f); this.g.add(f); }
-    this.halo = glowSprite(0xff7a2a, this.w * 2.2, .35); this.halo.position.y = 1.6; this.g.add(this.halo);
+    // 불꽃 다발: 앞뒤 두 줄 + 가운데 키 큰 줄
+    const R = LP.rng(o.seed ?? 8), N = n * 4; this.mat = makeFlame(); this.fl = new THREE.InstancedMesh(new THREE.ConeGeometry(.5, 1, 6, 5, true).translate(0, .5, 0), this.mat, N); this.fl.frustumCulled = false; this.fl.renderOrder = 3;
+    for (let i = 0; i < N; i++) { const row = i % 3, hh = this.h * R.range(.45, .8) * (row === 1 ? 1.25 : .8), ww = R.range(.9, 1.6); this.fl.setMatrixAt(i, _m.compose(V(((i + .5) / N - .5) * this.w, 0, (row - 1) * .42 + R.range(-.1, .1)), _q.setFromAxisAngle(V(0, 1, 0), R() * 6), V(ww, hh, ww))); }
+    this.g.add(this.fl);
+    this.halo = glowSprite(0xff7a2a, this.w * 1.8, .22); this.halo.position.y = 1.6; this.g.add(this.halo);
   }
   onContact(player) { if (this.active && player.element !== 'water') { if (player.hurt(this._behind(player), 1)) player.game.audio.sfx('sizzle'); } }
   _behind(p) { _v.copy(p.pos); this.g.worldToLocal(_v); return this.g.localToWorld(V(_v.x, 0, 0)); }
@@ -137,8 +139,8 @@ export class FireWall extends Gate {
   onOpen(game) { game.audio.sfx('extinguish'); for (let i = 0; i < 4; i++) game.particles.burst({ pos: _v.copy(this.aim).setY(this.pos.y + i * .8), colors: [0xffffff, 0xcfe6f5, 0x8fd6ff], count: 20, radius: this.w * .4, speed: 3, gravity: 4, size: .4, grow: 1.4, life: 1.4 }); }
   update(dt, t, game) {
     this.touch(dt, game); if (!this.active) this.openT += dt * 1.6; const k = this.active ? .35 + .65 * Math.max(0, this.hp) : Math.max(0, 1 - this.openT);
-    if (!this.active && this.openT > 1.2) return;
-    this.fl.forEach((f, i) => { const s = f.userData.k * k; f.visible = k > .02; f.scale.set(1 + Math.sin(t * 9 + i * 2) * .13, s * (1 + Math.sin(t * 11 + i * 1.7) * .2), 1); f.rotation.y = t * 1.5 + i; }); this.halo.material.opacity = .34 * k + Math.sin(t * 13) * .03 * k;
+    if (!this.active && this.openT > 1.2) { this.fl.visible = false; return; }
+    this.mat.uniforms.uK.value += (k - this.mat.uniforms.uK.value) * Math.min(1, dt * 8); this.halo.material.opacity = .2 * k + Math.sin(t * 13) * .03 * k;
     if (this.active && Math.random() < dt * 22) game.particles.burst({ pos: _v.copy(this.aim).setY(this.pos.y + 1.4), colors: ELEMENTS.fire.colors, count: 1, radius: this.w * .45, speed: 1, gravity: 6, size: .12, glow: 2.4, life: 1 });
   }
 }
@@ -167,7 +169,7 @@ export class Brazier {
     this.o = o; this.link = o.link; this.reacts = ['fire']; this.active = true; this.pos = V(o.x, o.y, o.z); this.aim = V(o.x, o.y + 1.5, o.z); this.reach = 1.3; this.lit = 0;
     this.g = new THREE.Group(); this.g.position.copy(this.pos); const c = o.color ?? 0x8f86a8;
     this.g.add(mesh(LP.merge([LP.cyl(.55, .8, .3, 8, c), LP.cyl(.22, .32, .8, 6, c, { jitter: .1 }).translate(0, .3, 0), LP.cyl(.8, .4, .5, 8, 0xd9a441).translate(0, 1.1, 0), LP.cyl(.66, .6, .1, 8, 0x3a2f3f).translate(0, 1.54, 0)])));
-    this.f = mesh(LP.merge([[0xff5a1a, 1], [0xffd45a, .6]].map(([col, k]) => LP.paint(LP.roughen(new THREE.ConeGeometry(.5 * k, 1.5 * k, 6, 2), .08).translate(0, .75 * k, k < 1 ? .2 : 0), col))), 'glow', false); this.f.position.y = 1.55; this.f.visible = false;
+    this.f = new THREE.Group(); const fm = makeFlame(); for (const [k, x, z, hh] of [[1, 0, 0, 1.7], [.7, .24, .1, 1.1], [.7, -.22, -.14, 1.2]]) { const f = new THREE.Mesh(new THREE.ConeGeometry(.46 * k, 1, 6, 5, true).translate(0, .5, 0), fm); f.position.set(x, 0, z); f.scale.y = hh; this.f.add(f); } this.f.position.y = 1.55; this.f.visible = false;
     this.halo = glowSprite(0xff9a3a, 5, 0); this.halo.position.y = 2.2; this.g.add(this.f, this.halo); level.scene.add(this.g);
     this.col = level.physics.addDynamic(new THREE.CylinderGeometry(.7, .8, 1.6, 8).translate(0, .8, 0), this.g, { entity: this });
   }
