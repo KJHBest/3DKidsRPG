@@ -1,0 +1,7 @@
+{
+  "name": "mallang-slime",
+  "private": true,
+  "type": "module",
+  "description": "말랑 슬라임 대모험 — 로우폴리 3D 플랫포머 (빌드 과정 없음, 정적 호스팅)",
+  "scripts": { "start": "node tools/serve.mjs 8080", "test": "node tools/route.mjs" }
+}

@@ -1,0 +1,124 @@
+// 월드 제작 키트. 각 월드의 build(b)에 전달된다. 사용법은 docs/ARCHITECTURE.md 참고.
+import * as THREE from 'three';
+import * as LP from '../gfx/lowpoly.js';
+import { getMat, makeLiquid } from '../gfx/materials.js';
+import * as E from './entities.js';
+
+const CHUNK = 48;
+export class WorldBuilder {
+  constructor(game, level) { this.game = game; this.level = level; this.scene = level.scene; this.LP = LP; this.THREE = THREE; this.buckets = new Map(); this.terrains = []; this.coinPts = []; this.stars = 0; this._liq = []; this.density = game.renderer?.q?.grass ?? 1; }
+
+  // ── 정적 지오메트리 ──────────────────────────────────────
+  /** 월드 좌표로 배치 완료된 지오메트리를 추가. 청크별로 병합되어 드로우콜이 준다. o:{mat,collide,cast,receive} */
+  add(geo, o = {}) {
+    const { mat = 'std', collide = mat === 'std', cast = mat === 'std' || mat === 'foliage' } = o;
+    if (!geo.attributes.color) throw new Error('add(): LP.paint()로 칠한 지오메트리가 필요합니다');
+    geo.computeBoundingBox(); const bb = geo.boundingBox;
+    if (mat === 'foliage' && !geo.attributes.aSway) { const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) a[i] = Math.min(1.4, Math.max(0, p.getY(i) - bb.min.y) * (o.sway ?? 0.16)); geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1)); }
+    if (collide) this.level.physics.addStatic(o.collider ?? geo);
+    const key = [mat, cast ? 1 : 0, Math.floor((bb.min.x + bb.max.x) / 2 / CHUNK), Math.floor((bb.min.z + bb.max.z) / 2 / CHUNK)].join('|');
+    if (!this.buckets.has(key)) this.buckets.set(key, []); this.buckets.get(key).push(geo); return geo;
+  }
+  /** 지오메트리 + 배치({x,y,z,ry,s,...}). y 생략 시 지형 높이. 원본 geo는 보존(clone) */
+  prop(geo, at, o) { const p = { ...at }; if (p.y == null) p.y = (this.heightAt(p.x, p.z) ?? 0) + (p.dy ?? 0); return this.add(LP.place(geo.clone(), p), o); }
+  /** 보이지 않는 충돌 상자. 중심 바닥 (x,y,z) */
+  wall(x, y, z, w, h, d, ry = 0) { this.level.physics.addStatic(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(ry).translate(x, y, z)); }
+  /** 움직이는/개별 오브젝트. fn(dt,t,game,obj)는 매 프레임 호출 */
+  object(obj, fn) { this.scene.add(obj); if (fn) this.level.animated.push((dt, t, g) => fn(dt, t, g, obj)); return obj; }
+  mesh(geo, mat, cast) { return E.mesh(geo, mat, cast); }
+  animate(fn) { this.level.animated.push(fn); }
+
+  // ── 지형 ────────────────────────────────────────────────
+  /**
+   * 높이맵 지형. o:{x,z(중심), w,d, seg(칸 크기 m, 기본 2), height:(x,z)=>y|null(null=구멍), color:(x,y,z,slope 0평지..1절벽, r난수)=>hex|Color, jitter}
+   */
+  terrain(o) {
+    const seg = o.seg ?? 2, nx = Math.round(o.w / seg), nz = Math.round(o.d / seg), x0 = o.x - o.w / 2, z0 = o.z - o.d / 2;
+    const H = new Float32Array((nx + 1) * (nz + 1)); for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const h = o.height(x0 + i * seg, z0 + j * seg); H[j * (nx + 1) + i] = h == null ? NaN : h; }
+    const h = (i, j) => H[j * (nx + 1) + i], r = LP.rng(o.seed ?? 11), c = new THREE.Color(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+    const T = { x0, z0, x1: x0 + nx * seg, z1: z0 + nz * seg, at: (x, z) => { const fx = (x - x0) / seg, fz = (z - z0) / seg, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= nx || j >= nz) return null; const u = fx - i, v = fz - j; const flip = (i + j) & 1; const h00 = h(i, j), h10 = h(i + 1, j), h01 = h(i, j + 1), h11 = h(i + 1, j + 1); let y; if (flip) y = u + v < 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v); else y = u > v ? h00 + (h10 - h00) * u + (h11 - h10) * v : h00 + (h11 - h01) * u + (h01 - h00) * v; return Number.isNaN(y) ? null : y; } };
+    const tile = Math.max(8, Math.round(CHUNK / seg));
+    for (let tj = 0; tj < nz; tj += tile) for (let ti = 0; ti < nx; ti += tile) {
+      const pos = [], col = [], nor = [];
+      const tri = (p, q, s) => { if (Number.isNaN(p[1] + q[1] + s[1])) return; a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(s[0] - p[0], s[1] - p[1], s[2] - p[2]); n.crossVectors(a, b).normalize(); const cx = (p[0] + q[0] + s[0]) / 3, cy = (p[1] + q[1] + s[1]) / 3, cz = (p[2] + q[2] + s[2]) / 3; c.set(o.color(cx, cy, cz, 1 - n.y, r())); c.multiplyScalar(1 + (r() * 2 - 1) * (o.jitter ?? 0.045)); for (const k of [p, q, s]) { pos.push(k[0], k[1], k[2]); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b); } };
+      for (let j = tj; j < Math.min(nz, tj + tile); j++) for (let i = ti; i < Math.min(nx, ti + tile); i++) { const P = (q, s) => [x0 + q * seg, h(q, s), z0 + s * seg]; const p00 = P(i, j), p10 = P(i + 1, j), p01 = P(i, j + 1), p11 = P(i + 1, j + 1); if ((i + j) & 1) { tri(p00, p01, p10); tri(p11, p10, p01); } else { tri(p00, p11, p10); tri(p00, p01, p11); } }
+      if (!pos.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.add(g, { cast: o.cast ?? true, collide: o.collide ?? true });
+    }
+    this.terrains.push(T); return T;
+  }
+  /** 떠 있는 섬(윗면 y). o:{x,y,z,r | rx,rz, h(깊이), top, side, seed, bump, n(변 수)} → 윗면은 평평해 배치가 쉽다 */
+  island(o) {
+    const R = LP.rng(o.seed ?? 3), n = o.n ?? 14, rx = o.rx ?? o.r, rz = o.rz ?? o.r, H = o.h ?? Math.max(3, Math.min(rx, rz) * 1.1), ring = []; for (let i = 0; i < n; i++) ring.push(R.range(0.88, 1.08));
+    const lv = [[1, 0], [1.02, -0.5], [0.86, -H * 0.3], [0.52, -H * 0.68], [0.12, -H]], P = (l, i) => { const [k, y] = lv[l], q = ((i % n) + n) % n, a = q / n * 6.28318, j = ring[q] * (l > 1 ? 1 + LP.noise2(q * 1.7, l * 3.1, o.seed ?? 3) * 0.16 : 1); return [Math.cos(a) * rx * k * j, y, Math.sin(a) * rz * k * j]; };
+    const top = [], side = []; for (let i = 0; i < n; i++) { const a = P(0, i), b = P(0, i + 1), m = 0.5; const am = [a[0] * m, 0, a[2] * m], bm = [b[0] * m, 0, b[2] * m]; top.push(0, 0, 0, ...bm, ...am, ...am, ...bm, ...b, ...am, ...b, ...a); top.push(...a, ...b, ...P(1, i + 1), ...a, ...P(1, i + 1), ...P(1, i)); for (let l = 1; l < lv.length - 1; l++) side.push(...P(l, i), ...P(l, i + 1), ...P(l + 1, i + 1), ...P(l, i), ...P(l + 1, i + 1), ...P(l + 1, i)); side.push(...P(4, i), ...P(4, i + 1), 0, -H * 1.06, 0); }
+    const mk = (v) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g; };
+    this.add(LP.place(LP.paint(mk(top), o.top ?? 0x7ed957, { jitter: 0.07, seed: o.seed }), { x: o.x, y: o.y, z: o.z, ry: o.ry ?? 0 })); this.add(LP.place(LP.paint(mk(side), o.bottom ?? 0x7a5a6a, { top: o.side ?? 0xb98a5e, jitter: 0.09, seed: o.seed }), { x: o.x, y: o.y, z: o.z, ry: o.ry ?? 0 }));
+    const ry = o.ry ?? 0, c = Math.cos(ry), s = Math.sin(ry); this.terrains.push({ at: (x, z) => { const dx = x - o.x, dz = z - o.z, lx = dx * c - dz * s, lz = dx * s + dz * c; return (lx / rx) ** 2 + (lz / rz) ** 2 < 0.78 ? o.y : null; } }); return o;
+  }
+  /** 지형/섬의 높이(가장 높은 것). 없으면 null. 소품 위(다리, 집)는 포함하지 않는다 */
+  heightAt(x, z) { let y = null; for (const t of this.terrains) { const h = t.at(x, z); if (h != null && (y == null || h > y)) y = h; } return y; }
+
+  // ── 인스턴스 산포 ────────────────────────────────────────
+  /** 같은 geo를 여러 곳에. pts:[{x,y?,z,ry?,s?}], o:{mat,cast} — 충돌 없음 */
+  scatter(geo, pts, o = {}) {
+    if (!pts.length) return null; if ((o.mat === 'foliage') && !geo.attributes.aSway) { const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) a[i] = Math.max(0, p.getY(i)) * (o.sway ?? 0.2); geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1)); }
+    const groups = new Map(); for (const p of pts) { const k = Math.floor(p.x / CHUNK) + '|' + Math.floor(p.z / CHUNK); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
+    for (const g of groups.values()) { const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length); g.forEach((p, i) => { im.setMatrixAt(i, m4.compose(v.set(p.x, p.y ?? this.heightAt(p.x, p.z) ?? 0, p.z), q.setFromEuler(e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0)), s.setScalar(p.s ?? 1))); if (o.tint) im.setColorAt(i, c.set(p.color ?? 0xffffff)); }); im.castShadow = o.cast ?? false; im.receiveShadow = true; this.scene.add(im); }
+  }
+  /** 영역에 무작위 점. area:[x0,z0,x1,z1], ok:(x,z,y)=>bool, minDist */
+  randomPoints(area, count, o = {}) { const R = LP.rng(o.seed ?? 21), out = [], md = (o.minDist ?? 0) ** 2; for (let i = 0; i < count * 6 && out.length < count; i++) { const x = R.range(area[0], area[2]), z = R.range(area[1], area[3]), y = this.heightAt(x, z); if (y == null || (o.ok && !o.ok(x, z, y))) continue; if (md && out.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < md)) continue; out.push({ x, y, z, ry: R() * 6.28, s: R.range(...(o.scale ?? [0.8, 1.25])), r: R() }); } return out; }
+  /** 바람에 흔들리고 슬라임을 피해 눕는 풀. o:{area,count,color,tip,ok,h,seed} */
+  grass(o) {
+    const blades = []; const R = LP.rng(o.seed ?? 5), h = o.h ?? 0.5; for (let i = 0; i < 5; i++) { const a = R() * 6.28, w = 0.05 + R() * 0.03, hh = h * R.range(0.6, 1.1), dx = Math.cos(a), dz = Math.sin(a), ox = R.range(-0.2, 0.2), oz = R.range(-0.2, 0.2), l = R.range(0.05, 0.22); blades.push(ox - dx * w, 0, oz - dz * w, ox + dx * w, 0, oz + dz * w, ox + dz * l, hh, oz - dx * l); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); const n = new Float32Array(blades.length), c = new Float32Array(blades.length), c0 = new THREE.Color(o.color ?? 0x4fae4a), c1 = new THREE.Color(o.tip ?? 0xc8f27a); for (let i = 0; i < blades.length / 3; i++) { n[i * 3 + 1] = 1; const k = i % 3 === 2 ? c1 : c0; c.set([k.r, k.g, k.b], i * 3); } g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    this.scatter(g, this.randomPoints(o.area, Math.round((o.count ?? 800) * this.density), { ok: o.ok, seed: o.seed, scale: [0.7, 1.4] }), { mat: 'grass' });
+  }
+
+  // ── 액체 ────────────────────────────────────────────────
+  /** 물/용암. o:{type:'water'|'lava', x,z,w,d,y, seg, shallow,deep,foam,flow,wave,opacity}. 지형을 y보다 낮게 파두면 물가에 거품이 생긴다 */
+  liquid(o) { const l = new E.Liquid(o); this.level.physics.liquids.push(l); this._liq.push(o); return l; }
+  _buildLiquid(o) {
+    const seg = o.seg ?? 1.6, nx = Math.max(1, Math.ceil(o.w / seg)), nz = Math.max(1, Math.ceil(o.d / seg)), g = new THREE.PlaneGeometry(o.w, o.d, nx, nz).rotateX(-Math.PI / 2).translate(o.x, o.y, o.z), p = g.attributes.position, d = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { const h = this.heightAt(p.getX(i), p.getZ(i)); d[i] = h == null ? 4 : Math.max(0, o.y - h); } g.setAttribute('aDepth', new THREE.BufferAttribute(d, 1));
+    const m = new THREE.Mesh(g, makeLiquid(o.type ?? 'water', { sky: this.level.def.theme.sky.mid, ...o })); m.renderOrder = 1; this.scene.add(m);
+  }
+
+  // ── 게임플레이 배치 (모두 y는 바닥 높이. 생략 시 지형 높이) ───────────
+  _y(o) { return { ...o, y: o.y ?? this.heightAt(o.x, o.z) ?? 0 }; }
+  _e(e) { this.level.addEntity(e); return e; }
+  coin(x, y, z) { this.coinPts.push([x, y ?? (this.heightAt(x, z) ?? 0) + 0.9, z]); }
+  /** a,b:[x,z] 또는 [x,y,z]. y 없으면 지형을 따라간다 */
+  coinLine(a, b, n) { for (let i = 0; i < n; i++) { const t = n === 1 ? 0.5 : i / (n - 1), L = (k) => a[k] + (b[k] - a[k]) * t; a.length === 2 ? this.coin(L(0), null, L(1)) : this.coin(L(0), L(1), L(2)); } }
+  /** 점프 궤적 안내용 포물선 (a,b는 [x,y,z] 코인 높이) */
+  coinArc(a, b, n, h = 2) { for (let i = 0; i < n; i++) { const t = i / (n - 1); this.coin(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * h, a[2] + (b[2] - a[2]) * t); } }
+  coinRing(x, y, z, r, n) { for (let i = 0; i < n; i++) this.coin(x + Math.cos(i / n * 6.283) * r, y == null ? null : y, z + Math.sin(i / n * 6.283) * r); }
+  elementCoin(el, x, y, z) { return this._e(new E.ElementCoin(this.level, el, [x, (y ?? this.heightAt(x, z) ?? 0) + 1.15, z])); }
+  /** 별조각: 월드당 정확히 3개. y는 별 중심 높이 */
+  star(x, y, z) { return this._e(new E.Star(this.level, this.stars++, [x, y ?? (this.heightAt(x, z) ?? 0) + 1.3, z])); }
+  heart(x, y, z) { return this._e(new E.Heart(this.level, [x, (y ?? this.heightAt(x, z) ?? 0) + 0.9, z])); }
+  checkpoint(o) { return this._e(new E.Checkpoint(this.level, this._y(o))); }
+  goal(o) { return (this.level.goal = this._e(new E.Goal(this.level, this._y(o)))); }
+  iceWall(o) { return this._e(new E.IceWall(this.level, this._y(o))); }
+  fireWall(o) { return this._e(new E.FireWall(this.level, this._y(o))); }
+  vines(o) { return this._e(new E.Vines(this.level, this._y(o))); }
+  brazier(o) { return this._e(new E.Brazier(this.level, this._y(o))); }
+  door(o) { return this._e(new E.Door(this.level, this._y(o))); }
+  sprout(o) { return this._e(new E.Sprout(this.level, this._y(o))); }
+  geyser(o) { return this._e(new E.Geyser(this.level, this._y(o))); }
+  movingPlatform(o) { return this._e(new E.MovingPlatform(this.level, o)); }
+  bounce(o) { return this._e(new E.BouncePad(this.level, this._y(o))); }
+  updraft(o) { return this._e(new E.Updraft(this.level, this._y(o))); }
+  npc(o) { return this._e(new E.Npc(this.level, this._y(o))); }
+  sign(o) { return this._e(new E.Sign(this.level, this._y(o))); }
+  chest(o) { return this._e(new E.Chest(this.level, this._y(o))); }
+  enemy(o) { return this._e(new E.Enemy(this.level, this._y(o))); }
+  /** 미끄러운 바닥 (AABB) */
+  slippery(o) { this.level.slips.push(new E.Liquid(o)); }
+  /** 직접 만든 엔티티(update/step/reacts/hit 규약)를 등록 */
+  entity(e) { return this._e(e); }
+
+  finish() {
+    for (const [key, list] of this.buckets) { const [mat, cast] = key.split('|'); const want = mat === 'foliage' ? ['position', 'normal', 'color', 'aSway'] : ['position', 'normal', 'color']; for (const g of list) for (const k of Object.keys(g.attributes)) if (!want.includes(k)) g.deleteAttribute(k); const g = LP.merge(list); if (!g) throw new Error('merge 실패: ' + key); const m = new THREE.Mesh(g, getMat(mat)); m.castShadow = cast === '1'; m.receiveShadow = mat === 'std' || mat === 'foliage'; this.scene.add(m); }
+    this.buckets.clear(); this.level.physics.build(); for (const o of this._liq) this._buildLiquid(o); this.level.coins = new E.CoinField(this.level, this.coinPts); this.level.floes = new E.Floes(this.level); this.level.entities.push(this.level.coins, this.level.floes);
+  }
+}
