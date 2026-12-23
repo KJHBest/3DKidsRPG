@@ -22,7 +22,7 @@ export class WorldBuilder {
   /** 지오메트리 + 배치({x,y,z,ry,s,...}). y 생략 시 지형 높이. 원본 geo는 보존(clone) */
   prop(geo, at, o) { const p = { ...at }; if (p.y == null) p.y = (this.heightAt(p.x, p.z) ?? 0) + (p.dy ?? 0); return this.add(LP.place(geo.clone(), p), o); }
   /** 보이지 않는 충돌 상자. 중심 바닥 (x,y,z) */
-  wall(x, y, z, w, h, d, ry = 0) { this.level.physics.addStatic(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(ry).translate(x, y, z)); }
+  wall(x, y, z, w, h, d, ry = 0) { this.level.physics.addWall(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0).rotateY(ry).translate(x, y, z)); }
   /** 움직이는/개별 오브젝트. fn(dt,t,game,obj)는 매 프레임 호출 */
   object(obj, fn) { this.scene.add(obj); if (fn) this.level.animated.push((dt, t, g) => fn(dt, t, g, obj)); return obj; }
   mesh(geo, mat, cast) { return E.mesh(geo, mat, cast); }
@@ -62,9 +62,10 @@ export class WorldBuilder {
   /** 같은 geo를 여러 곳에. pts:[{x,y?,z,ry?,s?}], o:{mat,cast} — 충돌 없음 */
   scatter(geo, pts, o = {}) {
     if (!pts.length) return null; if ((o.mat === 'foliage') && !geo.attributes.aSway) { const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i++) a[i] = Math.max(0, p.getY(i)) * (o.sway ?? 0.2); geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1)); }
-    const groups = new Map(); for (const p of pts) { const k = Math.floor(p.x / CHUNK) + '|' + Math.floor(p.z / CHUNK); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    const made = [], groups = new Map(); for (const p of pts) { const k = Math.floor(p.x / CHUNK) + '|' + Math.floor(p.z / CHUNK); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
-    for (const g of groups.values()) { const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length); g.forEach((p, i) => { im.setMatrixAt(i, m4.compose(v.set(p.x, p.y ?? this.heightAt(p.x, p.z) ?? 0, p.z), q.setFromEuler(e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0)), s.setScalar(p.s ?? 1))); if (o.tint) im.setColorAt(i, c.set(p.color ?? 0xffffff)); }); im.castShadow = o.cast ?? false; im.receiveShadow = true; this.scene.add(im); }
+    for (const g of groups.values()) { const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length); g.forEach((p, i) => { im.setMatrixAt(i, m4.compose(v.set(p.x, p.y ?? this.heightAt(p.x, p.z) ?? 0, p.z), q.setFromEuler(e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0)), s.setScalar(p.s ?? 1))); if (o.tint) im.setColorAt(i, c.set(p.color ?? 0xffffff)); }); im.castShadow = o.cast ?? false; im.receiveShadow = true; this.scene.add(im); made.push(im); }
+    return made;
   }
   /** 영역에 무작위 점. area:[x0,z0,x1,z1], ok:(x,z,y)=>bool, minDist */
   randomPoints(area, count, o = {}) { const R = LP.rng(o.seed ?? 21), out = [], md = (o.minDist ?? 0) ** 2; for (let i = 0; i < count * 6 && out.length < count; i++) { const x = R.range(area[0], area[2]), z = R.range(area[1], area[3]), y = this.heightAt(x, z); if (y == null || (o.ok && !o.ok(x, z, y))) continue; if (md && out.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < md)) continue; out.push({ x, y, z, ry: R() * 6.28, s: R.range(...(o.scale ?? [0.8, 1.25])), r: R() }); } return out; }

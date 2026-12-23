@@ -57,14 +57,16 @@ export class Particles {
     });
     this.ambient = new THREE.Points(g, m); this.ambient.frustumCulled = false; this.scene.add(this.ambient);
   }
-  update(dt) {
+  /** eye: 카메라 위치. 눈앞을 지나는 조각은 작게 줄여 화면을 가리지 않게 한다 */
+  update(dt, eye) {
     let n = 0;
     const arr = this.list, col = this.mesh.instanceColor.array;
     for (let i = 0; i < arr.length; i++) {
       const p = arr[i]; p.t += dt; if (p.t >= p.life) continue;
       const d = Math.exp(-p.dr * dt); p.vx *= d; p.vz *= d; p.vy = p.vy * d + p.gr * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      const k = p.t / p.life, s = p.s * (p.grow ? 1 + p.grow * k : 1) * (1 - k * k);
+      const d2 = eye ? (p.x - eye.x) ** 2 + (p.y - eye.y) ** 2 + (p.z - eye.z) ** 2 : 99, nearK = d2 > 25 ? 1 : Math.max(0, d2 - 2) / 23;
+      const k = p.t / p.life, s = nearK * p.s * (p.grow ? 1 + p.grow * k : 1) * (1 - k * k);
       _m.compose(_p.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(p.rot + p.t * 4, p.rot * 2 + p.t * 3, 0)), _s.setScalar(s));
       this.mesh.setMatrixAt(n, _m); col[n * 3] = p.r; col[n * 3 + 1] = p.g; col[n * 3 + 2] = p.b;
       arr[n++] = p;

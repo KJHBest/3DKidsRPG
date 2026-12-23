@@ -44,18 +44,23 @@ export class CoinField {
     this.level = level; this.pts = pts.map((p) => ({ p: V(p[0], p[1], p[2]), home: V(p[0], p[1], p[2]), s: 0, fly: 0 }));
     this.mesh = new THREE.InstancedMesh(coinGeo(), getMat('coin'), Math.max(1, pts.length));
     this.mesh.castShadow = true; this.mesh.frustumCulled = false; level.scene.add(this.mesh);
-    this.pts.forEach((c, i) => this._set(i, 1)); this.total = pts.length; this.got = 0;
+    this.total = pts.length; this.got = 0;
   }
-  _set(i, s) { this.mesh.setMatrixAt(i, _m.compose(this.pts[i].p, _q.identity(), _s.setScalar(s))); this.mesh.instanceMatrix.needsUpdate = true; }
+  /** 보이는 거리의 코인만 앞쪽 인스턴스에 채운다 (먼 코인은 본 패스·그림자 패스 모두 생략) */
+  _fill(eye) {
+    let n = 0; _q.identity();
+    for (const c of this.pts) { if (c.s === 2) continue; const d = c.p.distanceToSquared(eye); if (d > 78 * 78) continue; this.mesh.setMatrixAt(n++, _m.compose(c.p, _q, _s.setScalar(Math.min(1, (78 - Math.sqrt(d)) / 8)))); }
+    this.mesh.count = n; this.mesh.instanceMatrix.needsUpdate = true;
+  }
   update(dt, t, game) {
-    const pl = game.player; if (pl.state !== 'play') return;
+    this._fill(game.camera.cam.position); const pl = game.player; if (pl.state !== 'play') return;
     for (let i = 0; i < this.pts.length; i++) {
       const c = this.pts[i]; if (c.s === 2) continue;
       const d2 = c.p.distanceToSquared(pl.pos);
       if (c.s === 0 && d2 < 2.3 * 2.3) c.s = 1; // 자석
       if (c.s === 1) {
-        c.fly += dt; c.p.lerp(pl.pos, Math.min(1, dt * (8 + c.fly * 30))); this._set(i, 1);
-        if (d2 < .7 * .7 || c.fly > .6) { c.s = 2; this._set(i, 0); this.got++; game.collectCoin(c.p); }
+        c.fly += dt; c.p.lerp(pl.pos, Math.min(1, dt * (8 + c.fly * 30)));
+        if (d2 < .7 * .7 || c.fly > .6) { c.s = 2; this.got++; game.collectCoin(c.p); }
       }
     }
   }
@@ -133,7 +138,7 @@ export class FireWall extends Gate {
     this.g.add(this.fl);
     this.halo = glowSprite(0xff7a2a, this.w * 1.8, .22); this.halo.position.y = 1.6; this.g.add(this.halo);
   }
-  onContact(player) { if (this.active && player.element !== 'water') { if (player.hurt(this._behind(player), 1)) player.game.audio.sfx('sizzle'); } }
+  onContact(player) { _v.copy(player.pos); this.g.worldToLocal(_v); if (this.active && player.element !== 'water' && Math.abs(_v.x) < this.w / 2 + .6 && _v.y < this.h + .5) { if (player.hurt(this._behind(player), 1)) player.game.audio.sfx('sizzle'); } }
   _behind(p) { _v.copy(p.pos); this.g.worldToLocal(_v); return this.g.localToWorld(V(_v.x, 0, 0)); }
   fx(game, k) { game.particles.burst({ pos: this.aim, colors: [0xffffff, 0xd8e8f4], count: Math.ceil(12 * k), radius: this.w * .35, speed: 2, gravity: 5, size: .3, grow: 1, life: 1 }); }
   onOpen(game) { game.audio.sfx('extinguish'); for (let i = 0; i < 4; i++) game.particles.burst({ pos: _v.copy(this.aim).setY(this.pos.y + i * .8), colors: [0xffffff, 0xcfe6f5, 0x8fd6ff], count: 20, radius: this.w * .4, speed: 3, gravity: 4, size: .4, grow: 1.4, life: 1.4 }); }
@@ -148,7 +153,7 @@ export class FireWall extends Gate {
 export class Vines extends Gate {
   constructor(level, o) {
     super(level, o, ['fire']); this.hintKey = 'vines'; this.hintMsg = '가시덩굴이 길을 막았어. 불로 태울 수 있을 것 같아!';
-    const R = LP.rng(o.seed ?? 9), parts = [], n = Math.round(this.w * 1.1);
+    const R = LP.rng(o.seed ?? 9), parts = [], n = Math.round(this.w * 1.7);
     for (let i = 0; i < n; i++) {
       const pts = [], x0 = (i / (n - 1) - .5) * this.w; for (let k = 0; k <= 4; k++) pts.push(V(x0 + R.range(-.9, .9), k / 4 * this.h, R.range(-.5, .5)));
       const c = new THREE.CatmullRomCurve3(pts); parts.push(LP.paint(new THREE.TubeGeometry(c, 9, R.range(.13, .26), 5), 0x2f7d4a, { top: 0x7a4fa0, topMix: .5, seed: i, jitter: .1 }));
@@ -290,7 +295,7 @@ export class Npc {
   }
 }
 export class Sign {
-  constructor(level, o) { this.o = o; this.pos = V(o.x, o.y, o.z); const g = mesh(LP.merge([LP.cyl(.09, .12, 1.5, 6, 0x8a5a3c), LP.bevelBox(1.7, .95, .16, .05, 0xd9a066).translate(0, 1.15, .06), LP.bevelBox(1.4, .68, .1, .03, 0xfff1d0).translate(0, 1.28, .14)])); g.position.copy(this.pos); g.rotation.y = o.ry ?? 0; level.scene.add(g); if (o.icon) { const i = mesh(o.icon === 'star' ? starGeo(.24, .08) : elementIcon(o.icon, .42, ELEMENTS[o.icon].color), 'softglow', false); i.position.set(0, 1.62, .24); g.add(i); } this.near = false; }
+  constructor(level, o) { this.o = o; this.pos = V(o.x, o.y, o.z); const g = mesh(LP.merge([LP.cyl(.09, .12, 1.5, 6, 0x8a5a3c), LP.bevelBox(1.7, .95, .16, .05, 0xd9a066).translate(0, 1.15, .06), LP.bevelBox(1.4, .68, .1, .03, 0xfff1d0).translate(0, 1.28, .14)])); g.position.copy(this.pos); g.rotation.y = o.ry ?? 0; level.scene.add(g); { const i = mesh(ELEMENTS[o.icon] ? elementIcon(o.icon, .42, ELEMENTS[o.icon].color) : o.icon === 'star' ? starGeo(.24, .08) : LP.merge([LP.box(.1, .3, .07, 0xff7a5c), LP.ico(.07, 0, 0xff7a5c).translate(0, -.12, 0)]), 'softglow', false); i.position.set(0, 1.62, .24); g.add(i); } this.near = false; }
   update(dt, t, game) { const d = game.player.pos.distanceTo(this.pos); if (d < 3 && !this.near) { this.near = true; game.ui?.speech('표지판', [this.o.text], this); } else if (d > 4.2 && this.near) { this.near = false; game.ui?.speech(null, null, this); } }
 }
 export class Chest {
@@ -332,6 +337,7 @@ export class Shot {
   constructor(level, el, pos, dir, target) { this.el = el; this.target = target; this.life = target ? 1.6 : .7; this.v = dir.clone().multiplyScalar(20); const E = ELEMENTS[el]; this.g = new THREE.Group(); this.g.position.copy(pos); this.g.add(mesh(LP.ico(.3, 1, E.light), 'glow', false), glowSprite(E.color, 2.4, .8)); level.scene.add(this.g); level.shots.push(this); }
   update(dt, t, game) {
     this.life -= dt; const p = this.g.position; if (this.target?.active) { _v.subVectors(this.target.aim, p).normalize().multiplyScalar(22); this.v.lerp(_v, Math.min(1, dt * 12)); }
+    const wall = game.level.physics.raycast(p, _s.copy(this.v).normalize(), this.v.length() * dt + .1, { staticOnly: true }); if (wall && !(this.target?.active && p.distanceTo(this.target.aim) < (this.target.reach ?? 1.2) + 1.2)) this.life = 0;
     p.addScaledVector(this.v, dt); game.particles.burst({ pos: p, colors: ELEMENTS[this.el].colors, count: 2, radius: .15, speed: 1, gravity: 0, size: .14, glow: 2, life: .4 });
     let done = this.life <= 0; for (const e of game.level.reactors) if (e.active && e.reacts.includes(this.el) && p.distanceTo(e.aim) < (e.reach ?? 1.2)) { e.hit(this.el, game); done = true; break; }
     if (done) { game.particles.burst({ pos: p, colors: ELEMENTS[this.el].colors, count: 14, speed: 5, glow: 2 }); this.g.removeFromParent(); this.g.children[0].geometry.dispose(); } return !done;

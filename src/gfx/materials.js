@@ -137,8 +137,8 @@ export function makeLiquid(type, o = {}) {
     transparent: !lava, depthWrite: lava,
     uniforms: {
       ...U,
-      uShallow: { value: new THREE.Color(o.shallow ?? (lava ? 0xffc23a : 0x6ff0e6)) },
-      uDeep: { value: new THREE.Color(o.deep ?? (lava ? 0xe8380d : 0x1c86d8)) },
+      uShallow: { value: new THREE.Color(o.shallow ?? (lava ? 0xd8822a : 0x6ff0e6)) },
+      uDeep: { value: new THREE.Color(o.deep ?? (lava ? 0xc83a1c : 0x1c86d8)) },
       uFoam: { value: new THREE.Color(o.foam ?? (lava ? 0xfff0a0 : 0xffffff)) },
       uFlow: { value: new THREE.Vector2(...(o.flow ?? [0.25, 0.1])) },
       uWave: { value: o.wave ?? (lava ? 0.1 : 0.13) },

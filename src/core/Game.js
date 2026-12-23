@@ -39,7 +39,7 @@ export class Game {
   }
   loadLevel(def) {
     const L = (this.level = new Level(this, def)); this.particles = new Particles(L.scene); this.particles.setAmbient(def.theme.ambient); this.player.addTo(L.scene); this.renderer.setView(L.scene, this.camera.cam); this.renderer.setGrade(def.theme.grade);
-    const s = def.spawn; this.player.spawn({ x: s.x, y: s.y ?? L.b.heightAt(s.x, s.z) ?? 0, z: s.z }, s.yaw ?? 0); this.player.respawns = 0; this.camera.yaw = s.yaw ?? 0; this.camera.pitch = 0.42; this.camera.snap(this.player); L.updateLight(this.player.pos);
+    const s = def.spawn; this.player.spawn({ x: s.x, y: s.y ?? L.b.heightAt(s.x, s.z) ?? 0, z: s.z }, s.yaw ?? 0); this.player.respawns = 0; this.camera.yaw = s.yaw ?? 0; this.camera.pitch = 0.42; this.camera.snap(this.player, L.physics); L.updateLight(this.player.pos);
     this.ui.setScore(0); this.ui.setCoins(this.save.data.coins); this.ui.setStars(L.starsGot); this.ui.setHearts(this.player.hearts, this.player.maxHearts); this.ui.setElement(null); this.combo = 0; this.comboT = 0; def.onStart?.(this, L);
   }
   applyOutfit() { const o = this.save.data.outfit; this.player.model.setOutfit(o); this.stage.setOutfit(o); }
@@ -47,7 +47,7 @@ export class Game {
   after(sec, fn) { this.timers.push({ t: sec, fn }); }
   addScore(n) { this.level.score += n; this.save.data.score += n; this.ui.setScore(this.level.score, n); }
   collectCoin(p) { this.comboT = 1.2; this.combo++; this.level.coinsGot++; this.save.data.coins++; this.audio.sfx('coin', { combo: this.combo }); this.addScore(10 + Math.min(40, Math.floor(this.combo / 5) * 5)); this.ui.setCoins(this.save.data.coins, this.combo); this.particles.burst({ pos: p, colors: [0xffe066, 0xffffff, 0xffb52e], count: 6, speed: 4, size: 0.11, glow: 1.8, life: 0.45 }); }
-  collectStar(s) { this.level.starsGot[s.idx] = true; const w = this.save.world(this.level.def.id); w.stars[s.idx] = true; this.save.write(); this.addScore(500); this.ui.setStars(this.level.starsGot, s.idx); this.audio.sfx('star'); this.player.model.emote('happy'); this.toast('별조각 발견!'); this.renderer.flash(0xfff0a0, 0.45); this.particles.burst({ pos: s.pos, colors: [0xffe066, 0xffffff, 0xff9fd0, 0x9fe8ff], count: 60, speed: 9, glow: 2, size: 0.2, life: 1.2 }); }
+  collectStar(s) { this.level.starsGot[s.idx] = true; const w = this.save.world(this.level.def.id); w.stars[s.idx] = true; this.save.write(); this.addScore(500); this.ui.setStars(this.level.starsGot, s.idx); this.audio.sfx('star'); this.player.model.emote('star'); this.toast('별조각 발견!'); this.renderer.flash(0xfff0a0, 0.45); this.particles.burst({ pos: s.pos, colors: [0xffe066, 0xffffff, 0xff9fd0, 0x9fe8ff], count: 60, speed: 9, glow: 2, size: 0.2, life: 1.2 }); }
   onSolved(gate, small) { this.addScore(small ? 50 : 100); if (!small) { this.camera.shake = 0.35; this.audio.sfx('solve'); } this.player.model.emote('happy'); }
   hint(key, msg) { const now = this.time; if ((this.hintAt[key] ?? -99) > now - 9) return; this.hintAt[key] = now; this.ui.hint(msg, key); }
   toast(msg) { this.ui.toast(msg); }
@@ -74,7 +74,7 @@ export class Game {
       for (let i = 0; i < n; i++) { this.level.step(h, w); w.jumpPressed = false; w.attack = false; }
       for (let i = this.timers.length - 1; i >= 0; i--) { const t = this.timers[i]; if ((t.t -= dt) <= 0) { this.timers.splice(i, 1); t.fn(); } }
       if (this.comboT > 0 && (this.comboT -= dt) <= 0) { this.combo = 0; this.ui.setCoins(this.save.data.coins, 0); }
-      if (this.level) { this.level.update(dt); this.player.updateVisual(dt); U.uPlayer.value.copy(this.player.pos); if (this.state === 'clear') { this.camera.yaw += dt * 0.5; this.camera.manual = 1; } this.camera.speed = this.save.data.settings.camSpeed; this.camera.update(dt, this.player, inp, this.level.physics); this.level.sky.update(dt, this.camera.cam.position); this.particles.update(dt); }
+      if (this.level) { this.level.update(dt); this.player.updateVisual(dt); U.uPlayer.value.copy(this.player.pos); if (this.state === 'clear') { this.camera.yaw += dt * 0.5; this.camera.manual = 1; } this.camera.speed = this.save.data.settings.camSpeed; this.camera.update(dt, this.player, inp, this.level.physics); this.level.sky.update(dt, this.camera.cam.position); this.particles.update(dt, this.camera.cam.position); }
     } else if (['title', 'map', 'shop'].includes(this.state)) { this.stage.update(dt); }
     this.ui.update(dt);
   }

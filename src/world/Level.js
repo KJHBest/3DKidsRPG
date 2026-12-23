@@ -6,7 +6,7 @@ import { U } from '../gfx/materials.js';
 import { WorldBuilder } from './WorldBuilder.js';
 import { Shot } from './entities.js';
 
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
 export function applyThemeUniforms(th) {
   U.uSunDir.value.set(...(th.sun.dir ?? [0.5, 0.8, 0.3])).normalize(); U.uSunColor.value.set(th.sun.color ?? 0xfff0d0);
   U.uFogColor.value.set(th.fog.color); U.uFogGlow.value.set(th.fog.glow ?? th.fog.color); U.uFogRange.value.set(th.fog.near ?? 45, th.fog.far ?? 190);
@@ -28,11 +28,13 @@ export class Level {
   /** 신호 전달: link id가 같은 Door 등 signal()을 가진 엔티티로 */
   signal(id, game) { for (const e of this.entities) if (e.id === id && e.signal) e.signal(game); }
   floe(x, y, z) { if (this.floes.add(x, y, z)) { this.game.audio.sfx('floe'); this.game.particles.burst({ pos: _v.set(x, y + 0.1, z), color: 0xe8fbff, count: 4, speed: 2.5, size: 0.1, radius: 0.7 }); } }
+  /** 벽 너머의 장치는 조준하지 않는다 */
+  _sees(from, e, d) { const h = this.physics.raycast(_a.copy(from).setY(from.y + 0.4), _b.subVectors(e.aim, _a).normalize(), d, { staticOnly: true }); return !h || h.distance > d - (e.reach ?? 1.2) - 0.9; }
   fire(pl) {
     const fx = Math.sin(pl.facing), fz = Math.cos(pl.facing), el = pl.element; let best = null, bs = 1e9;
     for (const e of this.reactors) {
       if (!e.active || !e.reacts.includes(el ?? 'bump')) continue; _v.subVectors(e.aim, pl.pos); const d = _v.length(); if (d > (el ? 17 : 3.2)) continue;
-      const dot = (_v.x * fx + _v.z * fz) / (Math.hypot(_v.x, _v.z) || 1); if (dot < 0.25 && d > 3) continue; const s = d * (1.6 - dot); if (s < bs) { bs = s; best = e; }
+      const dot = (_v.x * fx + _v.z * fz) / (Math.hypot(_v.x, _v.z) || 1); if (dot < 0.25 && d > 3) continue; if (el && !this._sees(pl.pos, e, d)) continue; const s = d * (1.6 - dot); if (s < bs) { bs = s; best = e; }
     }
     if (!el) { pl.vel.x += fx * 7; pl.vel.z += fz * 7; this.game.audio.sfx('bump'); if (best) best.hit('bump', this.game); return; }
     this.game.audio.sfx('shoot_' + el); const dir = best ? _v.subVectors(best.aim, pl.pos).normalize().clone() : new THREE.Vector3(fx, 0.05, fz); if (best) pl.facing = Math.atan2(dir.x, dir.z);

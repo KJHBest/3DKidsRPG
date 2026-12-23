@@ -19,7 +19,7 @@ export class Player {
     this.facing = 0; this.onGround = false; this.ground = null; this.normal = new THREE.Vector3(0, 1, 0);
     this.element = null; this.hearts = 3; this.maxHearts = 3; this.invul = 0; this.state = 'play'; this.stateT = 0;
     this.coyote = 0; this.buffer = 0; this.jumps = 0; this.gliding = false; this.slip = 0; this.checkpoint = new THREE.Vector3(); this.checkYaw = 0;
-    this.safe = []; this.safeT = 0; this.floating = null; this.attackCd = 0; this.jumpHeld = false; this.externalV = new THREE.Vector3();
+    this.safe = []; this.safeT = 0; this.floating = null; this.attackCd = 0; this.jumpHeld = false; this.externalV = new THREE.Vector3(); this.ride = new THREE.Vector3();
     this.model = new SlimeModel(); this.trailT = 0; this.floeT = 0;
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glowTexture(), color: 0x101830, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
     this.shadow.renderOrder = 2;
@@ -27,7 +27,7 @@ export class Player {
   addTo(scene) { scene.add(this.model.group, this.shadow); }
   spawn(p, yaw = 0) {
     this.pos.set(p.x, p.y + this.radius + 0.05, p.z); this.vel.set(0, 0, 0); this.facing = yaw + Math.PI; this.checkpoint.copy(this.pos); this.checkYaw = yaw;
-    this.setElement(null, true); this.hearts = this.maxHearts; this.state = 'play'; this.safe = [this.pos.clone()]; this.invul = 0; this.model.group.visible = true;
+    this.setElement(null, true); this.hearts = this.maxHearts; this.state = 'play'; this.safe = [this.pos.clone()]; this.invul = 0; this.ride.set(0, 0, 0); this.model.group.visible = true;
   }
   setElement(el, silent) {
     this.element = el; this.model.setElement(el);
@@ -72,7 +72,9 @@ export class Player {
     }
     if (this.state !== 'play') return;
     // ── 움직이는 발판에 실려가기
-    if (this.onGround && this.ground?.enabled) this.ground.carry(this.pos);
+    if (this.onGround && this.ground?.enabled) { _v.copy(this.pos); this.ground.carry(this.pos); this.ride.subVectors(this.pos, _v).divideScalar(dt); if (this.ride.lengthSq() > 400) this.ride.set(0, 0, 0); }
+    else if (this.onGround) this.ride.set(0, 0, 0);
+    else { this.pos.x += this.ride.x * dt; this.pos.z += this.ride.z * dt; } // 발판에서 뛰면 발판의 속도를 물려받는다
     // ── 수평 이동
     const slip = this.slip, ac = (this.onGround ? T.accel * (slip ? 0.16 : 1) : T.airAccel) * dt, spd = T.speed;
     const tx = inp.x * spd, tz = inp.z * spd, dx = tx - this.vel.x, dz = tz - this.vel.z, dl = Math.hypot(dx, dz);

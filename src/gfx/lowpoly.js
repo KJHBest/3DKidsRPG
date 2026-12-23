@@ -216,7 +216,7 @@ export function mushroom(o = {}) {
   const { h = 1, r = 0.7, cap = 0xff5d6c, dot = 0xfff4e0, stem = 0xfff0d8, seed = 1 } = o;
   const R = rng(seed);
   const capG = new THREE.SphereGeometry(r, 9, 5, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1, 0.8, 1).translate(0, h, 0);
-  const parts = [cyl(r * 0.24, r * 0.34, h * 1.02, 7, stem), paint(capG, cap, { seed }), place(cyl(r * 0.98, r * 0.3, r * 0.12, 9, 0xffdcc0), { y: h - r * 0.16 })];
+  const parts = [cyl(r * 0.24, r * 0.34, h * 1.02, 7, stem), paint(capG, cap, { seed }), place(cyl(r * 0.9, r * 0.3, r * 0.14, 9, 0xffdcc0), { y: h - r * 0.2 })];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * 6.28 + R(), t = R.range(0.25, 1.1);
     parts.push(paint(new THREE.IcosahedronGeometry(r * R.range(0.1, 0.17), 0).translate(Math.cos(a) * Math.sin(t) * r, h + Math.cos(t) * r * 0.8, Math.sin(a) * Math.sin(t) * r), dot));
