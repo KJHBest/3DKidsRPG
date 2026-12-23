@@ -6,6 +6,24 @@ import * as E from './entities.js';
 import { makeRides } from './rides.js';
 import { makeToys } from './toys.js';
 
+/** 다각형을 꼭짓점 값 v[k] 의 0 경계에서 [안쪽(음수), 바깥쪽] 으로 가른다 */
+function splitPoly(poly, k) {
+  const inside = [];
+  const outside = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    (a[k] < 0 ? inside : outside).push(a);
+    if (a[k] < 0 !== b[k] < 0) {
+      const t = a[k] / (a[k] - b[k]);
+      const m = a.map((v, q) => v + (b[q] - v) * t);
+      inside.push(m);
+      outside.push(m);
+    }
+  }
+  return [inside, outside];
+}
+
 const CHUNK = 48;
 export class WorldBuilder {
   constructor(game, level) {
@@ -89,7 +107,9 @@ export class WorldBuilder {
 
   // ── 지형 ────────────────────────────────────────────────
   /**
-   * 높이맵 지형. o:{x,z(중심), w,d, seg(칸 크기 m, 기본 2), height:(x,z)=>y|null(null=구멍), color:(x,y,z,slope 0평지..1절벽, r난수)=>hex|Color, jitter}
+   * 높이맵 지형. o:{x,z(중심), w,d, seg(칸 크기 m, 기본 2), height:(x,z)=>y|null(null=구멍), color:(x,y,z,slope 0평지..1절벽, r난수)=>hex|Color, jitter,
+   *  paint:[{pts:[[x,z],...], w(폭) | x,z,r(원) | d:(x,z)=>경계까지 거리(안쪽이 음수), color, edge?, edgeW?=1.2, wob?=0, slope?=0.45(이보다 가파르면 안 칠함)}]}
+   *  paint 는 지형 삼각형을 경계선에서 잘라 칠한다. 길·광장·물가를 톱니 없이 매끈하게 그릴 때 쓴다. 뒤에 적은 것이 위에 온다.
    */
   terrain(o) {
     const seg = o.seg ?? 2,
@@ -134,13 +154,24 @@ export class WorldBuilder {
         return Number.isNaN(y) ? null : y;
       },
     };
+    const layers = this._paintLayers(o.paint, H, nx, nz, x0, z0, seg);
     const tile = Math.max(8, Math.round(CHUNK / seg));
     const full = tile * tile * 18; // 칸마다 삼각형 2개 × 꼭짓점 3개 × 좌표 3개
-    const pos = new Float32Array(full);
-    const nor = new Float32Array(full);
-    const col = new Float32Array(full);
+    let pos = new Float32Array(full);
+    let nor = new Float32Array(full);
+    let col = new Float32Array(full);
     let k = 0;
+    const grow = (from) => {
+      const to = new Float32Array(from.length * 2);
+      to.set(from);
+      return to;
+    };
     const corner = (x, y, z) => {
+      if (k + 3 > pos.length) {
+        pos = grow(pos);
+        nor = grow(nor);
+        col = grow(col);
+      }
       pos[k] = x;
       pos[k + 1] = y;
       pos[k + 2] = z;
@@ -167,8 +198,41 @@ export class WorldBuilder {
       a.set(bx - ax, by - ay, bz - az);
       b.set(cx - ax, cy - ay, cz - az);
       n.crossVectors(a, b).normalize();
-      c.set(o.color((ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3, 1 - n.y, r()));
-      c.multiplyScalar(1 + (r() * 2 - 1) * (o.jitter ?? 0.045));
+      const mx = (ax + bx + cx) / 3;
+      const my = (ay + by + cy) / 3;
+      const mz = (az + bz + cz) / 3;
+      const slope = 1 - n.y;
+      const luck = r();
+      const shade = 1 + (r() * 2 - 1) * (o.jitter ?? 0.045);
+      const ids = [aj * (nx + 1) + ai, bj * (nx + 1) + bi, cj * (nx + 1) + ci];
+      const hit = layers.filter((l) => slope < l.slope && ids.some((q) => l.D[q] < 0));
+      if (hit.length) {
+        // 꼭짓점마다 층별 거리를 달고, 층의 경계(거리 0)에서 다각형을 둘로 가른다
+        const at = (x, y, z, q) => [x, y, z, ...hit.map((l) => l.D[q])];
+        let parts = [{ v: [at(ax, ay, az, ids[0]), at(bx, by, bz, ids[1]), at(cx, cy, cz, ids[2])], color: null }];
+        hit.forEach((l, li) => {
+          parts = parts.flatMap((part) => {
+            const [inside, outside] = splitPoly(part.v, 3 + li);
+            const out = [];
+            if (outside.length > 2) out.push({ v: outside, color: part.color });
+            if (inside.length > 2) out.push({ v: inside, color: l.color });
+            return out;
+          });
+        });
+        for (const { v, color } of parts) {
+          const paint = color ?? o.color;
+          c.set(typeof paint === 'function' ? paint(mx, my, mz, slope, luck) : paint);
+          c.multiplyScalar(shade);
+          for (let i = 1; i < v.length - 1; i++) {
+            corner(v[0][0], v[0][1], v[0][2]);
+            corner(v[i][0], v[i][1], v[i][2]);
+            corner(v[i + 1][0], v[i + 1][1], v[i + 1][2]);
+          }
+        }
+        return;
+      }
+      c.set(o.color(mx, my, mz, slope, luck));
+      c.multiplyScalar(shade);
       corner(ax, ay, az);
       corner(bx, by, bz);
       corner(cx, cy, cz);
@@ -197,6 +261,27 @@ export class WorldBuilder {
     }
     this.terrains.push(T);
     return T;
+  }
+  /** terrain 의 paint 목록 → 격자점마다 경계까지의 거리표. edge 가 있으면 넓은 테두리 층을 먼저 깐다. */
+  _paintLayers(list, H, nx, nz, x0, z0, seg) {
+    const out = [];
+    for (const p of list ?? []) {
+      let dist = p.d;
+      if (!dist && p.pts) dist = (x, z) => LP.distToPath(x, z, p.pts).d - (p.w ?? 5) / 2;
+      if (!dist) dist = (x, z) => Math.hypot(x - p.x, z - p.z) - p.r;
+      const D = new Float32Array(H.length);
+      for (let j = 0, q = 0; j <= nz; j++) {
+        for (let i = 0; i <= nx; i++, q++) {
+          const x = x0 + i * seg;
+          const z = z0 + j * seg;
+          D[q] = dist(x, z) + (p.wob ? LP.noise2(x * 0.13, z * 0.13, p.seed ?? 5) * p.wob : 0);
+        }
+      }
+      const slope = p.slope ?? 0.45;
+      if (p.edge != null) out.push({ D: D.map((v) => v - (p.edgeW ?? 1.2)), color: p.edge, slope });
+      out.push({ D, color: p.color, slope });
+    }
+    return out;
   }
   /** 떠 있는 섬(윗면 y). o:{x,y,z,r | rx,rz, h(깊이), top, side, seed, bump, n(변 수)} → 윗면은 평평해 배치가 쉽다 */
   island(o) {

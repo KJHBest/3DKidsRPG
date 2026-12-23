@@ -83,7 +83,7 @@ export default {
   이미 끝낸 할 일은 완료된 채 시작한다 → 진행을 막는 문은 할 일 완료가 아니라 `link`/`onDone`에 건다. 중간 숫자는 저장하지 않는다.
 - `b.zone`에 `y, dy`를 주면 높이가 다른 층을 구별한다(기본 위아래 14m).
 - `b.checkpoint({x,z, r?=9, dy?=4, yaw?, name?})`: 달려 지나가기만 해도 켜진다. 이름을 안 주면 그 구역 이름. 부활·순간이동 자리(`spot`)는 깃발이 아니라 **처음 안전하게 선 자리**라 최대 `r`만큼 떨어질 수 있다. 낭떠러지 옆이면 `r`을 줄인다.
-- `b.terrain`의 `color(x, y, z, slope, r)`는 삼각형마다 한 번 불린다. **길 경계를 `seg`의 배수 자리에 맞추면 반듯하고, 어긋나면 톱니 모양**이 된다.
+- **길·광장·물가는 `b.terrain`의 `paint`로 칠한다**(`color`로 칠하면 가장자리가 톱니가 된다). 지형 삼각형을 경계에서 잘라 매끈하다: `paint: [{pts: PATH, w: 6, color: 0xf2dca8, edge: 0xd9b877, edgeW: 1, wob: 0.8}, {x, z, r: 14, color}, {d: (x,z)=>거리, color}]`. `wob`는 자연스러운 흔들림(m). 굽은 길은 `const PATH = LP.curve([[x,z],...])`로 부드럽게 만들어 칠하기·거리 계산·코인에 함께 쓴다. `color(x, y, z, slope, r)`는 풀밭·바위 같은 바탕에만 쓰고, 구역 사이 색은 여러 톤을 노이즈로 섞어 부드럽게 넘긴다.
 - 그 밖에 월드에서 쓸 만한 것: `game.giveCoins(n)`, `game.busy`(연출·완료 화면 중), `game.playing`(하고 있는 미니게임), `game.after(초, fn)`, `player.toCheckpoint()`, `level.signal(id, game)`.
 - 길잡이: 오래 헤매면 `def.route`를 따라 다음 갈 곳을 알려 준다. 그래서 `route`는 봇뿐 아니라 아이에게도 쓰인다. 지금 가리키는 자리는 `game.guideTarget`으로 읽는다(지도의 화살표).
 - 엔티티에 `mark = {icon,label}`과 `pos`가 있으면 미니맵·지도에 표시된다. icon: ride, car, game, flag, goal, npc, baby, star.

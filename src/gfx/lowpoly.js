@@ -2,6 +2,33 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three-addons';
 
+/** 꺾인 점들을 지나는 부드러운 길(약 step m 간격의 점 목록). 길 칠하기·distToPath·코인 줄에 같이 쓴다. */
+export function curve(pts, step = 4) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const n = Math.max(1, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let s = 0; s < n; s++) {
+      const t = s / n;
+      out.push(
+        [0, 1].map(
+          (k) =>
+            0.5 *
+            (2 * p1[k] +
+              (p2[k] - p0[k]) * t +
+              (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t +
+              (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t),
+        ),
+      );
+    }
+  }
+  out.push([...pts[pts.length - 1]]);
+  return out;
+}
+
 // ───────────────────────── 난수 / 노이즈 ─────────────────────────
 export function rng(seed = 1) {
   let a = (seed * 2654435761) >>> 0;
