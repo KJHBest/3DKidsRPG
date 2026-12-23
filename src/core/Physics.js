@@ -195,6 +195,16 @@ export class Physics {
     }
     return false;
   }
+  /** a와 b 사이를 투명 벽이 가로막는가 */
+  wallBetween(a, b) {
+    if (!this.walls) return false;
+    _ray.origin.copy(a);
+    _ray.direction.subVectors(b, a);
+    const far = _ray.direction.length();
+    if (far < 1e-3) return false;
+    _ray.direction.divideScalar(far);
+    return !!this.walls.raycastFirst(_ray, THREE.DoubleSide, 0, far);
+  }
   /** 반환: {point, normal, distance, collider} | null */
   raycast(origin, dir, far = 100, opts = {}) {
     let best = null;

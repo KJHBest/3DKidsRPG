@@ -1,101 +1,188 @@
-// 화산 월드의 지형: 용암 바다에서 솟은 현무암 고원들을 "판(pad)"의 합집합으로 만든다.
+// 화산섬의 땅: 색, 길 칠하기, 바다·용암·온천물, 투명 울타리
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
-import { C } from './palette.js';
+import { C, LAVA, SPRING } from './palette.js';
+import { Z, roadDist, TRACK, POOLS, PIT, VOL, LAKE_Y, SEA_Y, onVol, volPolar, highRoad } from './layout.js';
+import { DIKE, height, shoreDist, beachness } from './height.js';
 
-const { clamp, noise2 } = LP;
-export const SEA = -20;
-/** 상자 판: 중심(x,z), 반폭(hx,hz), 윗면 높이 y(남쪽 끝) → y1(북쪽 끝), 모서리 둥글기 r, wob=가장자리 울퉁불퉁 */
-const PADS = [
-  // ① 대장간 마을 + 용암 강 양쪽 둑
-  { x: 0, z: -3, hx: 22, hz: 30, y: 0, r: 12 }, { x: -2, z: -46, hx: 25, hz: 20, y: 0, r: 4 }, { x: -2, z: -69, hx: 18, hz: 11, y: 0, r: 7 },
-  // ③ 불길 협곡, 증기 계단 두 단
-  { x: -12, z: -94, hx: 8, hz: 17, y: 0, r: 3, wob: 0.4 }, { x: -12, z: -117, hx: 8.5, hz: 6, y: 7, r: 3, wob: 0.3 }, { x: -12, z: -132.2, hx: 9, hz: 8, y: 14, r: 4, wob: 0.4 },
-  // ④ 협곡의 외딴 바위 둘
-  { x: 6, z: -160, hx: 7.5, hz: 7.5, y: 14, r: 6, wob: 0.6 }, { x: -9, z: -188, hx: 6.5, hz: 6.5, y: 15, r: 5, wob: 0.6 },
-  // ⑤ 노천 광산: 바닥, 왼쪽 단구, 뒤쪽 경사로, 삭도 승강장
-  { x: 3, z: -224, hx: 26, hz: 20, y: 15, r: 8 }, { x: -17, z: -224, hx: 8, hz: 11, y: 18, r: 3, wob: 0.5 }, { x: 8, z: -238, hx: 5, hz: 7, y: 15, y1: 18, r: 0, wob: 0 }, { x: 8, z: -251, hx: 8, hz: 8, y: 18, r: 3, wob: 0.4 },
-  // ⑥ 얼어붙은 성문 앞뜰 → 분수 뜰 → 위쪽 뜰 → 화산 기슭
-  { x: 0, z: -304, hx: 18, hz: 14, y: 22, r: 6, wob: 0.6 }, { x: 0, z: -327, hx: 12, hz: 11, y: 22, r: 3 }, { x: 0, z: -353, hx: 12, hz: 17.5, y: 29, r: 3, wob: 0.6 },
-];
-/** 길을 감싸는 절벽 덩어리 (올라갈 일 없는 높은 바위) */
-const MESAS = [
-  { x: -38, z: -46, hx: 11, hz: 19, y: 15 }, { x: -28, z: -94, hx: 8, hz: 14, y: 10 }, { x: 4, z: -95, hx: 7.5, hz: 12, y: 9 },
-  { x: -40, z: -152, hx: 11, hz: 22, y: 27 }, { x: 38, z: -164, hx: 10, hz: 20, y: 24 }, { x: 34, z: -222, hx: 10, hz: 18, y: 25 },
-  { x: -13, z: -252, hx: 13, hz: 9, y: 27 }, { x: 31, z: -249, hx: 11, hz: 9, y: 23 },
-];
-/** 파낸 자리: y까지 깎는다 */
-const CUTS = [
-  { x: -1, z: -45.8, hx: 27, hz: 14.2, y: -2.6, r: 2, wob: 0.7 }, // 용암 강 바닥 (활공으로도 못 넘는 폭 28m)
-  { x: -32, z: -46, hx: 5.5, hz: 3.2, y: -0.2, r: 1, flat: true }, // 폭포 뒤 비밀 굴
-  { x: 11, z: 9, hx: 3.4, hz: 2.8, y: -1.8, r: 2, wob: 0.5 }, // 연습 웅덩이
-  { x: 25.5, z: -222, hx: 7, hz: 3.2, y: 15, r: 0.5, flat: true }, // 크리스탈 금고
-  { x: 11, z: -302, hx: 5.6, hz: 8.2, y: 19.6, r: 2.5, wob: 0.6 }, // 화로 섬 둘레 용암 못
-];
-const ISLET = { x: 11.5, z: -302, r: 2.6, y: 22 };
+const { smooth, noise2, fbm2 } = LP;
+const col = (hex) => new THREE.Color(hex);
 
-const sdBox = (x, z, p) => { const r = p.r ?? 5, dx = Math.abs(x - p.x) - p.hx + r, dz = Math.abs(z - p.z) - p.hz + r; return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - r; };
-const FLOOR = SEA - 13; // 격자 한 칸이 잘려도 단면이 바다 위로 드러나지 않게 깊이 내린다
-export function groundHeight(x, z) {
-  let h = FLOOR; const w = noise2(x * 0.16, z * 0.16, 3) * 0.9 + noise2(x * 0.4, z * 0.4, 8) * 0.5;
-  for (const p of PADS) { const d = sdBox(x, z, p) - w * (p.wob ?? 1) - 0.3; const y = p.y1 == null ? p.y : LP.lerp(p.y, p.y1, clamp((p.z + p.hz - z) / (p.hz * 2))); h = Math.max(h, d <= 0 ? y : y - d * 5.5); }
-  for (const m of MESAS) { const d = sdBox(x, z, m) - w * 1.6; const y = m.y + noise2(x * 0.22, z * 0.22, 5) * 2.2; h = Math.max(h, d <= 0 ? y : y - d * (d < 1.5 ? 3 : 6)); }
-  for (const c of CUTS) { const d = sdBox(x, z, c) + (c.flat ? 0 : (noise2(x * 0.3, z * 0.3, 12) + noise2(x * 0.11, z * 0.11, 13)) * (c.wob ?? 0.9)); if (d < (c.flat ? 0.4 : 3)) h = Math.min(h, c.flat ? c.y : c.y + Math.max(0, d + 0.8) * 3.2); }
-  const di = Math.hypot(x - ISLET.x, z - ISLET.z) - ISLET.r; if (di < 1.6) h = Math.max(h, di <= 0 ? ISLET.y : ISLET.y - di * 2.6);
-  return h <= FLOOR ? null : h;
+/** 구역마다 [평지, 평지 얼룩, 비탈, 비탈 윗띠] */
+const TONES = {
+  base: [0x9583b4, 0xa996c0, 0x6d5a9c, 0xa58fc0],
+  beach: [0x6b6892, 0x7d7aa2, 0x5a4d86, 0x9485b4],
+  village: [0xc79a9c, 0xd9b0a4, 0x7c5a90, 0xc09aa8],
+  spring: [0xe2dccb, 0xb9dcc4, 0xc2a4ae, 0xf4ecd8],
+  mine: [0x7a6cc0, 0x8f80d2, 0x5a4aa0, 0xa594e0],
+  nest: [0xd8b070, 0xe4c684, 0xa06c72, 0xe0b884],
+  geyser: [0xe4dac8, 0xb4dcd8, 0xc99a86, 0xf2e6d0],
+  forest: [0x7d6c98, 0x96749a, 0x5f4c84, 0xa88cb0],
+  race: [0x5f6292, 0x7276a6, 0x4b4a7c, 0x8a8cba],
+  volcano: [0x9a6490, 0xb0749a, 0x6e4274, 0xc088a4],
+};
+const TONE = Object.fromEntries(Object.entries(TONES).map(([k, v]) => [k, v.map(col)]));
+const HOT = col(0xb8443f);
+const _c = new THREE.Color();
+const _mix = new THREE.Color();
+
+/** 이 자리의 구역별 비중 */
+function weights(x, z) {
+  const wob = fbm2(x * 0.05, z * 0.05, 31, 3) * 16;
+  const near = (p, r) => smooth(r + 14, r - 8, Math.hypot(x - p.x, z - p.z) + wob);
+  const { r } = volPolar(x, z);
+  return [
+    ['volcano', smooth(VOL.ring + 4, VOL.ring + 2, r)],
+    ['beach', Math.max(beachness(x, z), smooth(16, 4, shoreDist(x, z) + wob * 0.4) * 0.8)],
+    ['village', near(Z.village, 40)],
+    ['spring', near(Z.spring, 46)],
+    ['mine', near(Z.mine, 50)],
+    ['nest', near(Z.nest, 54)],
+    ['geyser', near(Z.geyser, 48)],
+    ['forest', near(Z.forest, 48)],
+    ['race', near(Z.race, 46)],
+  ];
+}
+/** 땅 바탕색 */
+function color(x, y, z, slope, luck) {
+  const steep = slope > 0.34;
+  const patch = noise2(x * 0.075, z * 0.075, 14) + (luck - 0.5) * 0.5;
+  const band = noise2(x * 0.05, y * 0.32 + z * 0.05, 7);
+  const k = steep ? (band > 0.22 ? 3 : 2) : patch > 0.16 ? 1 : 0;
+  _c.copy(TONE.base[k]);
+  let left = 1;
+  for (const [name, w] of weights(x, z)) {
+    if (w <= 0 || left <= 0) continue;
+    _mix.copy(TONE[name][k]);
+    _c.lerp(_mix, w * left);
+    if (w > 0.98) left = 0;
+  }
+  if (!steep) return _c;
+  // 화산 절벽은 아래쪽이 용암빛으로 달아오르고, 위쪽은 밝은 재가 앉는다
+  const { r, deg } = volPolar(x, z);
+  if (r < VOL.ring + 6) {
+    _c.lerp(HOT, smooth(12, 3, y) * 0.45);
+    _c.lerp(_mix.set(0xd69aa6), smooth(28, 44, y) * 0.55);
+    if (r < 33 && y < 35.6) _c.set(0xc8503c);
+    if (Math.abs(deg) < 40) _c.lerp(_mix.set(0x8a5484), 0.5);
+  }
+  return _c;
 }
 
-const _a = new THREE.Color(), _b = new THREE.Color(), HOT = new THREE.Color(C.hot), DEEP = new THREE.Color(C.deep);
-/** 길에서 밝고, 절벽은 지층 무늬, 바다/용암에 가까우면 붉게 물든다 */
-export function groundColor(path, lavaAt) {
-  return (x, y, z, s) => {
-    if (s > 0.36) { // 절벽: 남색→자주 지층
-      const band = Math.sin(y * 1.15 + noise2(x * 0.1, z * 0.1, 4) * 2.4); _a.set(C.basaltDark).lerp(_b.set(C.basalt), 0.45 + band * 0.4);
-      if (y < -4) _a.lerp(DEEP, clamp((-4 - y) / 9) * 0.7); if (y < -13) _a.lerp(HOT, clamp((-13 - y) / 7) * 0.75); return _a;
-    }
-    const d = LP.distToPath(x, z, path).d + noise2(x * 0.5, z * 0.5, 9) * 1.1;
-    _a.set(d < 2.7 ? C.path : d < 3.9 ? C.pathEdge : noise2(x * 0.12, z * 0.12, 6) > 0.1 ? C.ash : C.ashWarm);
-    const l = lavaAt(x, z, y); if (l > 0) _a.lerp(_b.set(C.ember), l * 0.65); return _a;
+/** 한 덩어리의 원 */
+const spot = (x, z, r, c, o = {}) => ({ x, z, r, color: c, wob: 0.9, edgeW: 1.2, ...o });
+
+function paints() {
+  const out = [];
+  // 온천 물가, 간헐천 색 고리
+  for (const p of POOLS) out.push(spot(p.x, p.z, p.r + 1.4, 0xf6efdc, { edge: 0xe8b98a, slope: 0.9 }));
+  out.push(
+    spot(150, -100, 13, 0xf2a65e, { edge: 0xe07a5a, edgeW: 2 }),
+    spot(150, -100, 9.4, 0xf6dc7c, { edge: 0x8fdca0, edgeW: 1.8 }),
+  );
+  for (const [x, z, r] of [
+    [108, -66, 5],
+    [114, -96, 5],
+    [146, -58, 5],
+    [130, -112, 4.4],
+  ])
+    out.push(spot(x, z, r, 0xf4c479, { edge: 0xe08a62 }), spot(x, z, r * 0.6, 0x9fe8da));
+  // 비탈에 남은 식은 용암 자국
+  for (const [d, r, s] of [
+    [34, 72, 6],
+    [58, 63, 8],
+    [88, 76, 6],
+    [206, 50, 5],
+    [300, 42, 5],
+  ]) {
+    const [x, z] = onVol(d, r);
+    out.push(spot(x, z, s, 0x6b4a78, { edge: 0xe0704a, edgeW: 0.5, wob: 2.4 }));
+  }
+  out.push(spot(PIT.x, PIT.z, 15, 0xb7a4ea, { edge: 0x8f7cd2 }));
+  out.push(spot(Z.nest.x - 14, Z.nest.z - 20, 11, 0xf0d69a, { edge: 0xcf9a60 }));
+  out.push({ d: roadDist, color: C.path, edge: C.pathEdge, edgeW: 1.1, wob: 0.7, slope: 0.4 });
+  out.push({ pts: TRACK, w: 8.5, color: 0x8f94c6, edge: 0xffb27a, edgeW: 0.9, wob: 0 });
+  out.push(spot(0, Z.village.z, 23, 0xf0d2c4, { edge: 0xc78a86, edgeW: 1.5, wob: 0.4 }));
+  out.push(spot(0, Z.village.z, 9, 0xf8e2cc, { edge: 0xe0a07a, wob: 0 }));
+  return out;
+}
+
+/** 화산이 들어가는 네모(멀리서도 보여야 하므로 따로 만든다) */
+const inVolcano = (x, z) => Math.abs(x) < 96 && z < -21;
+const onVolcano = (x, z) => Math.abs(x) <= 96 && z <= -21;
+
+export function buildGround(b) {
+  const paint = paints();
+  const o = { x: 0, z: 0, w: 396, d: 396, seg: 3, color, jitter: 0.05, paint };
+  b.terrain({ ...o, height: (x, z) => (inVolcano(x, z) || shoreDist(x, z) < -15 ? null : height(x, z)) });
+  b.terrain({
+    ...o,
+    z: -109.5,
+    w: 192,
+    d: 177,
+    far: true,
+    height: (x, z) => (onVolcano(x, z) && shoreDist(x, z) > -15 ? height(x, z) : null),
+  });
+  waters(b);
+  fences(b);
+}
+
+function waters(b) {
+  // 바다는 섬 둘레 네 조각(가운데는 용암이라 비워 둔다)
+  const sea = {
+    type: 'water',
+    y: SEA_Y,
+    shallow: 0x5fd8d8,
+    deep: 0x2c4fa8,
+    foam: 0xdff4ff,
+    seg: 7,
+    flow: [0.12, 0.06],
   };
+  const inner = 150;
+  const outer = 420;
+  const mid = (inner + outer) / 2;
+  const side = outer - inner;
+  b.liquid({ ...sea, x: 0, z: mid, w: outer * 2, d: side });
+  b.liquid({ ...sea, x: 0, z: -mid, w: outer * 2, d: side });
+  b.liquid({ ...sea, x: mid, z: 0, w: side, d: inner * 2 });
+  b.liquid({ ...sea, x: -mid, z: 0, w: side, d: inner * 2 });
+  // 용암
+  b.liquid({ ...LAVA, x: Z.lake.x, z: Z.lake.z, w: 144, d: 50, y: LAKE_Y, seg: 2, flow: [0.14, 0.03] });
+  b.liquid({ ...LAVA, x: VOL.cx, z: VOL.cz, w: 30, d: 30, y: VOL.top - 1.1, seg: 1.6, flow: [0.1, 0.1] });
+  const y = highRoad(270) - 1;
+  b.liquid({ ...LAVA, x: -46.5, z: VOL.cz, w: 22, d: 16, y, seg: 1.4, flow: [0.5, 0] });
+  for (const p of POOLS) b.liquid({ ...SPRING, x: p.x, z: p.z, w: p.r * 2, d: p.r * 2, y: p.y, seg: 1.4 });
 }
 
-/** 아기 화산(나선 길). 중심(cx,cz), a는 길을 따라 도는 각(시작점이 남서쪽 ROT, 동쪽으로 돈다). 한 바퀴에 y0→y1 */
-const ROT = -0.62;
-export class SpiralCone {
-  constructor(cx, cz, y0, y1) { Object.assign(this, { cx, cz, y0, y1, hw: 2.9, gap: [Math.PI - 0.1, Math.PI + 0.1], pool: 8.2 }); }
-  R(a) { return 23 - 8 * a / (Math.PI * 2); }
-  Y(a) { return LP.lerp(this.y0, this.y1, clamp((a - 0.95) / (Math.PI * 2 - 1.15))); }
-  at(a, off = 0) { const r = this.R(a) + off; return [this.cx + Math.sin(a + ROT) * r, this.Y(a), this.cz + Math.cos(a + ROT) * r]; }
-  /** 길 위 각 a의 월드 방향(소품 ry) */
-  dir(a) { return a + ROT; }
-  /** 코인/소품 배치용 높이 */
-  heightAt(x, z) {
-    const dx = x - this.cx, dz = z - this.cz, r = Math.hypot(dx, dz), a = (Math.atan2(dx, dz) - ROT + Math.PI * 2) % (Math.PI * 2), d = r - this.R(a);
-    if (r < 3.8) return this.y1; if (r < this.pool) return null; if (Math.abs(d) < this.hw) return a > this.gap[0] && a < this.gap[1] ? null : this.Y(a); return d < -this.hw - 1.4 ? this.y1 : null;
-  }
-  build(b) {
-    const N = 90, T = Math.PI * 2, tops = [], edges = [], cliffs = [], walls = [], rim = [], inner = [], { hw } = this, jit = (i, k, m) => noise2((i % N) * 0.9, k * 3.7, 21) * m;
-    const P = (a, r, y) => [this.cx + Math.sin(a + ROT) * r, y, this.cz + Math.cos(a + ROT) * r];
-    const quad = (list, A, B, D, E) => list.push(...A, ...B, ...D, ...A, ...D, ...E); // A→B→D→E 반시계
-    for (let i = 0; i < N; i++) {
-      const a0 = i / N * T, a1 = (i + 1) / N * T, r0 = this.R(a0), r1 = this.R(a1), y0 = this.Y(a0), y1 = this.Y(a1), hole = a0 >= this.gap[0] - 0.01 && a1 <= this.gap[1] + 0.01;
-      const strip = (list, k0, k1, lift = 0) => quad(list, P(a0, r0 + k0, y0 + lift), P(a0, r0 + k1, y0 + lift), P(a1, r1 + k1, y1 + lift), P(a1, r1 + k0, y1 + lift));
-      if (!hole) { strip(tops, -hw + 0.7, hw - 0.7); strip(edges, -hw, -hw + 0.7); strip(edges, hw - 0.7, hw); }
-      // 바깥 절벽 (구멍 구간은 길 안쪽 벽만 남긴다)
-      const lv = [0, 3, 8, 15, 26, 40, 66], out = (j, r, y, l) => { const q = hole ? -hw : hw; return P(j / N * T, r + q + (l ? lv[l] * 0.17 + jit(j, l, 0.9) : 0), y - lv[l]); };
-      for (let l = 0; l < lv.length - 1; l++) quad(cliffs, out(i, r0, y0, l + 1), out(i + 1, r1, y1, l + 1), out(i + 1, r1, y1, l), out(i, r0, y0, l));
-      if (!hole) for (const [a, r, y, f] of [[a0, r0, y0, 1], [a1, r1, y1, -1]]) if (Math.abs(a - (f > 0 ? this.gap[1] : this.gap[0])) < 0.05 || (f > 0 && i === 0)) { const q = [P(a, r - hw, y - 60), P(a, r + hw + 8, y - 60), P(a, r + hw, y), P(a, r - hw, y)]; f > 0 ? quad(cliffs, q[1], q[0], q[3], q[2]) : quad(cliffs, ...q); quad(cliffs, ...(f > 0 ? [q[0], q[1], q[2], q[3]] : [q[1], q[0], q[3], q[2]])); }
-      // 안쪽 벽 → 분화구 테두리 → 용암 못
-      const wl = (j, r, y, k) => P(j / N * T, r - hw - k * 1.4 + (k > 0 && k < 1 ? jit(j, k * 9, 0.45) : 0), LP.lerp(y, this.y1, k)); for (const [k0, k1] of [[0, 0.35], [0.35, 0.7], [0.7, 1]]) quad(walls, wl(i, r0, y0, k0), wl(i + 1, r1, y1, k0), wl(i + 1, r1, y1, k1), wl(i, r0, y0, k1));
-      if (i % 3 === 0) { // 테두리 바닥: 3칸씩 묶어 큼직한 판으로
-        const pt = (j, k) => { const a = j / N * T; return P(a, LP.lerp(this.pool, this.R(a) - hw - 1.4, k ? LP.clamp(k + (k < 1 ? noise2(j % N, k * 9, 5) * 0.16 : 0)) : 0), this.y1); };
-        for (const [k0, k1] of [[0, 0.45], [0.45, 1]]) { quad(rim, pt(i, k0), pt(i, k1), pt(i + 1.5, k1), pt(i + 1.5, k0)); quad(rim, pt(i + 1.5, k0), pt(i + 1.5, k1), pt(i + 3, k1), pt(i + 3, k0)); }
-      } quad(inner, P(a0, this.pool, this.y1), P(a1, this.pool, this.y1), P(a1, this.pool - 1.2, this.y1 - 6), P(a0, this.pool - 1.2, this.y1 - 6));
+/** 화산 둘레와 위 고원 가장자리의 투명 울타리. 떨어지지도, 몰래 들어오지도 못한다 */
+function fences(b) {
+  const arc = (r, d0, d1, y, h) => {
+    const step = 5;
+    const w = (2 * Math.PI * r * step) / 360 + 0.6;
+    for (let d = d0; d < d1; d += step) {
+      const [x, z] = onVol(d + step / 2, r);
+      b.wall(x, y, z, w, h, 0.8, ((d + step / 2) * Math.PI) / 180);
     }
-    const mk = (v, c, o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); b.add(LP.paint(g, c, o)); };
-    mk(tops, C.path, { jitter: 0.07 }); mk(edges, C.pathEdge, { jitter: 0.1 }); mk(cliffs, C.hot, { top: C.basalt, jitter: 0.09 }); mk(walls, C.basalt, { top: 0x9a628e, jitter: 0.08 }); mk(rim, C.ashWarm, { jitter: 0.08 }); mk(inner, C.ember, { top: C.hot, jitter: 0.1 });
-    // 분화구 한가운데 섬과 다리
-    b.add(LP.place(LP.cyl(4, 2.6, 7, 11, C.basaltDark, { up: C.path, top: C.basalt, jitter: 0.08 }), { x: this.cx, y: this.y1 - 7, z: this.cz })); b.add(LP.place(LP.bevelBox(3.4, 0.7, 5.6, 0.12, C.pathEdge, { jitter: 0.08 }), { x: this.cx, y: this.y1 - 0.68, z: this.cz + 6.1 }));
-    b.terrains.push({ at: (x, z) => this.heightAt(x, z) });
-  }
+  };
+  arc(VOL.ring - 1.2, 5, 355, 3, 90);
+  arc(56, 168, 300, 14, 40);
+  // 가로막는 담: 고원 끝, 그리고 다닐 수 없는 서쪽 바위 선반의 양 끝
+  const across = (d, r, y, len) => {
+    const [x, z] = onVol(d, r);
+    b.wall(x, y, z, 0.8, 34, len, (d * Math.PI) / 180);
+  };
+  across(-27, 44, 30, 24);
+  across(-56, 70, 8, 34);
+  across(171, 70, 12, 30);
+  // 바닷가 바위 담: 덩굴을 태우지 않고는 넘어갈 수 없다
+  for (const line of DIKE)
+    for (let i = 1; i < line.length; i++) {
+      const [ax, az] = line[i - 1];
+      const [bx, bz] = line[i];
+      const len = Math.hypot(bx - ax, bz - az) + 1;
+      b.wall((ax + bx) / 2, 0, (az + bz) / 2, 0.8, 50, len, Math.atan2(bx - ax, bz - az));
+    }
+  // 분화구 테두리 바깥. 짚라인을 타는 남쪽만 튼다
+  arc(33, -20, 5, 34, 30);
+  arc(33, 20, 320, 34, 30);
 }

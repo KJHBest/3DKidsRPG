@@ -4,13 +4,12 @@ import { el, $, iconBtn, esc, replay, calm } from './dom.js';
 import { icon, worldIcon, cloudShape } from './icons.js';
 import { questRow } from './Quests.js';
 import { KIND_NAME } from './MapMarks.js';
+import { arrange } from './mapLayout.js';
 
 const ZOOM = 2.3;
-/** 겹친 표시를 서로 밀어내는 거리(rem) */
-const SPREAD = 1.9;
 /** 지도 그림의 가장 좁은 폭(rem) */
-const MIN_WIDTH = 15;
-const pct = (v) => (v * 100).toFixed(2) + '%';
+const MIN_WIDTH = 20;
+const at = (x, y) => `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
 
 export class WorldScreen {
   constructor(ui) {
@@ -102,9 +101,9 @@ export class WorldScreen {
     const H = this.view.clientHeight - parseFloat(getComputedStyle(this.view).paddingBottom);
     const aspect = (m.x1 - m.x0) / (m.z1 - m.z0);
     const fit = Math.min(W, H * aspect);
-    // 아주 길쭉한 세상은 한눈에 담으면 깃발이 서로 겹치므로 조금 키우고 위아래로 밀어 보게 한다
+    // 작은 화면에서는 한눈에 담으면 깃발이 서로 겹치므로 조금 키우고 위아래로 밀어 보게 한다
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const base = Math.max(fit, Math.min(W * 0.62, MIN_WIDTH * rem));
+    const base = Math.max(fit, Math.min(W * (aspect > 1 ? 0.9 : 0.62), MIN_WIDTH * rem * Math.max(1, aspect)));
     const w = base * this.zoom;
     this.sheet.style.width = w + 'px';
     this.sheet.style.height = w / aspect + 'px';
@@ -123,9 +122,14 @@ export class WorldScreen {
     this.view.scrollLeft = (p.x - this.map.x0) * this.scale - this.view.clientWidth / 2;
     this.view.scrollTop = (p.z - this.map.z0) * this.scale - this.view.clientHeight / 2;
   }
-  _at(x, z) {
-    const m = this.map;
-    return `left:${pct((x - m.x0) / (m.x1 - m.x0))};top:${pct((z - m.z0) / (m.z1 - m.z0))}`;
+  /** 월드 좌표 → 지도 그림 위의 px */
+  _px(p) {
+    return [(p.x - this.map.x0) * this.scale, (p.z - this.map.z0) * this.scale];
+  }
+  /** 이름표의 크기(px). 글씨체와 크기는 CSS가 정하므로 화면에 실제로 놓아 보고 잰다 */
+  _measure(names) {
+    this.over.innerHTML = names.map((n) => `<b class="wm-zone">${esc(n)}</b>`).join('');
+    return [...this.over.children].map((e) => ({ w: e.offsetWidth, h: e.offsetHeight }));
   }
 
   _draw() {
@@ -133,77 +137,63 @@ export class WorldScreen {
     const L = app.level;
     const seenBefore = this.shownZones.get(L) ?? new Set();
     this.shownZones.set(L, seenBefore);
-    const html = [];
-    L.zones.forEach((z, i) => {
-      const known = marks.zoneKnown(z);
-      const size = `width:${z.r * 2.15 * this.scale}px`;
-      if (known) html.push(`<b class="wm-zone" style="${this._at(z.x, z.z)}">${esc(z.name)}</b>`);
-      if (known && (seenBefore.has(z.id) || calm())) return;
-      if (known) seenBefore.add(z.id);
-      html.push(
-        `<span class="wm-cloud ${known ? 'part' : ''}" style="${this._at(z.x, z.z)};${size};--i:${i}">${cloudShape(i)}${known ? '' : '<b>?</b>'}</span>`,
-      );
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const W = this.sheet.clientWidth;
+    const H = this.sheet.clientHeight;
+    const zoomed = this.zoom > 1;
+    const known = L.zones.filter((z) => marks.zoneKnown(z));
+    const sizes = this._measure(known.map((z) => z.name));
+    const labels = known.map((z, i) => {
+      const [px, py] = this._px(z);
+      return { name: z.name, px, py, ...sizes[i] };
     });
     const list = marks.list().filter((m) => m.known);
-    for (const m of this._spread(list)) {
+    list.forEach((m, i) => {
+      const [px, py] = this._px(m);
+      Object.assign(m, { i, px, py });
+    });
+    const me = this._px(app.player.pos);
+    const g = marks.guide();
+    const go = g && this._px(g);
+    const keep = [{ x: me[0], y: me[1], r: rem * 1.1 }];
+    if (go) keep.push({ x: go[0], y: go[1] - rem * 2, r: rem * 0.9 });
+    const hidden = arrange({ marks: list, labels, keep, W, H, rem, all: zoomed });
+
+    const html = labels.map((z) => `<b class="wm-zone" style="${at(z.px, z.py)}">${esc(z.name)}</b>`);
+    L.zones.forEach((z, i) => {
+      const open = known.includes(z);
+      if (open && (seenBefore.has(z.id) || calm())) return;
+      if (open) seenBefore.add(z.id);
+      const [x, y] = this._px(z);
+      html.push(
+        `<span class="wm-cloud ${open ? 'part' : ''}" style="${at(x, y)};width:${z.r * 2.15 * this.scale}px;--i:${i}">${cloudShape(i)}${open ? '' : '<b>?</b>'}</span>`,
+      );
+    });
+    for (const m of list) {
+      if (m.hidden) continue;
       const flag = m.kind === 'flag';
       const cls = `wm-mark k-${m.kind} ${flag && m.on ? 'lit' : ''} ${m.done ? 'got' : ''}`;
       const attr = flag ? '' : 'data-skip tabindex="-1"';
       const label = esc(m.label);
       html.push(
-        `<button type="button" class="${cls}" ${attr} data-act="mark" data-sfx="none" data-i="${m.i}" style="${this._at(m.sx, m.sz)}" aria-label="${label}${flag ? (m.on ? ', 날아가기' : ', 아직 안 켜짐') : ''}" title="${label}">${icon(m.icon)}</button>`,
+        `<button type="button" class="${cls}" ${attr} data-act="mark" data-sfx="none" data-i="${m.i}" style="${at(m.px, m.py)}" aria-label="${label}${flag ? (m.on ? ', 날아가기' : ', 아직 안 켜짐') : ''}" title="${label}">${icon(m.icon)}</button>`,
       );
     }
-    const p = app.player;
-    const g = marks.guide();
-    if (g) html.push(`<span class="wm-guide" style="${this._at(g.x, g.z)}">${icon('arrow')}</span>`);
-    html.push(`<span class="wm-me" style="${this._at(p.pos.x, p.pos.z)}">${icon('slime')}</span>`);
+    if (go) html.push(`<span class="wm-guide" style="${at(...go)}">${icon('arrow')}</span>`);
+    html.push(`<span class="wm-me" style="${at(...me)}">${icon('slime')}</span>`);
     this.over.innerHTML = html.join('');
     this.list = list;
+    $(this.el, '.wm-zoom').classList.toggle('more', hidden > 0);
 
     const near = list.filter((m) => m.kind === 'flag' && m.on).sort((a, b) => this._far(a) - this._far(b))[0];
     if (near) this.over.querySelector(`[data-i="${near.i}"]`)?.setAttribute('data-focus', '');
-    this._tip(
-      near ? 'flag' : 'flagOff',
-      near ? '초록 깃발을 누르면 슝! 날아가' : '깃발 옆을 지나면 초록으로 켜져!',
-    );
+    if (near) this._tip('flag', '초록 깃발을 누르면 슝! 날아가');
+    else this._tip('flagOff', '깃발 옆을 지나면 초록으로 켜져!');
   }
   _far(m) {
     const p = this.ui.app.player.pos;
     return Math.hypot(m.x - p.x, m.z - p.z);
   }
-  /** 한곳에 몰린 표시를 조금씩 밀어 떼어 놓는다. 깃발은 제자리에 가깝게 */
-  _spread(list) {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const gap = (SPREAD * rem) / this.scale;
-    list.forEach((m, i) => Object.assign(m, { i, sx: m.x, sz: m.z }));
-    for (let pass = 0; pass < 6; pass++) {
-      for (let a = 0; a < list.length; a++) {
-        for (let b = a + 1; b < list.length; b++) {
-          const A = list[a];
-          const B = list[b];
-          let dx = B.sx - A.sx;
-          let dz = B.sz - A.sz;
-          let d = Math.hypot(dx, dz);
-          if (d >= gap) continue;
-          if (d < 0.01) {
-            dx = Math.cos(b * 2.4);
-            dz = Math.sin(b * 2.4);
-            d = 1;
-          }
-          const push = (gap - d) / 2 / d;
-          const wa = A.kind === 'flag' ? 0.35 : 1;
-          const wb = B.kind === 'flag' ? 0.35 : 1;
-          A.sx -= dx * push * wa;
-          A.sz -= dz * push * wa;
-          B.sx += dx * push * wb;
-          B.sz += dz * push * wb;
-        }
-      }
-    }
-    return list;
-  }
-
   _tip(ic, text) {
     const t = $(this.el, '.wm-tip');
     $(t, 'i').innerHTML = icon(ic);

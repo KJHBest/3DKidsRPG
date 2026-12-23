@@ -677,6 +677,8 @@ export class Door {
     this.t = 0;
     this.w = o.w ?? 4;
     this.h = o.h ?? 5;
+    // 닫힌 문은 목적지다: 다른 소품보다 조금 더 멀리서도 보인다
+    this.far = (level.def.cullEntity ?? 130) * 1.25;
     const c = o.color ?? 0x7b6fa8,
       trim = o.trim ?? 0xf2c14e;
     this.g = new THREE.Group();

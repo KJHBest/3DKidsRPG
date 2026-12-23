@@ -546,7 +546,8 @@ export class Seesaw extends Ride {
 export class Cannon extends Ride {
   /** o:{to:[x,y,z] 또는 [x,z] 착지점(바닥), apex(가장 높은 점까지 더 올라갈 높이), color, trim, coins(궤적 위 코인), geo:{base,barrel}, ring:false(착지 과녁 끄기)} */
   constructor(b, o) {
-    const to = o.to.length === 3 ? V(...o.to) : V(o.to[0], b.heightAt(o.to[0], o.to[1]) ?? 0, o.to[1]);
+    const [tx, tz] = [o.to[0], o.to.at(-1)];
+    const to = V(tx, (o.to.length === 3 ? o.to[1] : null) ?? b.heightAt(tx, tz) ?? 0, tz); // [x, null, z] 도 땅 높이로
     const y = o.y ?? b.heightAt(o.x, o.z) ?? 0;
     super(b, { ...o, ry: Math.atan2(to.x - o.x, to.z - o.z) }, { label: '슈웅 대포', color: 0xff7a92, trim: 0xffd45c, coins: 0, boardR: 1.9, bonus: 6 });
     o = this.o;

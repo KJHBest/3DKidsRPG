@@ -161,7 +161,7 @@ export class Level {
       }
       const at = e.pos?.isVector3 ? e.pos : e.g.position;
       const d = at.distanceTo(eye) - (e.size ?? 4);
-      e.off = d > far + (e.off ? 0 : EDGE);
+      e.off = d > (e.far ? e.far * this.view : far) + (e.off ? 0 : EDGE);
       if (e.off || e.farSwitch) (e.farSwitch ??= new FarSwitch(e.g)).set(e.off);
     }
   }
@@ -177,6 +177,7 @@ export class Level {
   refresh() {
     this.cullT = 0;
     this.physics.focus = null;
+    this.b.toy.kit.wake();
   }
 
   // ── 구역 · 할 일 ─────────────────────────────────────

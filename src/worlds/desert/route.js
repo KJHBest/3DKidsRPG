@@ -1,0 +1,92 @@
+// 길잡이이자 자동 주행 로봇의 길:
+// 언덕 → 시장 → 화석 골짜기 → 협곡(별 1) → 스핑크스 앞 → 선인장(별 2) → 사원(별 3) → 피라미드
+import { GIANT, padSpots } from './cactus.js';
+
+const quest = (id) => (g) => g.level.quests.find((q) => q.id === id).done;
+/** 빛의 길 거울 i 번이 다음 거울을 보고 있는가 */
+const mirror = (i) => (g) => {
+  const list = g.level.entities.filter((e) => e.line && e.disc);
+  return list[i].k === 0 || quest('light')(g);
+};
+/** 물길 돌판 i 번이 이어졌는가 */
+const tile = (i) => (g) => g.level.entities.filter((e) => e.line && e.plate)[i].fits || quest('water')(g);
+const fireOut = (g) => !g.level.entities.find((e) => e.hintKey === 'firewall').active;
+const CACTUS_Y = 6.8;
+
+export const route = [
+  { to: [1, 122] },
+  { to: [-4, 98] },
+  { to: [3, 74], r: 1.6 },
+  { to: [-12, 56] },
+  { to: [-26, 41] },
+  { to: [-42, 28] },
+  { to: [-60, 24] },
+  { to: [-84, 22] },
+  { to: [-103, 20], r: 1.5 },
+  { to: [-114, 8] },
+  { to: [-126, -20] },
+  { to: [-117, -46] },
+  { to: [-114, -72], r: 1.5 },
+  { to: [-116, -96] },
+  { to: [-114, -124] },
+  { to: [-112.5, -139], r: 1.4 },
+  { to: [-110, -141.6], attack: true, wait: 0.2, until: mirror(0), t: 12 },
+  { to: [-121.8, -148.6], attack: true, wait: 0.2, until: mirror(1), t: 12 },
+  { to: [-124.6, -158.4], attack: true, wait: 0.2, until: mirror(2), t: 12 },
+  { to: [-116, -155], wait: 0.9 },
+  { to: [-117, -166] },
+  { to: [-114, -156] },
+  { to: [-114, -120] },
+  { to: [-115, -72] },
+  { to: [-97, -51] },
+  { to: [-72, -34] },
+  { to: [-42, -20] },
+  { to: [-27, -11] },
+  { to: [0, -5] },
+  { to: [27, -11] },
+  { to: [42, -20] },
+  { to: [78, -12] },
+  { to: [106, 12] },
+  { to: [117, 16.5] },
+  ...padSpots(CACTUS_Y).map((p) => ({ to: p, r: 1.1, jump: true, double: true })),
+  { to: [GIANT.x, CACTUS_Y + GIANT.h, GIANT.z], r: 1.2, jump: true, double: true },
+  { to: [104, -2], r: 2 },
+  { to: [78, -12] },
+  { to: [42, -20] },
+  { to: [27, -11] },
+  { to: [2, -7] },
+  { to: [0, -26], element: 'water' },
+  { to: [0, -37], attack: true, wait: 0.3, until: fireOut },
+  { to: [-2, -52] },
+  { to: [1.5, -64.8], attack: true, wait: 0.2, until: tile(0), t: 12 },
+  { to: [-9.6, -65.2], attack: true, wait: 0.2, until: tile(1), t: 12 },
+  { to: [-9.4, -59.6], attack: true, wait: 0.2, until: tile(2), t: 12 },
+  { to: [8, -72], element: 'ice', wait: 1.4 },
+  { to: [20, -78], attack: true, wait: 0.5 },
+  { to: [22.4, 6.6, -84], jump: true, double: true },
+  { to: [28.6, 9.1, -84.2], jump: true, double: true },
+  { to: [14, -78], r: 1.5 },
+  { to: [-3.4, -75.4], attack: true, wait: 0.8 },
+  { to: [-4.6, 5.1, -79.4], jump: true, double: true, attack: true, wait: 0.8 },
+  { to: [0, 7.4, -83], jump: true, double: true, attack: true, wait: 0.8 },
+  { to: [3.7, 9.7, -87], jump: true, double: true },
+  { to: [2.5, 12, -93], jump: true, double: true },
+  { to: [0, -100], element: 'fire', attack: true },
+  { to: [-4.4, -101] },
+  { to: [-13.5, -107] },
+  { to: [-15, -108], r: 1.4, attack: true, wait: 0.4 },
+  { to: [9, -100.5] },
+  { to: [13.5, 13.5, -100.5], jump: true },
+  { to: [18.4, 14.9, -103.6], jump: true, double: true },
+  { to: [18.6, 16.2, -108], jump: true, double: true, attack: true, wait: 0.4 },
+  { to: [10, -115], attack: true },
+  { to: [-9, -123] },
+  { to: [-11.4, -124.2], attack: true, wait: 0.9 },
+  { to: [-17, -124.2], attack: true, wait: 0.5 },
+  { to: [-8, -124.2] },
+  { to: [0, -129], wait: 1 },
+  { to: [0, -143] },
+  { to: [0, -164] },
+  { to: [0, -180] },
+  { to: [0, -184] },
+];

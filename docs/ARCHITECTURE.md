@@ -73,7 +73,7 @@ export default {
 
 ### 넓은 월드 성능
 - `def.cull: 숫자(m)`를 켜면 청크로 병합된 정적 지오메트리가 그 거리 밖에서 숨는다(안개 far보다 크게, 보통 170~220). 멀리서도 보여야 하는 랜드마크·원경은 `add/prop/terrain`에 `{far:true}`.
-- `scatter`는 기본 130m(`def.cullProps`, 개별 `{far}`)에서, 키트 엔티티는 130m(`def.cullEntity`)에서 자동으로 숨고 계산도 쉰다. 직접 만든 엔티티를 `b.entity(e)`로 넣을 때는 `cull: true`, `g`(Group), `pos`(Vector3)를 주면 똑같이 숨는다(`cull`을 안 적으면 늘 움직인다). 제자리 장식은 `b.object(obj, fn, {cull:120})`.
+- `scatter`는 기본 130m(`def.cullProps`, 개별 `{far}`)에서, 키트 엔티티는 130m(`def.cullEntity`)에서 자동으로 숨고 계산도 쉰다. 직접 만든 엔티티를 `b.entity(e)`로 넣을 때는 `cull: true`, `g`(Group), `pos`(Vector3)를 주면 똑같이 숨는다(`cull`을 안 적으면 늘 움직인다). `far`(m)를 주면 그 거리까지 보인다. `off`는 컬링이 쓰는 이름이라 직접 쓰지 않고, `step`은 함수여야 한다(숫자·플래그 이름으로 쓰지 말 것). 제자리 장식은 `b.object(obj, fn, {cull:120})`.
 - 어디에 서 있든 예산(드로우콜 260, 삼각형 350k)을 지킨다. 월드 생성 시간은 헤드리스에서 3초 이하.
 - `def.map: {x0,z0,x1,z1,top}`: 지도 화면에 찍을 범위(top보다 높은 것은 잘라 낸다). 실제 땅과 떠 있는 나무·구름 덮개가 지도를 가리지 않게 정한다.
 
@@ -86,7 +86,7 @@ export default {
 - **길·광장·물가는 `b.terrain`의 `paint`로 칠한다**(`color`로 칠하면 가장자리가 톱니가 된다). 지형 삼각형을 경계에서 잘라 매끈하다: `paint: [{pts: PATH, w: 6, color: 0xf2dca8, edge: 0xd9b877, edgeW: 1, wob: 0.8}, {x, z, r: 14, color}, {d: (x,z)=>거리, color}]`. `wob`는 자연스러운 흔들림(m). 굽은 길은 `const PATH = LP.curve([[x,z],...])`로 부드럽게 만들어 칠하기·거리 계산·코인에 함께 쓴다. `color(x, y, z, slope, r)`는 풀밭·바위 같은 바탕에만 쓰고, 구역 사이 색은 여러 톤을 노이즈로 섞어 부드럽게 넘긴다.
 - 그 밖에 월드에서 쓸 만한 것: `game.giveCoins(n)`, `game.busy`(연출·완료 화면 중), `game.playing`(하고 있는 미니게임), `game.after(초, fn)`, `player.toCheckpoint()`, `level.signal(id, game)`.
 - 길잡이: 오래 헤매면 `def.route`를 따라 다음 갈 곳을 알려 준다. 그래서 `route`는 봇뿐 아니라 아이에게도 쓰인다. 지금 가리키는 자리는 `game.guideTarget`으로 읽는다(지도의 화살표).
-- 엔티티에 `mark = {icon,label}`과 `pos`가 있으면 미니맵·지도에 표시된다. icon: ride, car, game, flag, goal, npc, baby, star.
+- 엔티티에 `mark = {icon,label}`과 `pos`가 있으면 미니맵·지도에 표시된다. icon: ride, car, game, flag, goal, npc, baby, star, lock 등. `flag`·`star`는 진짜 체크포인트와 별조각만 센다(다른 물건에 빌려 쓰면 그림만 나온다). 큰 지도는 자리가 모자라면 덜 중요한 표시부터 숨기고 `＋`로 키우면 모두 보여 준다(`src/ui/mapLayout.js`). `def.map`은 떠 있는 섬까지 모든 구역을 담아야 한다.
 - 탑승: `player.mount(m)` / `player.unmount(v)`, 운전: `player.drive(v)` / `player.dismount()` (`src/player/Player.js` 주석).
 - UI 훅: `setQuests(list)`, `questProgress(q)`, `setRide({label,kind:'ride'|'vehicle',canExit}|null)`, `zone(z, first)`, `game({title,icon?,time?,score?,need?})`(미니게임 판. 끝: `game({result:'win'|'lose', msg})`, 그만둠: `game(null,'quit')`), `openWorldMap()`, `worldPerfect(def)`, `gotItem(key)`. 지도 데이터는 `game.getMap()`, 순간이동은 `game.warpTo(checkpoint)`.
 - 효과음 이름(`game.audio.sfx`): 기존 41종 + zone, quest, tick, warp, ride_start, ride_end, whoosh, clack(레일), cannon, honk, engine, firework, bell, drum, note(`{n:0..14}` 음계), whistle, pop, squeak, rustle, crate, goal, baby, spin, splash_big, win, lose.

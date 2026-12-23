@@ -268,6 +268,9 @@ function arrowGeo() {
   return arrowCache.clone();
 }
 
+/** 배가 물가에서 뭍으로 올라올 수 있는 거리(m) */
+const SHORE = 1.4;
+
 // ───────────────── 직접 모는 탈것 ─────────────────
 export class Vehicle {
   /**
@@ -325,8 +328,13 @@ export class Vehicle {
       onDrive: (p, dt) => this._onDrive(p, dt),
       onExit: (p) => this._onExit(p),
     };
-    this.level.vehicles ??= {};
-    this.level.vehicles[o.id ?? this.label] = this;
+    const all = (this.level.vehicles ??= {});
+    // 이름이 같은 탈것 두 대가 서로를 지우면 부스트 발판·밀치기가 한 대에만 듣는다
+    const name = o.id ?? this.label;
+    let key = name;
+    for (let n = 2; all[key]; n++) key = `${name} ${n}`;
+    this.key = key;
+    all[key] = this;
   }
   get driving() {
     return !!this.driver;
@@ -336,6 +344,8 @@ export class Vehicle {
     this.game = game;
     const p = game.player;
     this.cool -= dt;
+    // 폴짝 올라타던 중에 순간이동·방울로 끊기면 다시 탈 수 있게 한다
+    if (this.boarding && !p.mounted) this.boarding = false;
     if (this.driver) {
       if (p.vehicle !== this.v) this.driver = null;
       else return;
@@ -384,6 +394,7 @@ export class Vehicle {
     this.driver = p;
     this.drives++;
     this.speed0 = this.v.T.speed;
+    this.wetAt = null;
     this.boost = 0;
     this.lastVel.set(0, 0, 0);
     game.audio.sfx(this.def.sound === 'engine' ? 'honk' : 'jump');
@@ -419,7 +430,13 @@ export class Vehicle {
       return;
     }
     if (floats.length && this.level.physics.liquids.some((l) => floats.includes(l.type) && l.contains(p.pos.x, p.pos.z))) return;
-    this.shore = safeSpot(this.level, p.pos, { maxR: 15, up: 5, down: 9 }) ?? 'none';
+    // 투명 벽이나 닫힌 문 너머의 땅으로는 보내지 않는다
+    const to = V();
+    const ok = (x, z) => {
+      to.set(x, p.pos.y + 0.4, z);
+      return !ph.wallBetween(p.pos, to) && !ph.gateBetween(p.pos, to);
+    };
+    this.shore = safeSpot(this.level, p.pos, { maxR: 15, up: 5, down: 9, ok }) ?? 'none';
   }
   /** 세워 둔 동안: 바닥에 내려앉고, 멀리 두고 떠나면 제자리로 */
   _park(dt, game, p) {
@@ -472,6 +489,7 @@ export class Vehicle {
       k *= 0.35;
       game.hint('boatland', `${this.label}는 물 위에서 쌩쌩 달려!`);
     }
+    if (d.water) this._ashore(p, game);
     T.speed = this.speed0 * k;
     T.accel = (this.v.tune.accel ?? 24) * (this.boost > 0 ? 2 : 1);
     // 바퀴는 앞으로만 구른다: 옆으로 미끄러지는 속도를 앞쪽으로 돌려 준다
@@ -493,6 +511,33 @@ export class Vehicle {
     else this.normal.lerp(Y, damp(2, dt)).normalize();
     if (f > 5) this._shove(p, game);
     this.o.onDrive?.(p, dt, this);
+  }
+  /** 배는 물가에 뱃머리만 걸친다. 뭍 위로 달리면 관문과 울타리를 돌아갈 수 있고 보기에도 이상하다 */
+  _ashore(p, game) {
+    const floats = this.v.floats ?? [];
+    const { x, y, z } = p.pos;
+    const ph = this.level.physics;
+    const sea = ph.liquids.find((l) => floats.includes(l.type) && l.contains(x, z) && y > l.y - 2);
+    const bed = sea && ph.raycast(_p.set(x, Math.max(y, sea.y + 0.5), z), DOWN, 60, { staticOnly: true });
+    if (sea && (!bed || bed.point.y < sea.y - 0.05)) {
+      this.wetAt = (this.wetAt ?? V()).copy(p.pos);
+      return;
+    }
+    if (!this.wetAt) return;
+    const dx = x - this.wetAt.x;
+    const dz = z - this.wetAt.z;
+    const far = Math.hypot(dx, dz);
+    if (far <= SHORE) return;
+    const nx = dx / far;
+    const nz = dz / far;
+    p.pos.x = this.wetAt.x + nx * SHORE;
+    p.pos.z = this.wetAt.z + nz * SHORE;
+    const out = p.vel.x * nx + p.vel.z * nz;
+    if (out > 0) {
+      p.vel.x -= nx * out * 1.3;
+      p.vel.z -= nz * out * 1.3;
+    }
+    game.hint('boatland', `${this.label}는 물 위에서 쌩쌩 달려! 내리려면 R키나 내리기 버튼!`);
   }
   /** 세워 둔 다른 탈것을 받으면 통 밀려난다 */
   _shove(p, game) {

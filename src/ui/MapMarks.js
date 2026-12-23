@@ -14,6 +14,10 @@ export const KIND_NAME = {
   game: '놀이',
   npc: '친구',
 };
+/** 자리가 모자랄 때 먼저 보여 줄 순서(작을수록 먼저). 여기 없는 것(그 월드만의 표시)은 REST */
+const ORDER = { goal: 0, flag: 1, star: 2, baby: 3, lock: 4, place: 4, ride: 5, car: 6, game: 7, npc: 9 };
+const REST = 8;
+export const rank = (m) => ORDER[m.kind] ?? REST;
 
 export class MapMarks {
   constructor(app) {
@@ -62,7 +66,11 @@ export class MapMarks {
     if (e instanceof Checkpoint) return 'flag';
     if (e instanceof Star) return 'star';
     if (e === this.level.goal) return 'goal';
-    return e.mark?.icon ?? null;
+    if (!e.mark) return null;
+    const { icon, label } = e.mark;
+    // 그림만 빌려 쓴 것(별 전등, 용 알…)을 별조각·아기 슬라임·깃발로 세거나 부르지 않는다
+    if (icon === 'flag' || icon === 'star' || (icon === 'baby' && !label?.startsWith(KIND_NAME.baby))) return 'place';
+    return icon;
   }
 
   /** [{ e, kind, icon, label, x, z, known, on }] */
@@ -77,7 +85,7 @@ export class MapMarks {
       const m = {
         e,
         kind,
-        icon: kind,
+        icon: kind === 'place' ? (e.mark.icon === 'flag' ? 'sparkle' : e.mark.icon) : kind,
         label: e.mark?.label || KIND_NAME[kind] || '',
         x: e.pos.x,
         z: e.pos.z,

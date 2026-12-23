@@ -2,10 +2,13 @@
 //   - 아무 때나 그만둘 수 있다: 멀리 가거나 R키. 져도 벌이 없고, 질수록 조금씩 쉬워진다
 //   - 화면 표시: game.ui.game({title, time, score, need}) / 끝나면 game.ui.game(null, 'win' | 'lose' | 'quit')
 //   - 하는 동안 음악은 'game', 끝나면 하던 음악으로 돌아간다
+import * as THREE from 'three';
 import * as M from './models.js';
-import { Toy, V, back, disc, damp } from './kit.js';
+import * as LP from '../../gfx/lowpoly.js';
+import { Toy, V, TAU, back, disc, damp } from './kit.js';
 
 const _v = V();
+const SKIRT = 1.45; // 비탈 받침이 내려오는 완만함(가로/세로). 걸어 올라갈 수 있는 기울기
 
 export class MiniGame extends Toy {
   /** d: { icon, title, how(놀이 방법 한 줄), depth(발판에서 마당 가운데까지), area(이만큼 벗어나면 그만두기), color, time, need } */
@@ -29,12 +32,27 @@ export class MiniGame extends Toy {
     );
     this.gl = this.halo(c, 4.5, 0.3, { y: 2.1 });
     this.solid(disc(1.45, 0.14, 0.4));
+    this._skirt();
     this.state = 'idle';
     this.ready = true;
     this.cool = 0;
     this.easy = 0;
     this.k = 1;
     this.t = 0;
+  }
+  /** 비탈에 놓이면 아래쪽 가장자리가 턱이 된다 → 걸어 올라올 수 있게 받침을 깐다 */
+  _skirt() {
+    const R = 1.9; // 발판 충돌체의 아래 가장자리
+    let lip = 0;
+    for (let i = 0; i < 8; i++) {
+      const p = this.toWorld(Math.sin((i / 8) * TAU) * R, 0, Math.cos((i / 8) * TAU) * R);
+      lip = Math.max(lip, this.pos.y - (this.kit.ground(p.x, p.z) ?? this.pos.y));
+    }
+    if (lip < 0.1 || lip > 1) return; // 평지이거나, 낭떠러지·계단 옆
+    const h = Math.ceil((lip * 1.7 + 0.2) * 5) / 5;
+    const r = R + h * SKIRT;
+    this.part(this.kit.geo('padskirt-' + h, () => LP.cyl(R - 0.1, r, h, 14, 0xf3e6d0, { jitter: 0.04 }).translate(0, -h, 0)));
+    this.solid(new THREE.CylinderGeometry(R, r + 0.1, h, 14).translate(0, 0.02 - h / 2, 0));
   }
   // ── 놀이마다 채우는 부분 ──
   begin() {}

@@ -30,20 +30,24 @@ async function survey(id) {
   };
   for (const e of things) kinds[kindOf(e)] = (kinds[kindOf(e)] ?? 0) + 1;
 
-  // 놀 수 있는 땅의 크기: 시작점·줄거리·구역에서 걸어서(한 칸에 3.4m 이하로 오르내리며) 번져 나가는 5m 칸
+  // 놀 수 있는 땅의 크기: 시작점·줄거리·구역에서 걸어서(한 칸에 3.4m 이하로 오르내리며, 투명 벽은 못 넘고) 번져 나가는 5m 칸
   const STEP = 5;
   const wet = (x, z, h) => L.physics.liquids.some((l) => l.contains(x, z) && h < l.y - 0.4);
   const ground = (x, z) => {
     const h = b.heightAt(x, z);
     return h == null || h < L.killY || wet(x, z, h) ? null : h;
   };
+  const from = game.player.pos.clone();
+  const to = from.clone();
+  const walled = (i, j, h, u, v, k) =>
+    L.physics.wallBetween(from.set(i * STEP, h + 1, j * STEP), to.set(u * STEP, k + 1, v * STEP));
   const seen = new Map();
   const queue = [];
-  const visit = (i, j, from) => {
+  const visit = (i, j, was) => {
     const key = i + ',' + j;
     if (seen.has(key)) return;
     const h = ground(i * STEP, j * STEP);
-    if (h == null || (from != null && Math.abs(h - from) > 3.4)) return;
+    if (h == null || (was && (Math.abs(h - was[2]) > 3.4 || walled(...was, i, j, h)))) return;
     seen.set(key, h);
     queue.push([i, j, h]);
   };
@@ -51,7 +55,7 @@ async function survey(id) {
   for (const p of seeds) visit(Math.round(p.x / STEP), Math.round(p.z / STEP));
   while (queue.length) {
     const [i, j, h] = queue.pop();
-    for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) visit(i + u, j + v, h); // prettier-ignore
+    for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) visit(i + u, j + v, [i, j, h]); // prettier-ignore
   }
   const box = { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity };
   for (const key of seen.keys()) {

@@ -2,6 +2,7 @@
 // 1초에 10번만 그린다.
 import { el, $ } from './dom.js';
 import { icon, iconImage } from './icons.js';
+import { rank } from './MapMarks.js';
 
 const INTERVAL = 0.1;
 /** 화면 반지름에 담는 거리(m) */
@@ -74,12 +75,19 @@ export class MiniMap {
     c.fill();
 
     const I = Math.max(17, S * 0.2);
-    const marks = this.ui.marks.list().filter((m) => m.known && !m.done);
+    const marks = this.ui.marks
+      .list()
+      .filter((m) => m.known && !m.done)
+      .sort((a, b) => rank(a) - rank(b));
+    const drawn = [];
     for (const m of marks) {
       if (m.kind === 'goal') continue;
       const x = R + (m.x - p.x) * k;
       const y = R + (m.z - p.z) * k;
       if (Math.hypot(x - R, y - R) > R - I * 0.2) continue;
+      // 몰린 곳에서는 중요한 것만: 겹치는 표시는 다가가면 저절로 벌어져 나온다
+      if (drawn.some((q) => Math.hypot(q.x - x, q.y - y) < I * 0.75)) continue;
+      drawn.push({ x, y });
       this._icon(m.icon, x, y, m.kind === 'npc' ? I * 0.72 : I);
     }
     const goal = marks.find((m) => m.kind === 'goal');

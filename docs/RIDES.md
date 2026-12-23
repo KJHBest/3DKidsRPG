@@ -146,7 +146,7 @@ b.ride.balloon({ x: -66, z: -70, to: [-98, 15, -80] });
 | `dropTower` | `h 24` · `twice true`(작은 낙하 한 번 더) · `seats 8` · `colors: { main, trim, light }` · `top` geo |
 | `swing` | `h 4.8, rope 3.7` · `time 24` · `power 1` · `color, trim` · `seatGeo` · `frame: false` 나뭇가지에 매달 때. 앞으로 올라갈 때 점프하면 멀리 난다 |
 | `seesaw` | `power 23`(약 9m) · `to: [x, y, z]` 주면 그곳까지 정확히 · `len 7` · `coins` 머리 위 코인 · `weight` 떨어지는 친구 geo |
-| `cannon` | **`to: [x, z]` 또는 `[x, y, z]` 필수** · `apex` 더 솟는 높이 · `coins` 궤적 위 코인 · `ring: false` 과녁 끔 · `geo: { base, barrel }`. 멀어도 정확히 떨어진다. 궤적에 지붕·나무가 없게 |
+| `cannon` | **`to: [x, z]` 또는 `[x, y, z]` 필수**(`y`가 `null`이면 땅 높이) · `apex` 더 솟는 높이 · `coins` 궤적 위 코인 · `ring: false` 과녁 끔 · `geo: { base, barrel }`. 멀어도 정확히 떨어진다. 궤적에 지붕·나무가 없게 |
 | `balloon` | `h 22` 구경하고 내려온다 · `to: [x, y, z]` 그곳에 내려 준다(섬 사이 이동) · `top: [x, y, z]` · `stay 5` · `speed 4.2` · `coins` · `colors` · `basket` geo |
 
 ## 5. 직접 모는 탈것
@@ -168,7 +168,7 @@ b.ride.bumperArena({ x: -36, z: -8, quest: 'bump', need: 10 });
 | `snowmobile` | 눈썰매 스쿠터 | 빠르고 미끄럽다 (17) |
 | `rover` | 달 탐사차 | 붕 뜨는 점프 |
 | `camel` `dino` | 낙타, 아기 공룡 | 다리로 걷고 높이 뛴다 |
-| `boat` `duck` | 통통배, 오리 배 | 물 전용. 땅에서는 느리다 |
+| `boat` `duck` | 통통배, 오리 배 | 물 전용. 뭍에는 뱃머리(1.4m)만 걸치고 더 못 올라간다 |
 | `broom` `cloud` | 빗자루, 구름 | 점프를 꾹 누르면 난다 |
 
 옵션: `colors: { body, trim }` · `tune: { speed, accel, turn, jump, fly, … }` 덮어쓰기 · `zone: { x, z, r }` 벗어날 수 없는 범위(나는 탈것은 기본 반지름 60) · `ceil 16` 나는 높이 · `home: false` 제자리 복귀 끔 · `quest`(처음 몰 때) · `bonus 5` · `when, lockedHint` · `onDrive(player, dt, v)`, `onExit(player, v)`. `level.vehicles[id]`로 찾는다. `v.kick(초)`는 부스트.

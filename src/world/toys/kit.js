@@ -449,6 +449,10 @@ export class Kit {
     }
     for (const t of this.sims) t.sim(dt, game);
   }
+  /** 자리가 확 바뀌었다: 다음 스텝에 가까운 소품과 보이는 소품을 곧바로 다시 고른다 */
+  wake() {
+    this.jumpT = this.scanT = 0;
+  }
   _scan(p) {
     this.sims.length = 0;
     const now = this.level.time;

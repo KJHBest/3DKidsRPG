@@ -1,67 +1,311 @@
-// 황금 사막의 지형 설계도: 진행 방향(-Z)을 따라 중심선/바닥 높이/폭을 표로 적고, 높이 함수로 만든다.
-import { fbm2, noise2, smooth, lerp } from '../../gfx/lowpoly.js';
+// 황금 사막의 땅 설계도: 구역 자리, 길, 높이, 색. 좌표의 뜻은 plan.md 를 볼 것
+import * as THREE from 'three';
+import { clamp, curve, fbm2, lerp, noise2, smooth } from '../../gfx/lowpoly.js';
 
-/** [z, 값] 표를 부드럽게 보간 (z는 내림차순) */
-const key = (table) => (z) => {
-  if (z >= table[0][0]) return table[0][1];
-  for (let i = 1; i < table.length; i++) if (z >= table[i][0]) { const [z0, a] = table[i - 1], [z1, b] = table[i]; return lerp(a, b, smooth(z0, z1, z)); }
-  return table.at(-1)[1];
+// ───────────────────────── 구역 ─────────────────────────
+/** 이름 있는 구역. tint: 그 언저리 모래 색 */
+export const ZONES = {
+  hill: { name: '고래뼈 언덕', x: 0, z: 130, r: 32, y: 13, icon: 'flag', tint: 0xfbd28e },
+  market: { name: '오아시스 시장', x: 0, z: 36, r: 52, y: 2, icon: 'ride', tint: 0xffd894 },
+  camp: { name: '별빛 야영지', x: -106, z: 110, r: 46, y: 4, icon: 'npc', tint: 0xf0b48c },
+  bones: { name: '화석 골짜기', x: -118, z: 14, r: 42, y: -3, icon: 'game', tint: 0xe9d6c0 },
+  canyon: { name: '붉은 협곡', x: -118, z: -106, r: 62, y: 3, icon: 'ride', tint: 0xe8966c },
+  harbor: { name: '모래 바다 항구', x: 108, z: 108, r: 54, y: 0.6, icon: 'car', tint: 0xffe3a4 },
+  cactus: { name: '선인장 꽃동산', x: 118, z: 8, r: 42, y: 5, icon: 'game', tint: 0xcfc476 },
+  dunes: { name: '하얀 모래 언덕', x: 114, z: -114, r: 60, y: 8, icon: 'ride', tint: 0xfff4e6 },
+  temple: { name: '스핑크스 물길 사원', x: 0, z: -66, r: 38, y: 3, icon: 'game', tint: 0xe2cf98 },
+  pyramid: { name: '태양 피라미드', x: 0, z: -140, r: 56, y: 12, icon: 'goal', tint: 0xf6d6a0 },
 };
 
-export const centerX = key([[60, 12], [30, 8], [8, 2], [-12, -4], [-34, -4], [-52, 0], [-138, 0], [-156, 5], [-170, 0]]);
-export const floorY = key([[60, 12], [44, 10.6], [30, 10], [8, 6.4], [-12, 2.6], [-34, 2], [-52, 1.4], [-112, 1.6], [-138, 2.2], [-156, 4], [-168, 6], [-172, 6], [-222, 11.5], [-254, 11.5], [-256, 20]]);
-export const halfW = key([[60, 10], [30, 9], [8, 10], [-10, 18], [-36, 18], [-50, 20], [-92, 20], [-104, 22], [-129, 21.5], [-146, 6.2], [-160, 5.6], [-168, 11], [-173, 20], [-221, 20], [-234, 16], [-254, 16.5], [-258, 27], [-294, 31], [-302, 50], [-390, 52]]);
-/** 0 = 완만한 사구, 1 = 층층이 붉은 절벽 */
-const cliffK = key([[-42, 0], [-49, 1]]);
+/** 오아시스 호수: 가운데 섬을 다리 두 개가 잇는다 */
+export const LAKE = { x: 0, z: 22, rx: 33, rz: 16, y: 1.15, isle: 8.5 };
+/** 담으로 둘러싸인 사원과 피라미드 터. 안쪽 |x| < half */
+export const TEMPLE = { half: 45, front: -46, pool0: -76, pool1: -91, back: -214, court: 3.5, plaza: 12, water: 2.9 };
+/** 하얀 사구 세 봉우리 [x, z, 높이, 퍼진 반지름] */
+export const DUNES = [
+  [128, -130, 25, 58],
+  [88, -152, 12, 34],
+  [98, -84, 8, 28],
+];
+/** 걸어 다닐 수 있는 땅의 끝 */
+export const BOUND = { x: 172, z0: -246, z1: 168 };
 
-export const LAKE = { x: 0, z: -72, rx: 21, rz: 17, y: 0.55 };
-export const POOL = { z0: -237, z1: -252.5, y: 10.9 };
-export const CHASM = { z0: -172.5, z1: -221.5, y: -38 };
-const inAlley = (x, z) => (x > 6 && x < 36 && Math.abs(z + 156) <= 6.2) || Math.hypot(x - 35, z + 156) < 12.5; // 협곡 샛길 + 비밀 무덤
-const inGrotto = (x, z) => x > 10 && x < 42 && Math.abs(z + 246) <= 8.2; // 연못 옆 물길 동굴
+// ───────────────────────── 길 ─────────────────────────
+const road = (w, pts) => ({ w, pts: curve(pts, 6) });
+export const ROADS = {
+  main: road(8, [
+    [0, 150],
+    [1, 122],
+    [-5, 98],
+    [0, 74],
+    [0, 40],
+    [0, 4],
+    [0, -20],
+    [0, -47],
+  ]),
+  camp: road(6, [
+    [-13, 58],
+    [-28, 59],
+    [-54, 66],
+    [-80, 92],
+    [-104, 104],
+  ]),
+  campBones: road(6, [
+    [-116, 92],
+    [-134, 66],
+    [-128, 40],
+    [-118, 18],
+  ]),
+  bones: road(6, [
+    [-13, 50],
+    [-27, 41],
+    [-56, 24],
+    [-84, 22],
+    [-116, 14],
+  ]),
+  canyon: road(7, [
+    [-120, 6],
+    [-128, -22],
+    [-116, -48],
+    [-117, -80],
+    [-114, -112],
+    [-116, -146],
+  ]),
+  gateCanyon: road(6, [
+    [0, -5],
+    [-14, -6],
+    [-27, -11],
+    [-42, -20],
+    [-72, -34],
+    [-98, -52],
+    [-116, -64],
+  ]),
+  harbor: road(6, [
+    [13, 58],
+    [28, 59],
+    [52, 66],
+    [76, 88],
+    [104, 100],
+  ]),
+  harborCactus: road(6, [
+    [118, 92],
+    [136, 68],
+    [130, 42],
+    [120, 18],
+  ]),
+  cactus: road(6, [
+    [13, 50],
+    [28, 41],
+    [56, 26],
+    [84, 18],
+    [112, 10],
+  ]),
+  dunes: road(6, [
+    [122, -4],
+    [130, -28],
+    [112, -52],
+    [104, -76],
+    [106, -104],
+  ]),
+  gateDunes: road(6, [
+    [0, -5],
+    [14, -6],
+    [27, -11],
+    [42, -20],
+    [70, -36],
+    [90, -60],
+    [100, -80],
+  ]),
+  north: road(6, [
+    [-116, -146],
+    [-112, -180],
+    [-84, -212],
+    [-40, -230],
+    [0, -233],
+    [42, -230],
+    [80, -212],
+    [98, -180],
+    [100, -140],
+  ]),
+  south: road(6, [
+    [-90, 118],
+    [-60, 136],
+    [-30, 138],
+    [0, 134],
+    [30, 138],
+    [60, 134],
+    [92, 116],
+  ]),
+};
+const LIST = Object.values(ROADS);
+// 땅의 꼭짓점마다 여러 번 재므로 선분을 미리 풀어 두고 제곱 거리로 견준다
+for (const r of LIST) {
+  r.segs = r.pts.slice(1).map(([x1, z1], i) => {
+    const [x0, z0] = r.pts[i];
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    return { x0, z0, dx, dz, inv: 1 / (dx * dx + dz * dz) };
+  });
+}
+/** 길 r 의 가장자리까지(안쪽은 음수) */
+function edgeDist(r, x, z) {
+  let best = 1e9;
+  for (const s of r.segs) {
+    const px = x - s.x0;
+    const pz = z - s.z0;
+    const t = clamp((px * s.dx + pz * s.dz) * s.inv);
+    const ex = px - s.dx * t;
+    const ez = pz - s.dz * t;
+    best = Math.min(best, ex * ex + ez * ez);
+  }
+  return Math.sqrt(best) - r.w / 2;
+}
+/** 가장 가까운 길 가장자리까지(안쪽은 음수) */
+export function roadDist(x, z) {
+  let d = 99;
+  for (const r of LIST) d = Math.min(d, edgeDist(r, x, z));
+  return d;
+}
+
+// ───────────────────────── 높이 ─────────────────────────
+const hyp = Math.hypot;
+/** 평평한 자리: [x, z, 완전히 평평한 반지름, 풀리는 반지름, 높이] */
+const FLATS = [
+  [0, 40, 46, 64, 2],
+  [0, -18, 26, 42, 2],
+  [-106, 110, 38, 56, 4],
+  [108, 108, 48, 66, 0.6],
+  [-120, -64, 34, 54, 3],
+  [-118, -112, 38, 56, 3],
+  [-116, -152, 30, 48, 3.4],
+  [0, 134, 17, 50, 13],
+  [140, -50, 11, 22, 4], // 코인 소나기 마당
+  [-91, 33, 10, 17, -1.4], // 볼링 마당
+  [50, 88, 13, 22, 2.6], // 작은 샘
+  [-47, 91, 10, 18, 3.2], // 덤불 숨바꼭질
+  [68, -88, 12, 19, 3], // 기억의 돌판
+  [-62, -90, 10.5, 15, 2.8], // 해시계
+];
+export const inTemple = (x, z, pad = 0) =>
+  Math.abs(x) < 46.5 + pad && z < TEMPLE.front - 1 + pad && z > TEMPLE.back - 1.5 - pad;
+
+function templeHeight(z) {
+  if (z > TEMPLE.pool0 - 0.5) return TEMPLE.court;
+  if (z > TEMPLE.pool1 - 0.5) return 0;
+  return TEMPLE.plaza;
+}
+/** 능선이 살아 있는 사구 물결 */
+function ripple(x, z) {
+  const bend = noise2(x * 0.018, z * 0.018, 4) * 2.4;
+  const ridge = 1 - Math.abs(Math.sin(x * 0.034 - z * 0.022 + bend));
+  return ridge * ridge * 6.5 + fbm2(x * 0.05, z * 0.05, 2, 2) * 1.2;
+}
+function whiteDune(x, z) {
+  let h = 0;
+  for (const [cx, cz, top, r] of DUNES) {
+    // 바람이 깎은 초승달: 북동쪽은 가파르고 남서쪽은 길게 늘어진다
+    const dx = x - cx;
+    const dz = z - cz;
+    const lee = clamp((dx - dz) / (hyp(dx, dz) + 6), -1, 1);
+    const d = hyp(dx, dz) * (1 + lee * 0.16);
+    h = Math.max(h, top * smooth(r, 0, d));
+  }
+  return h;
+}
+function cactusHill(x, z) {
+  const d = hyp(x - 118, z - 8) + noise2(x * 0.08, z * 0.08, 9) * 2;
+  return 3 + 1.9 * smooth(36, 30, d) + 1.9 * smooth(24, 18, d);
+}
 
 export function height(x, z) {
-  const cx = centerX(z), side = x > cx ? 1 : -1, d = Math.abs(x - cx) - halfW(z), k = cliffK(z), base = floorY(z);
-  const chasm = z < CHASM.z0 && z > CHASM.z1;
-  if (inAlley(x, z)) return 4 + fbm2(x * 0.2, z * 0.2, 5, 2) * 0.3;
-  if (inGrotto(x, z)) return x < 29 ? 8.4 : 17;
-  // 바깥: 사구 능선 또는 절벽. 해가 왼쪽에서 비추므로 왼쪽 절벽을 낮게 해 길에 빛을 들인다
-  const ridge = Math.abs(Math.sin(x * 0.045 + z * 0.021 + noise2(x * 0.02, z * 0.02, 4) * 2.2));
-  const dune = 6.5 * smooth(0, 30, d) + smooth(4, 26, d) * (1 - ridge) * 5;
-  const top = (side < 0 ? 9.5 : 15) + noise2(x * 0.09, z * 0.09, 8) * 2.4;
-  const cliff = smooth(3.2, 6, d) * top + smooth(4, 40, d) * (1 - ridge) * 7;
-  const outer = d > 0 ? lerp(dune, cliff, k) + smooth(30, 110, d) * (4 + (1 - ridge) * 9 + fbm2(x * 0.012, z * 0.012, 6, 2) * 8) : 0;
-  if (chasm && d < 3) return CHASM.y;
-  let y = base + outer;
-  if (z > -50) y += fbm2(x * 0.09, z * 0.09, 2, 2) * 0.55;
-  const inside = d < 1.5;
-  if (inside) { // 오아시스 호수와 얼음 연못
-    const e = Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz); y -= 4.4 * smooth(1.04, 0.72, e);
-    const isle = Math.hypot(x - 12, z + 71); y = Math.max(y, 1.7 - Math.max(0, isle - 3) * 0.75);
-    if (z < POOL.z0 && z > POOL.z1 && d < 0) y = 8.4;
+  if (inTemple(x, z)) return templeHeight(z);
+  const road = roadDist(x, z);
+  const wild = smooth(1, 20, road);
+  let h = 2.6 + ripple(x, z) * wild;
+
+  // 화석 골짜기: 둥근 구덩이
+  const pit = hyp(x + 118, (z - 14) * 1.08);
+  h = lerp(h, 3.6 + ripple(x, z) * 0.35 * wild, smooth(66, 50, pit));
+  h = lerp(h, -3 + noise2(x * 0.1, z * 0.1, 7) * 0.35, smooth(46, 27, pit));
+
+  h = lerp(h, cactusHill(x, z), smooth(50, 38, hyp(x - 118, z - 8)));
+  for (const [cx, cz, r0, r1, y] of FLATS) h = lerp(h, y, smooth(r1, r0, hyp(x - cx, z - cz)));
+
+  // 호수
+  const e = hyp((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);
+  h -= 4 * smooth(1.05, 0.72, e);
+  const isle = hyp(x - LAKE.x, z - LAKE.z);
+  h = Math.max(h, 2.2 - Math.max(0, isle - LAKE.isle) * 0.9);
+
+  const white = whiteDune(x, z);
+  h = lerp(h, 2.6, smooth(0, 5, white)) + white;
+
+  // 사원 담 바깥은 평평한 둘레길
+  const ax = Math.max(0, Math.abs(x) - 47);
+  const az = Math.max(0, z - TEMPLE.front, TEMPLE.back - 2 - z);
+  h = lerp(h, 2.4, smooth(22, 6, hyp(ax, az)));
+
+  // 세상의 가장자리: 높은 사구가 둘러싼다
+  const out = Math.max(Math.abs(x) - BOUND.x, z - BOUND.z1, BOUND.z0 - z);
+  const rim = smooth(-14, 24, out);
+  return h + rim * (15 + noise2(x * 0.03, z * 0.03, 12) * 7);
+}
+
+// ───────────────────────── 색 ─────────────────────────
+const _a = new THREE.Color();
+const _b = new THREE.Color();
+const TINTS = Object.values(ZONES).map((q) => ({ ...q, c: new THREE.Color(q.tint) }));
+const BASE = new THREE.Color(0xf9cd7e);
+const ROCK = new THREE.Color(0xcf7f68);
+const PALE = new THREE.Color(0xffe8b4);
+const SHADE = new THREE.Color(0xe08f6e);
+
+export function color(x, y, z, slope, luck) {
+  _a.copy(BASE);
+  const n = noise2(x * 0.05, z * 0.05, 3);
+  for (const q of TINTS) {
+    const k = smooth(q.r * 1.35, q.r * 0.6, hyp(x - q.x, z - q.z) + n * 12);
+    if (k > 0) _a.lerp(q.c, k);
   }
-  return y;
+  const white = smooth(2, 9, whiteDune(x, z));
+  _a.lerp(_b.set(0xfff2e2), white);
+  // 사구의 그늘진 골과 바위벽
+  _a.lerp(SHADE, smooth(0.06, 0.24, slope) * 0.42 * (1 - white * 0.75));
+  if (slope > 0.4 && white < 0.5) _a.lerp(ROCK, 0.8);
+  // 바람이 그린 줄무늬: 높이와 잡음으로 밝고 어두운 띠가 번갈아 나타난다
+  const band = Math.sin(y * 2.6 + n * 5 + x * 0.05);
+  if (band > 0.55) _a.lerp(PALE, 0.4);
+  else if (band < -0.7) _a.lerp(SHADE, 0.16 * (1 - white));
+  if (luck > 0.86) _a.multiplyScalar(1.05);
+  return _a;
 }
 
-/** 지형 색: 길은 밝게, 사구는 금빛, 절벽 윗면 단면은 장밋빛 바위 */
-export function color(x, y, z, slope, r) {
-  const cx = centerX(z), d = Math.abs(x - cx) - halfW(z), n = noise2(x * 0.07, z * 0.07, 3);
-  if (slope > 0.42) return n > 0 ? 0xcf7f68 : 0xdd9a7c;
-  if (z < -50 && z > -95 && d < 3 && y < 2.4) return y < 0.2 ? 0xe8d6a2 : y < 1.0 ? 0xf8e2aa : r < 0.55 ? 0xaebb62 : 0xc6c877;
-  if (z < -223 && z > -256 && d < 1) return y < 11 ? 0x9fd0c0 : r < 0.5 ? 0xf3d6a4 : 0xeccb95;
-  if (z < -255 && z > -297 && d < 0) return Math.abs(x) < 5 ? (r < 0.5 ? 0xffebc2 : 0xfbe2b4) : r < 0.5 ? 0xf3d3a0 : 0xecc692;
-  if (z <= -297 && Math.abs(x) < 16) return r < 0.5 ? 0xeccb95 : 0xe3bd88;
-  const path = Math.abs(x - cx) - n * 1.6 + (r - 0.5) * 0.7; // 길 가장자리는 두 단계로 옅어진다
-  return path < 2.8 ? 0xffeab8 : path < 4.2 ? 0xfee0a4 : slope > 0.13 ? 0xf2bb76 : n > 0.15 ? 0xfdd592 : 0xf9ca80;
-}
+/** 타원 호수의 물가까지 거리(대략) */
+const lakeEdge = (grow) => (x, z) => (hyp((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) - 1) * LAKE.rz - grow;
 
-// ───────────────────────── 층암 절벽의 윤곽선 ─────────────────────────
-/** 길 왼쪽(-1)/오른쪽(+1) 가장자리를 z0→z1로 따라간 점들 */
-export const edge = (side, z0, z1, inset = 0.1) => { const out = []; for (let z = z0; z >= z1; z -= 1.5) out.push([centerX(z) + side * (halfW(z) - inset), z]); return out; };
-/** 비밀 무덤을 한 바퀴 도는 호 (북쪽 입구 → 안쪽 → 남쪽 입구) */
-const tomb = Array.from({ length: 15 }, (_, i) => { const a = -2.68 + (i / 14) * 5.36; return [35 + Math.cos(a) * 7.9, -156 - Math.sin(a) * 7.9]; });
-export const CLIFFS = [
-  { side: -1, pts: [[-66, -47.5], [-24, -47.5], ...edge(-1, -50, -172.5)] }, { side: -1, pts: edge(-1, -222.5, -253) }, { side: -1, pts: edge(-1, -257, -297) },
-  { side: 1, pts: [[66, -47.5], [24, -47.5], ...edge(1, -50, -150), [centerX(-152.4) + halfW(-152.4), -152.4], ...tomb.map(([x, z]) => [x, z]), [centerX(-159.6) + halfW(-159.6), -159.6], ...edge(1, -162, -172.5)] },
-  { side: 1, pts: [...edge(1, -222.5, -241), [18, -242], [36.5, -242], [36.5, -250], [18, -250]] }, { side: 1, pts: edge(1, -257, -297) },
+const sandRoad = (r, color, edge) => ({
+  d: (x, z) => edgeDist(r, x, z),
+  color,
+  edge,
+  edgeW: 1.1,
+  wob: 0.8,
+  slope: 0.4,
+});
+export const PAINT = [
+  { d: lakeEdge(5.5), color: 0x9ec45e, edge: 0xc9cf74, edgeW: 2.2, wob: 1.8 },
+  { x: 0, z: 58, r: 19, color: 0xffeac0, edge: 0xf0c688, edgeW: 1.2, wob: 0.6 },
+  ...LIST.filter((r) => r !== ROADS.main).map((r) => sandRoad(r, 0xffeabc, 0xf3cd90)),
+  sandRoad(ROADS.main, 0xfff3d2, 0xf0c688),
+  { x: 0, z: 134, r: 11, color: 0xfff0cc, edge: 0xf0c688, wob: 0.8 },
+  { x: 0, z: -22, r: 15, color: 0xffeac0, edge: 0xeec48a, wob: 0.5 },
+  { x: -106, z: 110, r: 15, color: 0xffdcb0, edge: 0xe6ac84, wob: 0.8 },
+  { x: 104, z: 100, r: 12, color: 0xfff0cc, edge: 0xe9c07c, wob: 0.8 },
+  { x: 0, z: 22, r: 6.6, color: 0xffeec4, edge: 0xb9cf6a, edgeW: 1.4, wob: 0.4 },
 ];
+
+/** 소품을 아무 데나 뿌릴 때 피해야 하는 자리 */
+export function open(x, z, pad = 3) {
+  if (inTemple(x, z, 5) || roadDist(x, z) < pad) return false;
+  if (hyp((x - LAKE.x) / (LAKE.rx + 4), (z - LAKE.z) / (LAKE.rz + 4)) < 1) return false;
+  return Math.abs(x) < 190 && z < 180 && z > -262;
+}
