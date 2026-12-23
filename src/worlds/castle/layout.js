@@ -1,4 +1,5 @@
 // 성곽 왕국의 땅 모양과 길. 숫자의 뜻은 plan.md 의 배치도와 같다.
+import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 
 const { smooth, clamp, lerp, fbm2, noise2 } = LP;
@@ -101,6 +102,48 @@ export function ovalDist(x, z) {
   return (Math.abs(r - 1) * Math.hypot(x - OVAL.x, z - OVAL.z)) / r;
 }
 
+/** 별빛 미끄럼틀이 지나는 자리(불꽃놀이 언덕에서 북쪽 풀밭까지). y가 null이면 땅에서 자동 */
+export const STARSLIDE = [
+  [HILL.x - 5.6, HILL.y + 0.5, HILL.z + 1],
+  [HILL.x - 14, HILL.y - 0.4, HILL.z + 3],
+  [HILL.x - 27, 26, HILL.z + 10],
+  [HILL.x - 34, 24.6, HILL.z + 22],
+  [HILL.x - 24, 23, HILL.z + 33],
+  [HILL.x - 6, 21.6, HILL.z + 36],
+  [HILL.x + 14, null, HILL.z + 37],
+  [HILL.x + 19, null, HILL.z + 37],
+];
+/** 해자 물미끄럼틀이 내려앉는 자리 */
+export const MOATSLIDE_END = [
+  [27, 6],
+  [30, 36],
+  [30, 49],
+];
+/** 호박 마차 길: 장터역 → 마구간 → 장미 미로 문 앞 → 장터 분수 → 해자 다리 앞 → 다시 장터역 */
+export const COACH = [
+  [-46, 75],
+  [-58, 70.5],
+  [-65, 66],
+  [-63, 80],
+  [-60, 91],
+  [-57, 100],
+  [-46, 105],
+  [-30, 101],
+  [-14, 97],
+  [0, 90.5],
+  [5, 82],
+  [4, 68],
+  [1, 55],
+  [-9, 53.5],
+  [-20, 58.5],
+  [-33, 66],
+];
+const COACH_LOOP = [...COACH, COACH[0]];
+const SLIDE_XZ = [...STARSLIDE.map(([x, , z]) => [x, z]), [HILL.x + 32, HILL.z + 37]];
+/** 미끄럼틀 선까지의 거리. 나무와 바위가 타는 길과 카메라를 가리지 않게 떼어 놓을 때 */
+export const slideDist = (x, z) => Math.min(LP.distToPath(x, z, SLIDE_XZ).d, LP.distToPath(x, z, MOATSLIDE_END).d);
+export const coachDist = (x, z) => LP.distToPath(x, z, COACH_LOOP).d;
+
 const disc = (x, z, c, r0, r1) => smooth(r1, r0, Math.hypot(x - c.x, z - c.z));
 const boxed = (x, z, c, half, soft) => smooth(half + soft, half, Math.max(Math.abs(x - c.x), Math.abs(z - c.z)));
 
@@ -198,6 +241,10 @@ export const paved = (x, z) => PAVED.some(([px, pz, r]) => Math.hypot(x - px, z 
 export const roadDist = (x, z) => Math.min(...Object.keys(ROADS).map((k) => near(x, z, k)));
 
 const DARK = { cliff: 0x5a5796, cliffLt: 0x6b67a8 };
+const tones = (list) => (x, y, z, slope, r) => (slope > 0.4 ? (r < 0.5 ? DARK.cliff : DARK.cliffLt) : list[r < 0.3 ? 0 : r < 0.8 ? 1 : 2]);
+const hillTone = tones([0x5f78cc, 0x6d88d8, 0x82a0e6]); // 별꽃 언덕
+const mossTone = tones([0x7a63cc, 0x8a72da, 0x9d86ea]); // 마법 이끼
+const roseTone = tones([0xa35f9c, 0xb16ca8, 0xc07db4]); // 장밋빛 잔디
 /** 구역마다 다른 풀빛 */
 export function ground(x, y, z, slope, r) {
   if (slope > 0.4) return r < 0.5 ? DARK.cliff : DARK.cliffLt;
@@ -205,13 +252,13 @@ export function ground(x, y, z, slope, r) {
   if (y < 0.9 && z > -8) return r < 0.5 ? 0xc9bde0 : 0xbdb0d8; // 물가 모래
   const pick = (a, b, c) => (r < 0.3 ? a : r < 0.8 ? b : c);
   if (z < -102) {
-    if (x > 50) return pick(0x4a5fae, 0x5670bc, 0x6a86cc); // 별꽃 언덕
-    if (x < -50) return pick(0x6d76a8, 0x7b84b4, 0x8a93c2); // 대포 성벽
+    if (x > 50) return hillTone(x, y, z, slope, r);
+    if (x < -50) return pick(0x7d86ba, 0x8c95c6, 0x9ba4d2); // 대포 성벽
     return pick(0x6a63ae, 0x776fbc, 0x857ec8);
   }
   if (z < -8) {
-    if (x < -58) return pick(0x5f4da6, 0x6e59b6, 0x8069c6); // 마법 이끼
-    if (x > 62) return pick(0xa35f9c, 0xb16ca8, 0xc07db4); // 장밋빛 잔디
+    if (x < -58) return mossTone(x, y, z, slope, r);
+    if (x > 62) return roseTone(x, y, z, slope, r);
     return pick(0x4d8f96, 0x59a0a2, 0x68b0ac);
   }
   if (x < -60 && z > 70) return pick(0x2f8a72, 0x3a9a7c, 0x4cac86);
@@ -223,8 +270,69 @@ export function ground(x, y, z, slope, r) {
 const road = (name, w, color, edge) => ({ pts: ROADS[name], w, color, edge, edgeW: 1, wob: 0.8 });
 const STONE = 0xcfc4e8;
 const RIM = 0x9d92c8;
+/** 두 날개의 풀밭. 안마당과 맞닿는 곳에 크림색 돌 테두리를 둘러 경계를 매끈하게 */
+const wing = (z) => 57 + Math.sin(z * 0.11) * 1.6;
+const west = (x, z, k = 0) => Math.max(x + wing(z) - k, z + 5, -103 - z);
+const east = (x, z, k = 0) => Math.max(wing(z) + 3 - x - k, z + 5, -103 - z);
+const wings = [
+  { d: (x, z) => west(x, z, 1.5), color: 0xe9dcc8, slope: 0.35 },
+  { d: (x, z) => east(x, z, 1.5), color: 0xe9dcc8, slope: 0.35 },
+  { d: (x, z) => west(x, z), color: mossTone },
+  { d: (x, z) => east(x, z), color: roseTone },
+];
+/** 가장자리가 구불구불한 얼룩 */
+const blot = (x0, z0, r, k = 0) => (x, z) => {
+  const a = Math.atan2(z - z0, x - x0);
+  return Math.hypot(x - x0, z - z0) - r * (1 + 0.2 * Math.sin(a * 3 + k) + 0.1 * Math.sin(a * 5 + k * 2));
+};
+/** 마법 숲 바닥: 청록과 분홍 이끼 웅덩이 */
+export const MOSS = [
+  [-130, -46, 13, 1, 0x4fc4c0, 0x7fe0d4],
+  [-127, -46, 7, 2, 0x86e0d0],
+  [-146, -56, 9, 3, 0xd888d8, 0xeaa8e4],
+  [-128, -88, 12, 0, 0xd888d8, 0xeaa8e4],
+  [-126, -88, 6.4, 1.6, 0xf0b0e4],
+  [-88, -26, 9, 2.4, 0x4fc4c0, 0x7fe0d4],
+  [-76, -90, 9, 4, 0x4fc4c0, 0x7fe0d4],
+];
+const moss = MOSS.map(([x, z, r, k, color, edge]) => ({ d: blot(x, z, r, k), color, ...(edge && { edge, edgeW: 1 }) }));
+/** 버섯 길: 탑에서 남쪽 웅덩이와 북쪽 웅덩이로 */
+export const TRAILS = [
+  [
+    [-118, -58],
+    [-124, -53],
+    [-131, -47],
+    [-141, -44],
+  ],
+  [
+    [-113, -74],
+    [-119, -81],
+    [-127, -87],
+    [-137, -89],
+  ],
+];
+const trails = TRAILS.map((pts) => ({ pts, w: 3.6, color: 0xe6d6fa, edge: 0xb49cec, edgeW: 0.9, slope: 0.7 }));
+/** 언덕 비탈을 감아 도는 은하수 꽃띠: 언덕 꼭대기에서의 거리 [반지름, 반너비, 색] */
+export const GALAXY = [
+  [15.5, 2, 0x9fd0ff],
+  [24, 2.4, 0xb4dcff],
+  [33.5, 2.8, 0x8fc4fa],
+];
+export const galaxyR = (r, a) => r + Math.sin(a * 2 + r) * 1.8;
+const galaxy = GALAXY.map(([r, w, color]) => ({
+  d: (x, z) => {
+    const a = Math.atan2(z - HILL.z, x - HILL.x);
+    return Math.max(Math.abs(Math.hypot(x - HILL.x, z - HILL.z) - galaxyR(r, a)) - w, z + 104);
+  },
+  color: tones([color, new THREE.Color(color).offsetHSL(0, 0, 0.03).getHex(), new THREE.Color(color).offsetHSL(0, 0, 0.06).getHex()]),
+  slope: 0.75,
+}));
 /** 길과 광장 칠하기 */
 export const PAINT = [
+  ...wings,
+  ...moss,
+  ...trails,
+  ...galaxy,
   ...['main', 'south', 'west', 'east', 'stable', 'lake'].map((n) =>
     road(n, n === 'main' || n === 'south' ? 9 : 7, STONE, RIM),
   ),
@@ -252,14 +360,7 @@ export const PAINT = [
   { x: BALL.x, z: BALL.z, r: BALL.r, color: 0xf0dcec, edge: 0xc9a0cc, edgeW: 1.6 },
   road('highW', 7, 0xb9bce0, 0x8288ba),
   road('highE', 7, 0xb4c0ec, 0x7c8cca),
-  { d: (x, z) => Math.max(Math.abs(x + 100) - 23, Math.abs(z + 152) - 20), color: 0xadb2d8, edge: 0x7f86b6 },
-  // 대포까지 깔린 붉은 융단
-  {
-    d: (x, z) => Math.max(Math.abs(x + 100) - 2.4, Math.abs(z + 140) - 8),
-    color: 0xc25a8c,
-    edge: 0xf0c25a,
-    edgeW: 0.7,
-  },
+  { d: (x, z) => Math.max(Math.abs(x + 100) - 23.5, Math.abs(z + 152) - 20.5), color: 0xc3c8ea, edge: 0x7f86b6 },
   { x: HILL.x, z: HILL.z, r: 8.5, color: 0xc6d0f4, edge: 0x8a9ada },
   { x: STAGE.x, z: STAGE.z, r: STAGE.r - 0.5, color: 0x8f86c8, edge: 0x6d66ac, edgeW: 0.8 },
   { d: (x, z) => Math.max(Math.abs(x) - 6, Math.abs(z + 183) - 8), color: 0xb7a9e6, edge: 0xf2c14e, edgeW: 0.5 },

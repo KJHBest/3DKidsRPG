@@ -209,6 +209,7 @@ export function buildVillage(b) {
     side: 'left',
     vMax: 12,
     coins: 14,
+    pillarEvery: 15,
     quest: 'ride',
     path: [
       [-121, 3, 117],
@@ -312,7 +313,7 @@ export function buildVillage(b) {
   b.chest({ x: X - 37, z: Z + 24, ry: 2, coins: 10 });
   b.heart(X + 27, null, Z + 13);
 
-  avenue(b, ROADS[6].pts, { every: 12, off: 5, color: 0xe88fb4, from: 6 });
+  avenue(b, ROADS[6].pts, { every: 12, off: 5, color: 0xe88fb4, from: 12, to: 62 });
   lamps(
     b,
     [

@@ -1,6 +1,6 @@
 // 화산 비탈: 앞마당의 엄마 화산 얼굴 → 동쪽 용암 폭포 → 얼음벽 → 북쪽 바다 전망 → 용암 내 → 새싹과 별
 import * as LP from '../../../gfx/lowpoly.js';
-import { onVol, highRoad, VOL } from '../layout.js';
+import { onVol, CROSS_Y, VOL } from '../layout.js';
 import { crystals, columns, lamps, flags } from '../place.js';
 import { lavaStreams, placeFall, puffing } from '../fx.js';
 import { gatehouse, lavaArch } from '../models/fort.js';
@@ -198,7 +198,7 @@ function northRoad(b, T) {
   });
 
   // 용암 내: 불이나 얼음으로 건넌다. 거북도 태워 준다
-  const y = highRoad(270) - 1;
+  const y = CROSS_Y;
   const [fx, fz] = onVol(252, 44);
   b.elementCoin('fire', fx, null, fz);
   const [ix, iz] = onVol(249, 48);
@@ -206,11 +206,11 @@ function northRoad(b, T) {
   const side = [onVol(258.5, 49.5), onVol(281.5, 49.5)];
   turtle(
     b,
-    side.map(([x, z]) => [x, y + 1.1, z]),
+    side.map(([x, z]) => [x, y + 1.4, z]),
     { speed: 3, r: 2.2 },
   );
   placeFall(b, { x: -56.4, y: y + 0.05, z: VOL.cz, ry: -Math.PI / 2 }, 9, 14, 'lava', { lip: 3 });
-  placeFall(b, { x: -35.6, y: y + 8, z: VOL.cz, ry: -Math.PI / 2 }, 6, 8, 'lava', { lip: 3 });
+  placeFall(b, { x: -35.6, y: y + 9, z: VOL.cz, ry: -Math.PI / 2 }, 6, 9, 'lava', { lip: 3 });
 
   // 별 3: 물로 새싹을 키워 수정 위로
   const [wx, wz] = onVol(291, 45);

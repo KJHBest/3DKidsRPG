@@ -302,7 +302,7 @@ export function buildRace(b) {
   benches(
     b,
     [
-      [88, 74, 0],
+      [99, 73, 0],
       [126, 73, 0],
     ],
     0x8fd2ee,
@@ -310,7 +310,7 @@ export function buildRace(b) {
   planters(
     b,
     [
-      [93, 74.6],
+      [103.5, 74.6],
       [119, 74.6],
       [124.5, 106],
       [124.5, 118],

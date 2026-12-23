@@ -7,7 +7,7 @@ import { shardCluster } from '../models/ice.js';
 import { skiJump, slalomFlag } from '../models/deco.js';
 import { deco, over, put } from '../place.js';
 import { PenguinNpc, bellySlider, snowSprites } from '../life.js';
-import { skiing } from '../play/ski.js';
+import { SkiGlare, holdStart, skiing } from '../play/ski.js';
 
 function summit(b) {
   const T = b.toy;
@@ -58,7 +58,7 @@ function runs(b, R) {
     const a = L.along(L.RUN, u, s * 12.5);
     put(b, shardCluster(h, 6, h + s), { x: a.x, z: a.z, dy: -0.9 });
   }
-  b.toy.ringRace({
+  const race = b.toy.ringRace({
     x: -124.6,
     z: 5.6,
     title: '깃발 활강 경주',
@@ -71,6 +71,13 @@ function runs(b, R) {
       return [a.x, a.z];
     }),
   });
+  holdStart(b, race);
+  new SkiGlare(b);
+  // 점프대 길로 미끄러지지 않게 막아 주는 낮은 눈둑
+  const berm = Array.from({ length: 7 }, (_, i) =>
+    LP.paint(LP.roughen(new b.THREE.IcosahedronGeometry(1.25, 1), 0.12, i + 3).scale(1.15, 0.8, 0.75), 0xbcd6fb, { top: 0xffffff, jitter: 0.04 }).translate((i - 3) * 1.65, 0.15 + (i % 2) * 0.1, Math.sin(i * 1.3) * 0.25),
+  ); // prettier-ignore
+  b.prop(LP.merge(berm), { x: -122.4, z: 1.2, ry: 0.06, y: 42.9 }, { collide: true });
   for (let i = 0; i < 14; i++) {
     const a = L.along(L.RUN, 0.3 + i * 0.4, Math.sin(i * 0.9) * 3.4);
     b.coin(a.x, null, a.z);

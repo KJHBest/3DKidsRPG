@@ -130,9 +130,12 @@ function lightTent(b) {
     },
     { cull: 220 },
   );
-  const n = 14;
+  // 기둥은 광장으로 들어오는 여덟 길을 모두 비켜 선다
+  const side = [22, 57, 76, 104, 126, 158].map((d) => (d / 180) * Math.PI);
+  const spots = [...side, ...side.map((a) => TAU - a).reverse()];
+  const n = spots.length;
   for (let i = 0; i < n; i++) {
-    const a = ((i + 0.5) / n) * TAU;
+    const a = spots[i];
     const x = HUB.x + Math.sin(a) * 30;
     const z = HUB.z + Math.cos(a) * 30;
     b.lights.string([HUB.x, H, HUB.z], [x, 8.8, z], { sag: 2.6, gap: 1.9, r: 0.2 });
@@ -142,7 +145,7 @@ function lightTent(b) {
       { collide: false },
     );
     post(b, x, z, 0.35, 6);
-    const a2 = ((i + 1.5) / n) * TAU;
+    const a2 = spots[(i + 1) % n];
     b.lights.string([x, 8.7, z], [HUB.x + Math.sin(a2) * 30, 8.7, HUB.z + Math.cos(a2) * 30], { sag: 1.1, gap: 1.7 });
   }
 }
@@ -170,8 +173,8 @@ export function buildHub(b, night) {
     landmark: true,
   });
 
-  b.prop(stall({ colors: [0x7ab8f0, CREAM], goods: 'cone' }), { x: 27, z: 62, ry: facing([27, 62], [6, 40]) });
-  b.prop(stall({ colors: [0xff8f7a, CREAM], goods: 'plush' }), { x: -30, z: 61, ry: facing([-30, 61], [-6, 40]) });
+  b.prop(stall({ colors: [0x7ab8f0, CREAM], goods: 'cone' }), { x: 17, z: 67.4, ry: facing([17, 67.4], [2, 44]) });
+  b.prop(stall({ colors: [0xff8f7a, CREAM], goods: 'plush' }), { x: -17, z: 67.4, ry: facing([-17, 67.4], [-2, 44]) });
   benches(
     b,
     [

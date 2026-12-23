@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
 import { getMat } from '../../../gfx/materials.js';
 import * as P from '../parts.js';
+import { potions, runeRings, shroomTrails } from '../glowpath.js';
+import { kindMemory } from '../play/encore.js';
 import { MID, TOWER } from '../layout.js';
 
 const PURPLE = [0xc8a0ff, 0xffd86a, 0x9fe8ff];
@@ -123,7 +125,7 @@ function garden(b, k, T) {
     k.put({ glow: gem }, { x, z, s });
     k.pool(x, k.y(x, z) + 0.2, z, 5 * s, 0x9a70ff, 0.4);
   }
-  T.memory({
+  const spell = T.memory({
     x: -96,
     z: -26,
     ry: Math.PI,
@@ -131,6 +133,7 @@ function garden(b, k, T) {
     how: '반짝이는 마법진을 순서대로 밟자!',
     quest: 'magic',
   });
+  kindMemory(spell);
   T.many(
     'crate',
     [
@@ -167,7 +170,10 @@ export function wizard({ b, k, T, X, ride }) {
   books(b);
   library(b, k, T, X);
   garden(b, k, T);
-  ride.vehicle({ kind: 'broom', x: -92, z: -54, ry: 1.2, quest: 'magic', zone: { x: -112, z: -60, r: 40 }, ceil: 24 });
+  shroomTrails(k);
+  runeRings(b, X);
+  potions(b, k);
+  const broom = ride.vehicle({ kind: 'broom', x: -92, z: -54, ry: 1.2, quest: 'magic', zone: { x: -112, z: -60, r: 40 }, ceil: 24 });
   const rings = [
     [-104, 17, -46],
     [-117, 21, -44],
@@ -178,14 +184,15 @@ export function wizard({ b, k, T, X, ride }) {
     [-108, 20, -66],
     [-96, 15, -60],
   ];
-  T.ringRace({
-    x: -96,
-    z: -44,
+  X.mountRace({
+    mounts: [broom],
+    x: -95,
+    z: -46.5,
     rings,
     r: 3,
     time: 70,
     title: '빗자루 비행 시험',
-    how: '빗자루를 타고 하늘 고리를 지나자! 점프를 꾹 누르면 위로!',
+    how: '빗자루가 태워 줄게! 점프를 꾹 누르면 위로, 하늘 고리를 지나자!',
     color: 0xb48cff,
   });
   b.checkpoint({ x: -72, z: -51, yaw: Math.PI / 2, name: '마법사 탑' });

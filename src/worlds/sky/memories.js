@@ -5,6 +5,7 @@ import * as LP from '../../gfx/lowpoly.js';
 import { mesh } from '../../world/entities.js';
 import { Toy, V, Spring, clamp, TAU, disc, PARTY } from '../../world/toys/kit.js';
 import { ISLES, MEMORY } from './map.js';
+import { MemoryHelper } from './helpers.js';
 import { starSlab, lathe, flatStar, blob } from './shapes.js';
 
 const { merge, place, cyl, cone, box, ico, bevelBox, pine, palm, tree, mushroom, crystal } = LP;
@@ -178,7 +179,7 @@ class Memory extends Toy {
     this.kit.puff(this.aim, [GLOW[this.o.world], ...PARTY], 34, { speed: 7, up: 0.9, glow: 1.6 });
     game.toast(NAME[this.o.world]);
     this.finish(game, { coins: 3 });
-    this.ring.wake(game);
+    this.ring.wake(game, this.pos);
   }
   pose(t) {
     const x = clamp(this.w.x, -0.4, 0.5);
@@ -230,7 +231,8 @@ class Ring {
       return { g, col };
     });
   }
-  wake(game) {
+  wake(game, at) {
+    if (this.n < MEMORY.length - 1) this.helper.woke(game, at);
     if (++this.n < MEMORY.length) return;
     game.toast('추억을 모두 깨웠어! 가운데 별섬으로 가는 길이 생겼어!');
     game.audio.sfx('solve');
@@ -246,6 +248,7 @@ class Ring {
 export function memoryRing(b) {
   b.toy.kit.boot();
   const ring = b.entity(new Ring(b));
+  ring.helper = b.entity(new MemoryHelper(b));
   for (const s of MEMORY)
     b.toy.kit.add(
       new Memory(b.toy.kit, b.toy.kit.at({ x: s.x, z: s.z, world: s.world, ry: Math.PI / 2 - s.a, quest: 'memory' }), ring),

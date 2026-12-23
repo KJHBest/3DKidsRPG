@@ -264,6 +264,8 @@ export class RainbowFlower extends Thing {
     this.n++;
     game.level.progress('butterfly');
     reward(game, 3);
+    // 나비가 꽃에 닿을 무렵 온실의 꽃을 잠깐 보여 준다
+    game.after(1.5, () => this._show(game, this.n < 5 ? 2.4 : 4.2));
     if (this.n < 5) return void game.toast(`나비가 깨어났어! ${this.n}/5`);
     game.after(3.4, () => {
       game.toast('무지개 꽃이 활짝 피었다!');
@@ -271,6 +273,12 @@ export class RainbowFlower extends Thing {
       party(game, V(this.pos.x, this.pos.y + 5, this.pos.z), 80);
       this.o.onBloom?.(game);
     });
+  }
+  _show(game, time) {
+    if (game.busy || game.player.state !== 'play' || game.player.mounted || game.player.vehicle) return;
+    const [vx, vz] = this.o.view;
+    const { x, y, z } = this.pos;
+    game.camera.cinematic({ pos: V(vx, y + 6.4, vz), look: V(x, y + 4.4, z), time });
   }
   update(dt, t) {
     this.k += (this.n / 5 - this.k) * Math.min(1, dt * 0.9);

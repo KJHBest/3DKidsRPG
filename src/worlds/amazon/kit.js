@@ -97,13 +97,14 @@ export const resetKeep = () => {
   KEEP.length = 0;
   for (const [x, z, r] of L.PADS) KEEP.push([x, z, r]);
 };
-export function free(x, z, pad = 2) {
+/** pads: false 면 넓은 놀이터 자리(PADS 와 keep)를 비켜 가지 않는다 */
+export function free(x, z, pad = 2, pads = true) {
   if (L.waterD(x, z) < 1.2 && L.cliffD(x, z) < 4) return false;
   if (Math.min(L.roadD(x, z), L.cliffD(x, z) > 3 ? L.highRoadD(x, z) : 99) < pad) return false;
   const c = L.cliffD(x, z);
   if (c > -1.5 && c < 7.5) return false;
   if (Math.min(L.gorgeD(x, z), L.caveD(x, z), L.wellD(x, z)) < 7) return false;
-  return !KEEP.some(([kx, kz, r]) => (x - kx) ** 2 + (z - kz) ** 2 < (r + pad * 0.5) ** 2);
+  return !pads || !KEEP.some(([kx, kz, r]) => (x - kx) ** 2 + (z - kz) ** 2 < (r + pad * 0.5) ** 2);
 }
 
 /** 직접 만드는 엔티티의 바탕. draw(dt,t,game) 은 가까울 때만 불린다 */

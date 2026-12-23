@@ -1,6 +1,7 @@
 // 반짝 설원 — 오로라가 흐르는 보랏빛 황혼의 아주 넓은 눈 놀이터. 배치도는 snow/plan.md
 import { SPAWN, height } from './snow/layout.js';
 import { PAINT, color } from './snow/ground.js';
+import { closeFloor, openFloor } from './snow/groundfx.js';
 import { backdrop } from './snow/backdrop.js';
 import { nature } from './snow/nature.js';
 import { story, sea, zones, ROUTE } from './snow/story.js';
@@ -55,7 +56,8 @@ export default {
   },
   build(b) {
     const R = b.LP.rng(77);
-    b.terrain({ x: 0, z: -17, w: 366, d: 402, seg: 3, height, color, paint: PAINT, seed: 5, jitter: 0.03, far: true });
+    const floor = openFloor(b);
+    floor.terrain({ x: 0, z: -17, w: 366, d: 402, seg: 3, height, color, paint: PAINT, seed: 5, jitter: 0.03, far: true });
     const sky = backdrop(b, R);
     nature(b, R);
     zones(b);
@@ -71,6 +73,7 @@ export default {
     cave(b, R);
     aurora(b, sky);
     palace(b, R);
+    closeFloor(b, floor, this.theme.sun.dir);
   },
   onStart(game, level) {
     if (game.save.world('snow').cleared) return;

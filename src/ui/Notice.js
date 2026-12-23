@@ -13,6 +13,7 @@ export class Notices {
     this.el = el('<div class="notices" role="status"></div>');
     this.now = null;
     this.queue = [];
+    this.hold = false; // 새로운 곳 이름표가 떠 있는 동안은 자리를 비켜 주고, 읽을 시간도 멈춘다
   }
 
   /** n: { msg, level?, key?, pics?(그림 HTML), t?(초), needs?(이 속성을 얻으면 사라진다) } */
@@ -71,6 +72,9 @@ export class Notices {
   }
 
   update(dt) {
+    const away = this.hold && (this.now?.level ?? 0) < LEVEL.urgent;
+    this.el.classList.toggle('away', away);
+    if (away) return;
     for (const q of this.queue) q.wait += dt;
     if (this.queue.length) this.queue = this.queue.filter((q) => q.wait < QUEUE_LIFE);
     const cur = this.now;

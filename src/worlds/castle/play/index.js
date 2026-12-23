@@ -5,6 +5,11 @@ import { BookStairs } from './books.js';
 import { Painting } from './painting.js';
 import { Waltz } from './waltz.js';
 import { CloudCannon } from './cloudcannon.js';
+import { MountRace } from './mountrace.js';
+import { Steps } from './steps.js';
+import { Keg } from './keg.js';
+import { ColorLand } from './colorland.js';
+import { Greeters } from './greeters.js';
 
 const KINDS = {
   quintain: Quintain,
@@ -14,6 +19,11 @@ const KINDS = {
   painting: Painting,
   waltz: Waltz,
   cloudCannon: CloudCannon,
+  mountRace: MountRace,
+  steps: Steps,
+  keg: Keg,
+  colorLand: ColorLand,
+  greeters: Greeters,
 };
 export function play(b) {
   const { kit } = b.toy;

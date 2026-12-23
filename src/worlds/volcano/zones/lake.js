@@ -4,6 +4,7 @@ import { LAKE_Y } from '../layout.js';
 import { crystals, columns, lamps, flags } from '../place.js';
 import { placeFall } from '../fx.js';
 import { turtle, jumpingFish, lavaRaft } from '../life.js';
+import { BoatRace } from '../../amazon/stage.js';
 import { basaltIsle } from '../models/island.js';
 
 export function lake(b, T, P) {
@@ -81,9 +82,9 @@ export function lake(b, T, P) {
   // 용암 배
   const zone = { x: 0, z: 14, r: 66 };
   const o = { kind: 'boat', y: y - 0.05, floats: ['lava'], zone, tune: { speed: 13 }, label: '용암 배' };
-  b.ride.vehicle({ ...o, id: 'lavaboat', x: 14, z: 33, ry: Math.PI, colors: { body: 0xd8483c, trim: 0xffc850 } });
+  const boat = b.ride.vehicle({ ...o, id: 'lavaboat', x: 14, z: 33, ry: Math.PI, colors: { body: 0xd8483c, trim: 0xffc850 } });
   b.ride.vehicle({ ...o, id: 'lavaboat2', x: -20, z: 33, ry: Math.PI, colors: { body: 0x4a8ad8, trim: 0xffe6cc } });
-  T.ringRace({
+  const race = T.ringRace({
     x: 19,
     z: 41,
     ry: 0,
@@ -102,6 +103,7 @@ export function lake(b, T, P) {
       [30, 26],
     ].map(([x, z]) => [x, y + 1.5, z]),
   });
+  new BoatRace(b, race, boat);
 
   jumpingFish(b, [
     [-22, y, 26, 1],

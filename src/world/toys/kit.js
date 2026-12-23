@@ -477,11 +477,12 @@ export class Kit {
     this.halos.flush();
   }
   _see(eye) {
+    const { view } = this.level;
     const far = this.level.def.cullToy ?? 95;
     for (const t of this.toys) {
       if (t.always) continue;
       const d = t.pos.distanceTo(eye) - t.size;
-      const seen = d < (t.far ?? far) + (t.seen ? 6 : 0);
+      const seen = d < (t.far ?? far) * view + (t.seen ? 6 : 0);
       if (seen === t.seen) continue;
       t.seen = seen;
       for (const p of t.parts) p.batch.setOn(p.slot, p.on && seen);

@@ -7,6 +7,8 @@ import * as G from './plants.js';
 import { parasol } from './blooms.js';
 import { P, blob, limb, blade, TAU } from './shape.js';
 import { free, plant, LEAF } from './kit.js';
+import { buildJungle, survey } from './jungle.js';
+import { grove as shade } from './paint.js';
 
 const { noise2, lerp } = LP;
 
@@ -158,6 +160,12 @@ function pickKinds(S, x, z) {
 }
 
 export function buildForest(b) {
+  const site = survey(b);
+  // 하늘을 나는 놀이기구가 나뭇잎을 뚫고 지나가지 않게
+  const clear = (p, h, r) => {
+    const y = b.heightAt(p.x, p.z) ?? 0;
+    return !site.flies(p.x, p.z, r * p.s + 6, y, y + h * p.s);
+  };
   const S = species();
   const lite = [
     tree(11, 0x2f9f5c, 0xa6e06a, 13, 5, true),
@@ -171,17 +179,19 @@ export function buildForest(b) {
     return e > 0 && e < 26;
   };
   const edge = b.randomPoints([-184, -194, 184, 208], 330, { ok: rim, minDist: 7, seed: 3, scale: [0.85, 1.4] });
-  for (const p of edge) plant(b, lite[Math.min(3, Math.floor(p.r * 3.3))], { ...p, y: p.y - 0.6 }, { cast: false });
+  for (const p of edge) if (clear(p, 17, 5)) plant(b, lite[Math.min(3, Math.floor(p.r * 3.3))], { ...p, y: p.y - 0.6 }, { cast: false });
   // 안쪽: 무리 지어 심고 사이는 비운다
-  const grove = (x, z) => noise2(x * 0.034, z * 0.034, 41) > 0.12 && free(x, z, 4.5) && Math.abs(x) < 160 && z > -178;
+  const grove = (x, z) => shade(x, z) > 0.12 && free(x, z, 4.5) && Math.abs(x) < 160 && z > -178;
   const inner = b.randomPoints([-160, -178, 160, 158], 175, { ok: grove, minDist: 6.2, seed: 9, scale: [0.8, 1.35] });
   for (const p of inner) {
+    if (!clear(p, 12, 4)) continue;
     const sets = pickKinds(S, p.x, p.z);
     const set = sets[Math.floor(p.r * 97) % sets.length];
     plant(b, set[Math.floor(p.r * 991) % set.length], { ...p, y: p.y - 0.15 });
   }
   giants(b);
   undergrowth(b);
+  buildJungle(b, site);
 }
 
 /** 하늘을 받치는 거목. 구역 사이의 큰 이정표 */
@@ -199,7 +209,7 @@ const GIANTS = [
   [-28, 4, 0.85],
   [-150, -50, 1],
   [-64, -132, 1.1],
-  [-150, -140, 1.2],
+  [-158, -158, 1.1],
   [58, -146, 1],
   [152, -80, 1.1],
   [44, -90, 0.8],
@@ -222,7 +232,7 @@ export const nearGiant = (x, z, r) => GIANTS.some(([gx, gz]) => (x - gx) ** 2 + 
 function drifts(b) {
   const list = [
     [-92, 104, -76, 122, 0xff7ab0, 0xffd0e4],
-    [-130, 72, -106, 66, 0xff9a3c, 0xffe08a],
+    [-140, 80, -128, 92, 0xff9a3c, 0xffe08a],
     [-34, 100, -20, 118, 0xffc23c, 0xfff0a0],
     [38, 108, 54, 122, 0xff7a5c, 0xffc8a0],
     [-128, -98, -114, -88, 0xa66ae8, 0xe0c4ff],
@@ -277,7 +287,7 @@ const lookAt = (x, z) => {
 function undergrowth(b) {
   const sets = [
     {
-      n: 230,
+      n: 125,
       min: 2.4,
       cut: 0.1,
       seed: 51,
@@ -334,7 +344,7 @@ function undergrowth(b) {
     const d = L.cliffD(x, z) > 3 ? L.highRoadD(x, z) : L.roadD(x, z);
     return d > 2.6 && d < 9 && Math.abs(x) < 156 && z > -176 && free(x, z, 2.6);
   };
-  for (const p of b.randomPoints([-156, -176, 156, 156], 135, {
+  for (const p of b.randomPoints([-156, -176, 156, 156], 62, {
     ok: verge,
     minDist: 9,
     seed: 58,

@@ -53,9 +53,9 @@ export function buildMarket(b) {
 
   const s = [
     [X + 14, Z + 14.6, [0xffc14f, CREAM], 'cone'],
-    [X + 1, Z + 21, [0x7ab8f0, CREAM], 'plush'],
+    [X + 5.8, Z + 21.4, [0x7ab8f0, CREAM], 'plush'],
     [X - 19, Z + 15, [0xb48cf0, CREAM], 'plush'],
-    [X + 4, Z - 20.5, [0x66c08a, CREAM], 'cone'],
+    [X + 6, Z - 20.6, [0x66c08a, CREAM], 'cone'],
   ];
   for (const [x, z, colors, goods] of s) b.prop(stall({ colors, goods }), { x, z, ry: facing([x, z], [X, Z]) });
   T.many(
@@ -63,8 +63,8 @@ export function buildMarket(b) {
     [
       [X + 18.4, Z - 6.6],
       [X + 19.6, Z - 6.2],
-      [X - 4.6, Z + 20.6],
-      [X + 9.2, Z - 21],
+      [X + 3.4, Z + 18.4],
+      [X + 15.6, Z - 20],
     ],
     { look: 'barrel' },
   );
@@ -96,7 +96,7 @@ export function buildMarket(b) {
     ],
     { berry: 0xff6b6b },
   );
-  T.bell({ x: X + 9.6, z: Z + 19.4, ry: Math.PI + 0.4 });
+  T.bell({ x: X + 10.6, z: Z + 22.6, ry: Math.PI + 0.4 });
   b.npc({
     x: X + 14.6,
     z: Z - 4.4,
@@ -109,11 +109,12 @@ export function buildMarket(b) {
   b.chest({ x: X - 36, z: Z + 7, ry: 1.2, coins: 12 });
 
   // 장터를 덮는 전구 줄: 가운데 팝콘 기계 지붕에서 바깥 기둥으로
-  const n = 9;
+  const spots = [22, 64, 113, 152, 206, 236, 262, 296, 327].map((d) => (d / 180) * Math.PI);
+  const n = spots.length;
   for (let i = 0; i < n; i++) {
-    const a = ((i + 0.5) / n) * Math.PI * 2;
+    const a = spots[i];
     const [x, z] = [X + Math.sin(a) * 17.6, Z + Math.cos(a) * 17.6];
-    const a2 = ((i + 1.5) / n) * Math.PI * 2;
+    const a2 = spots[(i + 1) % n];
     b.prop(
       merge([cyl(0.13, 0.2, 7.2, 6, 0xe8715c), cyl(0.36, 0.5, 0.36, 8, CREAM), ico(0.24, 0, GOLD).translate(0, 7.3, 0)]),
       { x, z },
@@ -127,7 +128,7 @@ export function buildMarket(b) {
     });
   }
   avenue(b, ROADS[4].pts, { every: 11, off: 5.2, color: 0xe8715c, from: 5, to: 38 });
-  avenue(b, ROADS[10].pts, { every: 10, off: 4.6, color: 0xe8715c });
+  avenue(b, ROADS[10].pts, { every: 10, off: 4.6, color: 0xe8715c, skip: (x, z) => z > 78 || z < 36 });
   planters(
     b,
     [
@@ -148,7 +149,7 @@ export function buildMarket(b) {
   );
   groves(b, 'peach', [
     [X - 34, Z + 26, 8, 5],
-    [X + 36, Z - 18, 8, 4],
+    [X + 24, Z - 34, 4, 2],
     [X + 14, Z + 34, 7, 3],
   ]);
   groves(b, 'round', [

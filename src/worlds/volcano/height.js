@@ -134,7 +134,7 @@ function volcano(x, z, r, deg) {
     const shelf = deg < 0 ? lowRoad(deg) : lerp(high - 8, 13, clamp((r - 58) / 25));
     let t = lerp(high, shelf, smooth(55, 58.5, r) * (1 - landing));
     // 용암 내가 가로지르는 골
-    if (r > 36 && r < 62) t -= 3.6 * smooth(7.5, 5, Math.abs(z - VOL.cz)) * (x < 0 ? 1 : 0);
+    if (r > 36 && r < 62) t -= 3.6 * smooth(8.6, 5, Math.abs(z - VOL.cz)) * (x < 0 ? 1 : 0);
     if (landing > 0.5) return lerp(t, 22, landing);
     return lerp(rim, t, smooth(33, 36, r));
   }

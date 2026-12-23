@@ -225,7 +225,7 @@ export function glowVeins(b, sets) {
       for (let k = 0; k < 6; k++) out.col.push(tint.r, tint.g, tint.b);
     }
   };
-  const crack = (x, z, len, dir, w) => {
+  const crack = (x, z, len, dir, w, road = false) => {
     const pts = [[x, z]];
     let a = dir;
     for (let s = 0; s < len; s += 0.9) {
@@ -233,10 +233,10 @@ export function glowVeins(b, sets) {
       x += Math.sin(a) * 0.9;
       z += Math.cos(a) * 0.9;
       const y = b.heightAt(x, z);
-      if (y == null || y < 0.7 || roadDist(x, z) < 1.2) break;
+      if (y == null || y < 0.7 || (!road && roadDist(x, z) < 1.2)) break;
       pts.push([x, z]);
       if (w > 0.2 && s > 1.5 && R() < 0.2)
-        crack(x, z, len * R.range(0.25, 0.5), a + (R() < 0.5 ? 0.9 : -0.9), w * 0.55);
+        crack(x, z, len * R.range(0.25, 0.5), a + (R() < 0.5 ? 0.9 : -0.9), w * 0.55, road);
     }
     if (pts.length < 3) return;
     const thin = (k) => 1 - k * 0.85;
@@ -255,10 +255,35 @@ export function glowVeins(b, sets) {
       (k) => tint.copy(c0).lerp(c1, k),
     );
   };
-  for (const { list, tones, rim } of sets) {
+  /** 벽에 난 금: 점마다 [x, y, z]. 벽을 따라 폭을 벌린다 */
+  const onWall = (pts, w) => {
+    const n = new THREE.Vector3(0, 0.6, 0.8);
+    const d = new THREE.Vector3();
+    const layer = (wide, lift, out, tone) => {
+      const rows = pts.map((p, i) => {
+        const [q, r] = [pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, i + 1)]];
+        d.set(r[0] - q[0], r[1] - q[1], r[2] - q[2]).cross(n).normalize();
+        const k = wide(i / (pts.length - 1));
+        return [-1, 1].map((s) => [p[0] + d.x * k * s, p[1] + d.y * k * s + lift * 0.6, p[2] + d.z * k * s + lift * 0.8]);
+      });
+      for (let i = 0; i < rows.length - 1; i++) {
+        const [a, c] = rows[i];
+        const [e, f] = rows[i + 1];
+        out.pos.push(...a, ...e, ...c, ...c, ...e, ...f);
+        tone(i / rows.length);
+        for (let k = 0; k < 6; k++) out.col.push(tint.r, tint.g, tint.b);
+      }
+    };
+    const thin = (k) => w * (1 - k * 0.8);
+    layer((k) => thin(k) + 0.3, 0.16, edge, () => tint.copy(cr));
+    layer(thin, 0.24, core, (k) => tint.copy(c0).lerp(c1, k));
+  };
+  for (const { list, tones, rim, walls, roads } of sets) {
     [c0, c1, cr] = [tones[0], tones[1], rim].map((c) => new THREE.Color(c));
     for (const [x, z, len, dir] of list)
       for (let i = 0; i < 3; i++) crack(x, z, len * R.range(0.6, 1), dir + i * 2.1, 0.34);
+    for (const [x, z, len, dir] of roads ?? []) for (const a of [0, 2.7]) crack(x, z, len * 0.6, dir + a, 0.17, true);
+    for (const w of walls ?? []) onWall(w.pts, w.w);
   }
   const build = ({ pos, col }, mat) => {
     const g = new THREE.BufferGeometry();

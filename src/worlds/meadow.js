@@ -5,6 +5,7 @@ import { carpet, plantForest } from './meadow/cover.js';
 import { buildLife, buildQuests, buildVistas, rideShadows } from './meadow/quests.js';
 import { resetPlaces } from './meadow/tools.js';
 import { intro } from './meadow/fx.js';
+import { mood } from './meadow/mood.js';
 import { buildStart } from './meadow/zones/start.js';
 import { buildVillage } from './meadow/zones/village.js';
 import { buildBeeHill, buildFlowers } from './meadow/zones/flowers.js';
@@ -24,16 +25,16 @@ export default {
   subtitle: '봄바람 살랑, 모험이 시작되는 언덕',
   spawn: { x: 0, z: 150, yaw: 0 },
   killY: -14,
-  cull: 160,
-  cullProps: 110,
+  cull: 136,
+  cullProps: 100,
   cullToy: 62,
   cullEntity: 115,
   map: { x0: -165, z0: -285, x1: 165, z1: 180, top: 90 },
   theme: {
-    sky: { top: 0x3f9fe8, mid: 0x8fd8ee, bottom: 0xfff0cf, sunSize: 1.2 },
+    sky: { top: 0x3f9fe8, mid: 0x8fd8ee, bottom: 0xcdeef2, sunSize: 1.2 },
     sun: { dir: [0.66, 0.62, 0.34], color: 0xffeccb, intensity: 2.85, shadow: 0.82 },
-    hemi: { sky: 0xd2e6ff, ground: 0xa79cc0, intensity: 1.2 },
-    fog: { color: 0xbfeaee, glow: 0xfff0c8, near: 74, far: 172, height: [-6, 14, 0.7] },
+    hemi: { sky: 0xd2e6ff, ground: 0xc6cfb4, intensity: 1.2 },
+    fog: { color: 0xc6ecf1, glow: 0xfff0c8, near: 105, far: 330, height: [-6, 14, 0.7] },
     rim: { color: 0xfff4c8, strength: 0.38 },
     wind: 0.42,
     clouds: { count: 7, color: 0xffffff, bottom: 0xcfe4f6, yMin: 60, yMax: 120, rMin: 170, rMax: 300, size: 1.5 },
@@ -77,6 +78,7 @@ export default {
     buildLife(b);
     buildVistas(b);
     rideShadows(b);
+    mood(b, this.theme);
   },
   onStart(game) {
     if (!game.debug) this.playIntro(game);

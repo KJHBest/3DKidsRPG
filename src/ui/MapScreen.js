@@ -141,6 +141,7 @@ export class MapScreen {
     const open = this.open[i];
     const same = i === this.sel;
     this.sel = i;
+    if (open) app.prepare(w.id);
     if (!quiet && !same) {
       this.ui.sfx('ui_click');
       this.scene.select(i);
@@ -163,9 +164,9 @@ export class MapScreen {
     $(b, 'span').textContent = !open ? '잠겼어' : w.free ? '놀러 가자!' : '출발!';
     b.dataset.sfx = open ? 'ui_open' : 'none';
   }
-  /** 이미 고른 섬을 한 번 더 누르면 바로 출발 */
+  /** 이미 고른 섬을 한 번 더 누르면 바로 출발. 키보드·패드는 옮겨 가는 것이 고르기라 한 번이면 된다 */
   pick(i) {
-    if (i === this.sel && this.armed === i) return this.go();
+    if (i === this.sel && (this.armed === i || this.ui.kbd)) return this.go();
     this.armed = i;
     if (i !== this.sel) this.select(i);
     else this.scene.select(i);

@@ -5,6 +5,7 @@ import * as Houses from '../model/buildings.js';
 import * as Decor from '../model/decor.js';
 import * as Plants from '../model/plants.js';
 import * as Town from '../model/town.js';
+import { orbitCam } from '../play/ridecam.js';
 import { PAL } from '../model/shape.js';
 import { blooms, put, reserve, trees, tulipRows } from '../tools.js';
 
@@ -18,7 +19,7 @@ export function buildVillage(b) {
   houses(b);
   starHouse(b);
   market(b);
-  b.ride.carousel({
+  const carousel = b.ride.carousel({
     id: 'carousel',
     label: '꽃 회전목마',
     x: -27,
@@ -29,7 +30,10 @@ export function buildVillage(b) {
     trim: 0xffd45c,
     floor: 0xffe3cf,
     quest: 'ride',
+    // 지붕 밑, 내 동물 바로 바깥에서 함께 돈다
+    cam: { focus: null, dist: 5.8, pitch: 0.1, rate: 4 },
   });
+  orbitCam(b, carousel, 1, 0.3);
   reserve(-27, 47, 9.5);
   T.xylophone({ x: 15, z: 75.5, ry: 0.25 });
   reserve(15, 75.5, 6);
@@ -68,7 +72,6 @@ export function buildVillage(b) {
     [14, 31, 0, 1.5],
     [40, 71, 2, 1.8],
     [26, 88, 1, 1.9],
-    [-28, 86, 0, 1.8],
     [-44, 44, 2, 1.7],
     [12, 94, 2, 1.5],
   ]);
@@ -79,12 +82,12 @@ export function buildVillage(b) {
     [36, 78, 4, 2, -0.6],
     [-42, 72, 4.4, 1, 0.8],
   ]);
-  tulipRows(b, [-20, 86, -8, 94], { seed: 9, colors: [0xffd66b, 0xff7f73, 0xfff3e2] });
-  tulipRows(b, [22, 28, 38, 34], { seed: 10, colors: [0xffa9b8, 0xfff3e2, 0xc9a8f5] });
-  b.coinRing(0, null, 58, 6.6, 12);
+  tulipRows(b, [-20, 86, -8, 94], { seed: 9, colors: [0xffc22e, 0xff5548, 0xf4ead8] });
+  tulipRows(b, [22, 28, 38, 34], { seed: 10, colors: [0xff7fa0, 0xf4ead8, 0xa97cf0] });
+  b.coinRing(0, null, 58, 6.6, 9);
   b.coinLine([0, 40], [2, 20], 7);
-  b.coinLine([18, 60], [40, 69], 7);
-  b.coinLine([-16, 64], [-44, 69], 8);
+  b.coinLine([18, 60], [40, 69], 5);
+  b.coinLine([-16, 64], [-44, 69], 6);
 }
 
 function fountain(b) {

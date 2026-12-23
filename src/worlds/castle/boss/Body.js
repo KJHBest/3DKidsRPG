@@ -11,8 +11,8 @@ export const BODY_R = 2.1;
 
 export class CloudBody {
   _buildBody() {
-    const base = 0x3a3a88,
-      light = 0x8a84dc,
+    const base = 0x7466d2, // 남색 바닥 위에서도 또렷하게 보이는 밝은 먹구름빛
+      light = 0xe9dcff,
       B = this.body;
     this.skin = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { rim: 1.6 });
     const M = (g, cast = true) => {
@@ -45,8 +45,8 @@ export class CloudBody {
       [0, 2.7, -1.05, 0.8],
     ])
       parts.push(
-        LP.paint(LP.roughen(new THREE.IcosahedronGeometry(r, 1), 0.05, r * 9), 0x4c48a0, {
-          top: 0x9f98ea,
+        LP.paint(LP.roughen(new THREE.IcosahedronGeometry(r, 1), 0.05, r * 9), 0x8a7ce0, {
+          top: 0xf6ecff,
           seed: 5,
         }).translate(x, y, z),
       ); // 뭉게 머리

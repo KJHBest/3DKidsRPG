@@ -135,6 +135,10 @@ export function isOwned(save, cat, id) {
   if (save.data.owned.includes(itemKey(cat, id))) return true;
   return it?.gift ? !isLocked(it, save) : it?.price === 0;
 }
+/** 저장된 차림에서 없어진 아이템을 벗긴다(없는 색은 민트로) */
+export function cleanOutfit(o) {
+  for (const [cat] of CATEGORIES) if (o[cat] && !findItem(cat, o[cat])) o[cat] = cat === 'color' ? 'mint' : null;
+}
 /** 해금 조건을 아직 못 채웠는가 (save: Save 인스턴스) */
 export function isLocked(item, save) {
   const u = item?.unlock;
@@ -2888,11 +2892,13 @@ const TABLE = { hat: HATS, wings: WINGS, back: BACKS };
  */
 export function buildItem(cat, id, fit = null) {
   if (!id) return null;
-  const def = cat === 'face' ? (FACES[id] ? { follow: 1, make: FACES[id] } : null) : (TABLE[cat]?.[id] ?? null);
+  const list = cat === 'face' ? FACES : TABLE[cat];
+  if (!list || !Object.hasOwn(list, id)) return null;
+  const def = cat === 'face' ? { follow: 1, make: FACES[id] } : list[id];
   const alt = fit === 'helmet' && typeof def?.helmet === 'function',
     key = itemKey(cat, id) + (alt ? '+helmet' : '');
   if (_built.has(key)) return _built.get(key);
-  const out = def ? { ...def, id, parts: alt ? def.helmet() : def.make() } : null;
+  const out = { ...def, id, parts: alt ? def.helmet() : def.make() };
   if (alt) Object.assign(out, { hingeY: HELMET.y, wingFit: [0.4, 0.1, 0.1] });
   _built.set(key, out);
   return out;

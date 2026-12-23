@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
 import * as P from '../parts.js';
+import { chaseCam } from '../play/ridecam.js';
 import { BALL } from '../layout.js';
 
 const { C } = P;
@@ -90,7 +91,7 @@ export function ballroom({ b, k, T, X, ride }) {
   X.waltz({ x, y: Y, z: z + 13, depth: 13, quest: 'ball' });
   T.pianoTiles({ x, y: Y, z: z - r + 6, song: 'bell', quest: 'ball', title: '오르간 연주' });
   T.photoSpot({ x: x - 16, y: Y, z: z + 13, ry: -0.9, friends: [0xff9ac0, 0xffd86a, 0x9fd0ff] });
-  ride.swingRide({
+  const lights = ride.swingRide({
     id: 'chandelier',
     label: '샹들리에 그네',
     x: 77,
@@ -100,6 +101,7 @@ export function ballroom({ b, k, T, X, ride }) {
     chairs: [0xff9ac0, 0xffd86a, 0x9fb8ff],
     quest: 'ride',
   });
+  chaseCam(lights, { dist: 7, pitch: 0.02, out: 0.5 });
   T.many(
     'butterflies',
     [

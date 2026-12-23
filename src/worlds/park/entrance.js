@@ -147,8 +147,6 @@ export function buildEntrance(b) {
   planters(
     b,
     [
-      [-9.6, 127, 1.2],
-      [9.6, 127, 1.2],
       [-10, 98.8],
       [10, 99],
       [-10, 78],

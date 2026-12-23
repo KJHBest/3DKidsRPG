@@ -178,8 +178,8 @@ export const MEMORY = ['meadow', 'desert', 'snow', 'amazon', 'volcano', 'castle'
     x: RING.x + Math.cos(a) * RING.r,
     z: RING.z + Math.sin(a) * RING.r,
     y: RING.y + [0, 1.1, 2.2, 3.3, 2.7, 1.6, 0.6][i],
-    rx: 8.4,
-    rz: 8.4,
+    rx: 9.3, // 옆 섬과의 틈은 4m, 그 사이를 구름 징검돌이 메운다
+    rz: 9.3,
     deep: 9,
     seed: 90 + i,
     small: true,

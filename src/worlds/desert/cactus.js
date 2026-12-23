@@ -1,4 +1,5 @@
 // 선인장 꽃동산: 꽃 발판을 딛고 거대 선인장 꼭대기까지. 별 하나가 꽃 속에 있다
+import { closer, yawTo } from './play.js';
 import * as P from './props.js';
 import { ZONES } from './layout.js';
 import { palms, pokes } from './util.js';
@@ -272,7 +273,7 @@ function buildPlay(b) {
     ],
     { colors: [0xff8fb8, 0xffd34d, 0x8fe3c0, 0xffffff] },
   );
-  b.ride.swingRide({
+  const petals = b.ride.swingRide({
     id: 'petals',
     label: '꽃잎 그네',
     x: 94,
@@ -282,6 +283,7 @@ function buildPlay(b) {
     trim: C.gold,
     quest: 'ride',
   });
+  closer(petals, { dist: 9, pitch: 0.1, k: 1, chase: true, yaw: yawTo([94, -32], [0, 20]) });
   b.bounce({ x: 109.5, z: 10, power: 15, r: 1.3, color: 0xff9fc6 });
   const aloe = LP.merge(
     Array.from({ length: 9 }, (_, i) =>

@@ -1,6 +1,7 @@
 // 움직이는 식구들: 퍼레이드 수레(올라탈 수 있다), 산책하는 손님 슬라임, 팝콘 기계
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
+import { trainSights } from './sights.js';
 import { doll } from '../../world/rides/util.js';
 import { kernel } from './market.js';
 import { CREAM, GOLD, TAU, bigTop, lathe, range, shade, star, stripedRoof } from './shapes.js';
@@ -332,14 +333,14 @@ export function buildActors(b) {
 
 /** 공원을 한 바퀴 도는 기차. 나무를 심기 전에 먼저 놓는다 */
 export function buildTrain(b) {
-  b.ride.rail({
+  const train = b.ride.rail({
     id: 'train',
     label: '꼬마 기차',
     car: 'train',
     mode: 'loop',
     run: true,
-    speed: 14,
-    dwell: 1.6,
+    speed: 17.5,
+    dwell: 1.4,
     cars: 3,
     quest: 'ride',
     path: [
@@ -374,4 +375,5 @@ export function buildTrain(b) {
       [46, null, 132],
     ],
   });
+  trainSights(b, train);
 }

@@ -2,6 +2,7 @@
 import * as P from './props.js';
 import * as S from './fx.js';
 import { ZONES } from './layout.js';
+import { closer, film, needRide, yawTo } from './play.js';
 import { bunting, flag, palms, pokes, stall } from './util.js';
 
 const { C } = P;
@@ -60,7 +61,7 @@ function sandBoat(b, hull, sailA, sailB) {
 }
 
 export function buildHarbor(b) {
-  S.sandSea(b, { x: 128, z: 128, r: 34, y: Y });
+  S.sandSea(b, { x: 126, z: 126, r: 46, y: Y });
   buildPier(b);
   buildVehicles(b);
   buildShip(b);
@@ -138,14 +139,14 @@ function buildPier(b) {
   beam.position.set(84, b.heightAt(84, 147) + 16.8, 147);
   b.object(beam, (dt, t) => (beam.rotation.y = t * 0.6), { cull: 200 });
   stall(b, 88, 107, 1.4, { w: 4.4, a: C.teal, seed: 8 });
-  stall(b, 118, 90, -0.5, { w: 4, a: C.gold, seed: 9 });
+  stall(b, 109, 85.5, 0.3, { w: 4, a: C.gold, seed: 9 });
   for (const [x, z, c] of [
     [99, 116.5, C.ruby],
     [127.5, 117, C.teal],
     [83, 121, C.gold],
   ])
-    flag(b, x, z, { h: 8, c });
-  bunting(b, [99, 8.4, 116.5], [127.5, 8.4, 117], 24);
+    flag(b, x, z, { h: 11, c });
+  bunting(b, [99, 11.6, 116.5], [127.5, 11.6, 117], 24);
   palms(b, [
     [84, 98, 7, 1],
     [80, 92, 9, 2],
@@ -188,7 +189,7 @@ function buildVehicles(b) {
     zone: { x: 118, z: 112, r: 48 },
     ceil: 18,
   });
-  b.toy.ringRace({
+  const race = b.toy.ringRace({
     id: 'rugRace',
     x: 126,
     z: 101,
@@ -208,8 +209,11 @@ function buildVehicles(b) {
     ],
     quest: 'play',
   });
-  b.ride.boostPad({ x: 140, z: 88, ry: -0.9 });
-  b.ride.ramp({ x: 126, z: 80, ry: -0.9, colors: [C.ruby, C.cream] });
+  needRide(b, race, { ids: ['rug'], say: '나는 양탄자를 타고 와 봐! 반짝이를 따라가면 있어.' });
+  // 모래배 놀이: 바다 동쪽 물길에서 부스트를 밟고 점프대로 슝 (걸어 다니는 길은 비워 둔다)
+  b.ride.boostPad({ x: 159, z: 124, ry: Math.PI });
+  b.ride.ramp({ x: 159, z: 108, ry: Math.PI, colors: [C.ruby, C.cream] });
+  b.coinArc([159, Y + 5.2, 104], [159, Y + 1.4, 90], 6, 1.6);
   b.ride.cannon({
     id: 'cannon',
     label: '언덕행 대포',
@@ -225,7 +229,7 @@ function buildVehicles(b) {
 
 /** 바이킹: 용머리 대신 모래 고래 머리를 단 배 */
 function buildShip(b) {
-  b.ride.pirateShip({
+  const viking = b.ride.pirateShip({
     id: 'viking',
     label: '모래 폭풍 바이킹',
     x: 146,
@@ -235,25 +239,90 @@ function buildShip(b) {
     colors: { hull: C.ruby, trim: C.gold, frame: C.teal, accent: C.cream },
     quest: 'ride',
   });
-  b.ride.rail({
+  closer(viking, { dist: 11, pitch: 0.36, k: 0.7, yaw: 1.25, lift: 0.6 });
+  const whale = b.ride.rail({
     id: 'whale',
     label: '모래고래 타기',
     car: 'whale',
     mode: 'loop',
-    speed: 11,
+    speed: 12.5,
     line: 'none',
-    coins: 12,
+    coins: 0,
     quest: 'ride',
     path: [
-      [117, Y + 0.9, 130, { stop: '부두', side: 'left', pad: [121.9, Y + 0.77, 130] }],
-      [116, Y + 0.6, 141],
-      [107, Y + 4.6, 149.5],
-      [96, Y + 1.2, 146],
-      [92.5, Y + 0.6, 136],
-      [98, Y + 3.8, 127.8],
-      [108, Y + 1, 126.6],
+      [117, Y + 0.9, 131, { stop: '부두', side: 'left', pad: [121.9, Y + 0.77, 131] }],
+      [115, Y + 0.2, 141],
+      [107, Y + 2.6, 148.5], // 첫 점프 2m
+      [97, Y + 0.2, 147.5],
+      [94, Y + 0.2, 153.5],
+      [102, Y + 0.3, 157.5],
+      [111, Y + 0.3, 157],
+      [122, Y + 5.6, 154.5], // 둘째 점프 5m
+      [133, Y + 0.3, 151],
+      [141, Y - 3.4, 146.5], // 모래 속으로 쏙
+      [151, Y - 3.4, 142.5],
+      [156, Y + 0.2, 131],
+      [155, Y + 0.3, 119],
+      [146, Y + 0.6, 109],
+      [134, Y + 7.4, 106], // 셋째 점프 9m: 부두를 훌쩍 넘는다
+      [123, Y + 9.6, 111],
+      [117.4, Y + 5.6, 120.5],
     ],
     deck: false,
+  });
+  leaps(b, whale);
+}
+
+/** 고래가 뛰고 잠길 때마다: 모래 물보라, 철썩 소리, 화면 흔들림. 마지막 점프는 피라미드를 배경으로 */
+function leaps(b, ride) {
+  const pos = ride.lead.position;
+  const dive = new b.THREE.Vector3();
+  const at = new b.THREE.Vector3();
+  const { len } = ride.track;
+  // 고래 등 높이로 이어지는 동전: 잠수하는 곳은 비운다
+  const F = { p: new b.THREE.Vector3(), t: new b.THREE.Vector3(), u: new b.THREE.Vector3(), x: new b.THREE.Vector3() };
+  for (let i = 0; i < 20; i++) {
+    ride.track.at(len * (0.05 + i * 0.047), F);
+    if (F.p.y > Y - 0.2) b.coin(F.p.x, F.p.y + ride.carDef.seat[1] + 0.9, F.p.z);
+  }
+  const splash = (game, k) => {
+    at.set(pos.x, Y + 0.3, pos.z);
+    game.audio.sfx('splash_big');
+    game.camera.shake = Math.max(game.camera.shake, 0.16 + k * 0.2);
+    for (const [colors, count, speed, size] of [
+      [[0xfff8ec, 0x9fe8e4], 26, 9, 0.5],
+      [[0x5fd0cc, 0x4a93d6, 0xfff8ec], 30, 6, 0.34],
+    ])
+      game.particles.burst({ pos: at, colors, count: Math.round(count * (0.6 + k)), radius: 2.4, speed: speed * (0.7 + k * 0.5), up: 0.9, size, life: 1.1, gravity: -14 }); // prettier-ignore
+  };
+  film(ride, (v, dt, game) => {
+    const y = pos.y - Y;
+    const was = ride.shot ?? y;
+    ride.shot = y;
+    if (was > 1.1 && y <= 1.1) splash(game, Math.min(1, ride.top / 8));
+    if (was < 1.1 && y >= 1.1) splash(game, 0.15), (ride.top = 0);
+    if (was > -0.6 && y <= -0.6) splash(game, 0.5);
+    if (was < -0.6 && y >= -0.6) splash(game, 0.7);
+    ride.top = Math.max(ride.top ?? 0, y);
+    // 잠수: 카메라는 모래 위에서 볼록한 물결을 따라간다
+    if (y < 0.1) {
+      v.focus = dive.set(pos.x, Y + 1.6, pos.z);
+      if ((ride.puff = (ride.puff ?? 0) - dt) <= 0) {
+        ride.puff = 0.04;
+        game.particles.burst({ pos: at.set(pos.x, Y + 0.4, pos.z), colors: [0xfff8ec, 0x5fd0cc, 0x8f86e0], count: 3, radius: 1.3, speed: 4, up: 0.9, size: 0.42, life: 0.7, gravity: -9 }); // prettier-ignore
+      }
+    } else if (v.focus) {
+      v.focus = null;
+      ride.focusAt = null;
+    }
+    v.dist = 14;
+    v.pitch = 0.26;
+    if (ride.s / len > 0.74 && ride.s / len < 0.97) {
+      v.yaw = yawTo([pos.x, pos.z], [0, -150]);
+      v.dist = 17;
+      v.pitch = 0.14;
+      v.rate = 3;
+    }
   });
 }
 
@@ -279,7 +348,7 @@ function buildLife(b) {
     { mat: 'foliage' },
   );
   b.toy.baby({ x: 143.6, z: 93.6, y: b.heightAt(146, 92) + 1.9 });
-  b.chest({ x: 152.5, z: 100, ry: -1, coins: 12 });
+  b.chest({ x: 151.5, z: 84, ry: -0.6, coins: 12 });
 }
 
 function buildBeachPlay(b) {

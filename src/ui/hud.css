@@ -425,6 +425,7 @@
   white-space: nowrap;
 }
 .world-title p {
+  text-wrap: balance;
   width: fit-content;
   max-width: 88vw;
   margin-top: 0.35rem;
@@ -888,12 +889,19 @@
   transition: opacity 0.2s;
 }
 /* 미니게임 결과가 뜬 동안 놀이 방법 안내는 쉰다 */
+.notices.away,
 .hud:has(.gp-result:not([hidden])) .notices {
   opacity: 0;
 }
 @media (max-height: 460px), (max-width: 520px) {
   .hud:has(.notice) .combo {
     opacity: 0;
+  }
+  /* 그림이 여럿이면 글 위로 올려서 글이 좁게 접히지 않게 */
+  .notice:has(.pics > :nth-child(4)) {
+    flex-direction: column;
+    gap: 0;
+    text-align: center;
   }
   .hud:has(.world-title:not([hidden]), .zone-card:not([hidden]), .gp-result:not([hidden]))
     :is(.hud-quests, .hud-count),

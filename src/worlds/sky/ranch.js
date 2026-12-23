@@ -59,7 +59,7 @@ function cloudMill(b) {
   hub.position.set(MILL.x + Math.sin(1.1) * 3.4, y + 9.6, MILL.z + Math.cos(1.1) * 3.4);
   hub.rotation.y = 1.1;
   b.object(hub, (dt, t) => (hub.rotation.z = t * 0.7), { cull: 260 });
-  const puff = softCloud({ r: 1.3, n: 4, seed: 4, light: 0xffffff, dark: 0xb4c0f4 });
+  const puff = softCloud({ r: 1.3, n: 4, detail: 1, seed: 4, light: 0xffffff, dark: 0xb4c0f4 });
   const from = new THREE.Vector3(-3.4, 7, -1.2)
     .applyAxisAngle(new THREE.Vector3(0, 1, 0), 1.1)
     .add(new THREE.Vector3(MILL.x, y, MILL.z));
@@ -79,7 +79,7 @@ function cloudMill(b) {
 }
 /** 구름 건초 더미: 밟으면 통 튀는 덩어리와 굴러다니는 솜뭉치 */
 function cloudHeaps(b) {
-  const heap = softCloud({ r: 2.3, n: 4, seed: 12, light: 0xffffff, dark: 0xaebdf4, flat: true });
+  const heap = softCloud({ r: 2.3, n: 4, detail: 1, seed: 12, light: 0xffffff, dark: 0xaebdf4, flat: true });
   for (const [x, z, s, ry] of [
     [-22, 111, 1, 0.4],
     [-27.5, 114, 1.25, 1.3],
@@ -206,7 +206,7 @@ export function buildRanch(b) {
   );
   b.grass({
     area: [-54, 95, 54, 176],
-    count: 1500,
+    count: 1350,
     color: 0x4fc79b,
     tip: 0xd4ffd8,
     h: 0.42,

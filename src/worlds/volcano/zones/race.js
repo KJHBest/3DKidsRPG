@@ -1,5 +1,8 @@
 // 흑요석 경주장: 하트 모양 트랙을 용암 탐사차로 달리고, 가운데에서 볼링
+import * as LP from '../../../gfx/lowpoly.js';
 import { TRACK } from '../layout.js';
+import { TrackGuard, bumperRail } from '../play/guard.js';
+import { headbuttDemo, threeFrames } from '../play/party.js';
 import { columns, crystals, flags, lamps } from '../place.js';
 import { startArch, tireStack } from '../models/speedway.js';
 
@@ -47,9 +50,11 @@ export function race(b, T) {
 
   const gate = onTrack(0.06);
   b.prop(startArch(), { x: gate.x, z: gate.z, ry: gate.ry }, {});
-  for (const k of [0.2, 0.46, 0.8]) b.ride.boostPad({ ...onTrack(k) });
+  for (const k of [0.2, 0.575, 0.8]) b.ride.boostPad({ ...onTrack(k) });
   b.ride.ramp({ ...onTrack(0.3), w: 6 });
-  b.ride.ramp({ ...onTrack(0.55), w: 6 });
+  b.ride.ramp({ ...onTrack(0.69), w: 6, power: 9 });
+  bumperRail(b);
+  new TrackGuard(b, ['rover', 'rover2']);
   const tires = tireStack();
   for (let i = 0; i < 26; i++) {
     const at = onTrack(i / 26);
@@ -59,8 +64,17 @@ export function race(b, T) {
     if (i % 3 === 0) T.crate({ x, z, look: 'barrel', coins: 1 });
     else T.poke({ x, z, geo: tires, react: 'hop', sfx: 'bump', r: 0.8, h: 1.2, collide: true });
   }
-  T.bowling({ x: -112, z: 144, ry: Math.PI / 2, quest: 'game', len: 11 });
-  T.targets({ x: -132, z: 144, ry: -0.2, n: 5, quest: 'game' });
+  threeFrames(T.bowling({ x: -111, z: 142.6, ry: Math.PI / 2, quest: 'game', len: 13, n: 10, title: '세 판 볼링' }));
+  // 과녁은 트랙 안쪽 풀밭 한가운데. 몸으로 부딪혀도 닿게 낮게 세운다
+  const aims = [
+    [-119, 150.4],
+    [-124.4, 149.6],
+    [-129, 153],
+    [-125, 157],
+    [-119, 157.4],
+  ].map(([x, z]) => [x, (b.heightAt(x, z) ?? 3.4) + 1.15, z]);
+  const targets = T.targets({ x: -111, z: 153.5, ry: Math.PI / 2, list: aims, quest: 'game', how: '일어선 과녁에 몸을 콩! 부딪혀 봐!' });
+  headbuttDemo(b, targets);
   T.goalNet({ x: -76, z: 150, ry: -1.4 });
   T.ball({ x: -84, z: 152, look: 'soccer' });
   T.many('pinwheel', [
@@ -107,7 +121,6 @@ export function race(b, T) {
     { color: 0x4b4a7c, top: 0x8a8cba },
   );
   crystals(b, [
-    [-120, 156, 3.4, 'mint'],
     [-150, 118, 4.6, 'violet'],
     [-70, 128, 3.4, 'mint'],
     [-118, 134, 2, 'rose'],
@@ -115,14 +128,14 @@ export function race(b, T) {
   flags(b, [
     [gate.x + 7, gate.z + 2, 0xf0763e, 6],
     [-72, 118, 0x35c4c4, 6],
-    [-128, 162, 0xe8b04e, 6],
+    [-134, 149, 0xe8b04e, 6],
   ]);
   lamps(b, [
     [-50, 121.5],
     [-72, 129],
     [-110, 110],
   ]);
-  b.heart(-122, null, 150);
+  b.heart(-138, null, 146);
   b.chest({ x: -156, z: 166, ry: 2.3 });
   T.baby({ x: -168, z: 142, color: 0x9ff0b0 });
   b.coinLine([-44, 117], [-94, 126], 11);

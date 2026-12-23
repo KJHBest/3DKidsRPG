@@ -4,6 +4,7 @@ import * as LP from '../../gfx/lowpoly.js';
 import { avenue, facing, groves, lamps, local, railGap } from './decor.js';
 import { ghostGeo, mansion, pumpkin } from './mansion.js';
 import { boulders, spookyTree } from './trees.js';
+import { haunt } from './haunt.js';
 import { star } from './shapes.js';
 import { FOREST, MANSION, ROADS } from './layout.js';
 
@@ -259,6 +260,12 @@ export function buildForest(b, story) {
     [-112, -72, 1.2],
     [-93, -124, 1.5],
     [-104, -129, 2],
+    // 돌길을 밝히는 호박 등
+    [-92.2, -68.6, 0.75],
+    [-101.4, -73, 0.7],
+    [-95, -80.6, 0.75],
+    [-103.6, -87.6, 0.7],
+    [-111.4, -82.6, 0.75],
   ];
   b.scatter(
     P.std,
@@ -274,6 +281,7 @@ export function buildForest(b, story) {
     b.level.physics.addWall(new THREE.CylinderGeometry(s, s, s * 1.4, 8).translate(x, b.heightAt(x, z) + s * 0.6, z));
 
   const geo = ghostGeo();
+  haunt(b, geo);
   for (const [x, z] of [
     [-141.5, -100.5],
     [-88, -88],
@@ -330,9 +338,9 @@ export function buildForest(b, story) {
   T.many(
     'lantern',
     [
-      [-106.5, -88],
-      [-104, -102],
-      [-117.5, -102],
+      [-124.6, -90],
+      [-97.4, -93],
+      [-101, -108.6],
     ],
     { group: 'spook', any: true, coins: 6, glow: 0x8fffe0 },
   );
@@ -352,24 +360,24 @@ export function buildForest(b, story) {
     coins: 2,
   });
   b.npc({
-    x: -93.4,
-    z: -72.5,
+    x: -90.6,
+    z: -74,
     ry: -0.6,
     name: '꼬마 마녀',
     color: 'grape',
     lines: ['저택 촛대가 셋 다 꺼졌어. 불로 켜 줘!', '빗자루를 타면 하늘 고리를 지날 수 있어.'],
   });
-  b.sign({ x: -94.5, z: -64.5, text: '숨은 유령에게 까꿍 해 봐!', icon: 'npc' });
+  b.sign({ x: -92.4, z: -64.4, text: '숨은 유령에게 까꿍 해 봐!', icon: 'npc' });
   b.chest({ x: -149, z: -111, ry: 1.4, coins: 12 });
   b.heart(-80, null, -124);
-  avenue(b, ROADS[11].pts, { every: 11, off: 5, color: 0x5b4aa8, skip: (x, z) => z < -30 && z > -46 });
-  avenue(b, ROADS[12].pts, { every: 13, off: 4.8, color: 0x5b4aa8 });
+  avenue(b, ROADS[11].pts, { every: 11, off: 5, color: 0x5b4aa8, skip: (x, z) => (z < -14 && z > -56) || z > -5 });
+  avenue(b, ROADS[12].pts, { every: 13, off: 4.8, color: 0x5b4aa8, skip: (x) => x < -84 });
   lamps(
     b,
     [
-      [-103, -84, 1],
-      [-99, -104, 2],
-      [-120, -106, 0],
+      [-91.4, -86, 1],
+      [-94, -109.6, 2],
+      [-109.6, -76, 0],
     ].map(([x, z, ry]) => ({ x, z, ry })),
     0x5b4aa8,
   );

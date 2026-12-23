@@ -77,6 +77,7 @@ export function captureMap(game) {
     fog: U.uFogRange.value.clone(),
     mist: U.uFogHeight.value.z,
     fade: U.uFade.value.x,
+    view: U.uView.value,
     shadow: sun.shadow.intensity,
   };
   const restore = L.revealAll();
@@ -99,6 +100,7 @@ export function captureMap(game) {
   U.uFogRange.value.set(1e5, 2e5);
   U.uFogHeight.value.z = 0;
   U.uFade.value.x = 0;
+  U.uView.value = 0;
   sun.shadow.intensity = 0; // 그림자맵은 슬라임 둘레만 덮으므로 네모난 얼룩이 된다
   try {
     gl.setRenderTarget(rt);
@@ -115,6 +117,7 @@ export function captureMap(game) {
     U.uFogRange.value.copy(keep.fog);
     U.uFogHeight.value.z = keep.mist;
     U.uFade.value.x = keep.fade;
+    U.uView.value = keep.view;
     sun.shadow.intensity = keep.shadow;
   }
   return { canvas: toCanvas(px, W, H), ...b };

@@ -49,7 +49,8 @@ export function josa(word, withFinal, without) {
 export const forTouch = (msg, touch) =>
   touch
     ? msg
-        .replace(/\s*\((?:F\/클릭|F키|F 키)[^)]*\)/g, ' 별 버튼을 눌러 발사!')
+        .replace(/\s*\((?:F\/클릭|F키|F 키)[^)]*\)/g, ' 색깔 버튼을 눌러 발사!') // 변신하면 버튼이 그 색으로 바뀐다
+        .replace(/방향키/g, '왼쪽 동그라미')
         .replace(/R키나 내리기 버튼/, '내리기 버튼')
     : msg;
 /** 놀이공원처럼 언제나 열린 세상은 번호가 없다 */

@@ -9,6 +9,7 @@ import { hangingVines } from './plants.js';
 import { Snap } from './wildlife.js';
 import { flyingToucan, lanterns, perchedToucan } from './life.js';
 import { LEAF, SOFT, bridge, keep, plant } from './kit.js';
+import { pace, spray } from './stage.js';
 
 /** 나무 위 갑판 [x, z, 윗면 높이] */
 export const NESTS = [
@@ -42,6 +43,31 @@ function macaw() {
   });
   return { lead: body, car: null, gap: 0, seat: [0, 1.7, -0.3], upright: true, sway: 0.5, limbs: [wing(-1), wing(1)] };
 }
+
+/** 숲 위로 솟았다가 신전을 천천히 돌고, 폭포를 타고 내리꽂아 무지개 고리를 지난다. v: 그 구간의 빠르기 */
+const FLIGHT = [
+  [-106, 21.2, -108, { stop: '앵무새 둥지', v: 13 }],
+  [-120, 27.5, -99],
+  [-137, 36, -112, { v: 16 }],
+  [-139, 45, -136],
+  [-122, 50, -157, { v: 18 }],
+  [-84, 51, -165],
+  [-40, 48, -168, { v: 13 }],
+  [-6, 46, -181, { v: 10.5 }],
+  [25, 45, -166, { v: 10.5 }],
+  [30, 45, -138, { v: 12 }],
+  [16, 42, -108, { v: 16 }],
+  [4, 35, -80, { v: 19 }],
+  [0, 23.5, -57, { v: 21 }],
+  [0, 11, -43, { v: 22, on: (g) => spray(g, g.player.pos) }],
+  [-2, 7, -27, { v: 21, on: (g) => spray(g, g.player.pos, [0xff9fd0, 0xffe066, 0x9fe8ff, 0xb8ff8a, 0xffffff], 70) }],
+  [-16, 11, -8, { v: 18 }],
+  [-44, 21, -10, { v: 16 }],
+  [-68, 32, -34],
+  [-80, 37, -64, { v: 16 }],
+  [-84, 31, -90],
+  [-96, 23.5, -103, { v: 10.5 }],
+];
 
 export function buildParrots(b) {
   keep(
@@ -98,7 +124,7 @@ export function buildParrots(b) {
       [-20, null, -118, { stop: '고원 광장' }],
     ],
   });
-  b.ride.rail({
+  const bird = b.ride.rail({
     id: 'macaw',
     label: '앵무새 비행',
     car: macaw(),
@@ -106,21 +132,12 @@ export function buildParrots(b) {
     line: 'none',
     ground: false,
     speed: 13,
-    coins: 14,
+    coins: 22,
     quest: 'ride',
-    path: [
-      [-106, 21.2, -108, { stop: '앵무새 둥지' }],
-      [-122, 25, -100],
-      [-142, 32, -112],
-      [-146, 38, -138],
-      [-126, 42, -160],
-      [-94, 43, -162],
-      [-60, 40, -150],
-      [-50, 36, -124],
-      [-60, 30, -98],
-      [-84, 24, -98],
-    ],
+    cam: { dist: 14, pitch: 0.34 },
+    path: FLIGHT,
   });
+  pace(b, bird, FLIGHT);
   b.ride.slide({
     id: 'slide',
     label: '폭포 미끄럼틀',

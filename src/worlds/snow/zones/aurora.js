@@ -7,6 +7,7 @@ import { iceArch, iceLamp, shardCluster } from '../models/ice.js';
 import { floorFlake } from '../models/deco.js';
 import { deco, put } from '../place.js';
 import { snowSprites } from '../life.js';
+import { closer, yawTo } from '../../desert/play.js';
 import { curtain } from '../backdrop.js';
 
 const { x: X, z: Z, y: Y } = L.AURORA;
@@ -94,7 +95,7 @@ export function aurora(b, sky) {
       onBeat: (game, toy) => painter.paint(p, game, toy.aim),
     });
   });
-  b.ride.swingRide({
+  const swings = b.ride.swingRide({
     id: 'swings',
     label: '오로라 회전 그네',
     x: X - 1,
@@ -104,6 +105,8 @@ export function aurora(b, sky) {
     trim: 0xffffff,
     quest: 'ride',
   });
+  // 남서쪽: 바다 건너 고래 푸우와 얼음 궁전이 한눈에 보이게
+  closer(swings, { wide: 3.5, dist: 15, pitch: 0.12, yaw: yawTo([X, Z], [0, -108]), k: 0.55, lift: 1.2 });
   b.ride.slide({
     id: 'rainbow',
     label: '무지개 미끄럼틀',

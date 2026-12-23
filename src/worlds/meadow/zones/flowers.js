@@ -4,16 +4,18 @@ import * as Plants from '../model/plants.js';
 import * as FX from '../fx.js';
 import { pathDist } from '../layout.js';
 import { pollenGame } from '../play/pollen.js';
+import { hoppy } from '../play/seesaw.js';
+import { vaneKing, windTrail } from '../play/trails.js';
 import { blooms, boulders, reserve, reserveTrack, put, trees, tulipRows } from '../tools.js';
 
 export function buildFlowers(b) {
   const T = b.toy;
-  b.zone({ id: 'flowers', name: '거인 꽃밭', x: -92, z: 82, r: 40, icon: 'flower', color: 0xffc3cd });
+  b.zone({ id: 'flowers', name: '거인 꽃밭', x: -92, z: 82, r: 46, icon: 'flower', color: 0xffc3cd });
   const hive = { x: -112, z: 84, ry: 0.9 };
   pollenGame(b, hive, [
     [-74, 88, 0xff9db0, 3.4],
     [-90, 62, 0xffd23e, 3],
-    [-67, 62, 0xc9a8f5, 3.6],
+    [-65.5, 59, 0xc9a8f5, 3.6],
     [-104, 66, 0xff8a6b, 3.2],
     [-84, 98, 0xffffff, 3.8],
     [-120, 52, 0x8fd3f0, 3],
@@ -76,12 +78,12 @@ export function buildFlowers(b) {
   );
   T.baby({ x: -117, z: 90.5, hat: 2 });
   tulipRows(b, [-104, 54, -84, 60], { seed: 21, ry: 0.15 });
-  tulipRows(b, [-82, 60, -72, 67], { seed: 22, colors: [0xffd66b, 0xfff3e2, 0xffa9b8] });
-  tulipRows(b, [-96, 86, -86, 94], { seed: 23, colors: [0xc9a8f5, 0xfff3e2, 0xffa9b8] });
-  tulipRows(b, [-121, 72, -114, 78], { seed: 24, colors: [0xff7f73, 0xffd66b] });
-  tulipRows(b, [-62, 58, -48, 70], { seed: 25, ry: -0.3, colors: [0xffa9b8, 0xfff3e2, 0xc9a8f5] });
-  tulipRows(b, [-108, 58, -98, 66], { seed: 26, colors: [0xff9d95, 0xffd66b, 0xfff3e2] });
-  tulipRows(b, [-80, 86, -68, 93], { seed: 27, ry: 0.2, colors: [0xffd66b, 0xffa9b8, 0xff7f73] });
+  tulipRows(b, [-82, 60, -72, 67], { seed: 22, colors: [0xffc22e, 0xf4ead8, 0xff7fa0] });
+  tulipRows(b, [-96, 86, -86, 94], { seed: 23, colors: [0xa97cf0, 0xf4ead8, 0xff7fa0] });
+  tulipRows(b, [-121, 72, -114, 78], { seed: 24, colors: [0xff5548, 0xffc22e] });
+  tulipRows(b, [-62, 58, -48, 70], { seed: 25, ry: -0.3, colors: [0xff7fa0, 0xf4ead8, 0xa97cf0] });
+  tulipRows(b, [-108, 58, -98, 66], { seed: 26, colors: [0xff6a5e, 0xffc22e, 0xf4ead8] });
+  tulipRows(b, [-80, 86, -68, 93], { seed: 27, ry: 0.2, colors: [0xffc22e, 0xff7fa0, 0xff5548] });
   blooms(b, [
     [-99, 72, 6.6, 0, 0.8],
     [-101.5, 69.5, 5, 1, 1],
@@ -101,7 +103,6 @@ export function buildFlowers(b) {
     [-50, 58, 2, 1.7],
     [-136, 104, 2, 2],
     [-138, 92, 0, 1.8],
-    [-92, 116, 2, 1.8],
   ]);
   b.npc({
     x: -85.6,
@@ -120,7 +121,7 @@ export function buildFlowers(b) {
   b.checkpoint({ x: -97, z: 80.6, name: '거인 꽃밭', yaw: 1.2 });
   b.heart(-102, null, 58);
   b.coinRing(-90, null, 62, 2.6, 7);
-  b.coinRing(-67, null, 62, 2.6, 7);
+  b.coinRing(-65.5, null, 59, 2.6, 7);
   b.coinLine([-56, 74], [-84, 78], 8);
   FX.bees(b, Things.bee(), [
     [-112, b.heightAt(-112, 84) + 4, 84],
@@ -178,7 +179,7 @@ export function buildBeeHill(b) {
     lift: 9,
     quest: 'ride',
     track: { style: 'wood', rail: 0xff8fa8, spine: 0xfff1d6, tie: 0xffd98a, post: 0xf6e3c4 },
-    pillarEvery: 12,
+    pillarEvery: 16,
     stationColors: { deck: 0xffe3b8, trim: 0xff8fa8, side: 0xc98b5c, ramp: 0xffd9a0 },
     path: RAILS,
     pillarOk: (x, z) => pathDist(x, z) > 4,
@@ -194,7 +195,7 @@ export function buildBeeHill(b) {
   put(b, Things.skep(1.6), { x: -106, z: 8, dy: -0.2 }, { keep: 5 });
   b.chest({ x: -101.5, z: 12, ry: 0.8, coins: 12 });
   T.photoSpot({ x: -108, z: 14.5, ry: 0.3 });
-  b.coinRing(-106, null, 8, 6.4, 10);
+  b.coinRing(-106, null, 8, 6.4, 8);
   // 비탈을 감아 오르는 해바라기 행렬과 줄무늬 꽃밭
   const sun = [0xffc93c, 0xffd966, 0xffb03a];
   for (let i = 0; i < 22; i++) {
@@ -219,7 +220,7 @@ export function buildBeeHill(b) {
     [-116, 20, -98, 24, 0],
   ];
   bands.forEach(([x0, z0, x1, z1, ry], i) =>
-    tulipRows(b, [x0, z0, x1, z1], { seed: 60 + i, ry, step: 0.95, colors: [0xffd66b, 0xfff3e2, 0xffa85c] }),
+    tulipRows(b, [x0, z0, x1, z1], { seed: 60 + i, ry, step: 0.95, colors: [0xffc22e, 0xf4ead8, 0xff7a3c] }),
   );
   for (const [x, z, s] of [
     [-122, 32, 0.9],
@@ -247,7 +248,7 @@ export function buildBeeHill(b) {
   );
   T.bubbleMaker({ x: -132, z: -12, h: 8 });
   reserve(-132, -12, 4);
-  b.ride.seesaw({ id: 'beeseesaw', label: '꿀벌 시소', x: -118, z: -26, ry: -0.9, coins: 5 });
+  hoppy(b.ride.seesaw({ id: 'beeseesaw', label: '꿀벌 시소', x: -118, z: -26, ry: -0.9, coins: 5, quest: 'ride', cam: { dist: 11, pitch: 0.16 } }));
   reserve(-118, -26, 6);
   T.many(
     'bush',
@@ -259,6 +260,8 @@ export function buildBeeHill(b) {
     ],
     { color: 0xb9d355, top: 0xf0ee90, flowers: true },
   );
+  windTrail(b);
+  vaneKing(b, { x: -139.5, z: -45.6, h: 11, r: 5.6, ry: -0.1 });
   T.many('pinwheel', [
     [-70, 14.6],
     [-70, 1.2],
@@ -275,7 +278,6 @@ export function buildBeeHill(b) {
     [-112, -20, 4, 0, 2.6],
   ]);
   boulders(b, [
-    [-137, 34, 1.5],
     [-92, 38, 1.2],
     [-130, -18, 1.4],
     [-78, -14, 1.1],
@@ -296,8 +298,7 @@ export function buildBeeHill(b) {
     lines: ['애벌레 열차 타 볼래? 언덕을 빙글빙글 두 바퀴!', '타는 곳은 저 비탈 위야. 노란 고리에 서 봐.'],
   });
   b.sign({ x: -118, z: 60, ry: 0.8, text: '꿀벌 언덕. 꼭대기에 올라가면 보물이 있대!' });
-  b.coinLine([-124, 62], [-139, 40], 8);
-  b.coinLine([-144, 0], [-134, -24], 7);
+  b.coinLine([-144.6, -4], [-134, -25], 7);
   b.heart(-106, null, 44);
   FX.bees(b, Things.bee(), [
     [-106, b.heightAt(-106, 8) + 5, 8],

@@ -27,6 +27,7 @@ function body(b, R) {
     const p = whalePoint(0.42 + i * 0.045, Math.PI + (i % 2 ? 0.35 : -0.3), -0.3);
     deco(b, LP.cone(0.5, 2 + ((i * 7) % 4) * 0.7, 5, C.iceHi), { x: p.x, y: p.y, z: Z + p.z, rx: Math.PI });
   }
+  return m.tail;
 }
 function trail(b) {
   for (const [u, s] of [
@@ -84,11 +85,12 @@ function shores(b, R) {
 }
 export function bay(b, R) {
   const T = b.toy;
-  body(b, R);
+  const tail = body(b, R);
   trail(b);
   shores(b, R);
-  const storm = new Blizzard(b, { x: 0, y: -2, z: L.SEA.south - 2, w: 350, h: 30 });
+  const storm = new Blizzard(b, { x: 0, z: L.SEA.south - 13, w: 350, h: 30 });
   const poo = new SleepingWhale(b, Z, {
+    tail,
     onWake: (game) => {
       storm.lift();
       spout.r = 1.8;

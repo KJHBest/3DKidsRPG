@@ -1,6 +1,8 @@
 // 여러 구역에 걸친 큰 기구: 용암 광산 열차(대표), 큰 용 비행, 분화구 짚라인
 import * as LP from '../../gfx/lowpoly.js';
-import { onVol } from './layout.js';
+import { onVol, VOL } from './layout.js';
+import { pace } from '../amazon/stage.js';
+import { escort, fireHoops, whale } from './play/skyshow.js';
 import { babyDragon } from './models/creatures.js';
 
 /** 광산에서 출발해 용암 호수 위를 돌고 고리를 넘는 열차 */
@@ -93,12 +95,45 @@ function mount() {
   };
 }
 
-/** 둥지 꼭대기에서 화산 둘레를 한 바퀴 도는 비행. 화산 둘레 투명벽보다 늘 바깥(반지름 100 이상)으로 난다 */
+/** 둥지 → 분화구 위 → 엄마 화산 얼굴 앞 → 바다로 내리꽂기 → 고래와 불꽃 고리 → 둥지 */
+function flightPath(x, y, z) {
+  const puff = (g, colors, count = 50) =>
+    g.particles.burst({ pos: g.player.pos, colors, count, speed: 11, up: 0.6, radius: 4, size: 0.5, life: 1.2, glow: 1.6 });
+  return [
+    [x, y, z, { stop: '용 둥지', side: 'right', v: 17 }],
+    [x + 4, y + 6, z + 17],
+    [-118, 39, -76, { v: 22 }],
+    [-84, 53, -88, { v: 24 }],
+    // 분화구 위: 연기와 불티를 뚫고 천천히
+    [-42, 62, -106, { v: 18 }],
+    [0, 64, -110, { v: 16, on: (g) => (g.audio.sfx('cannon'), puff(g, [0xffd45a, 0xff7a3a, 0xfff0c0], 90)) }],
+    [36, 60, -94, { v: 19 }],
+    [48, 50, -58, { v: 25 }],
+    [36, 40, -20, { v: 23 }],
+    // 엄마 얼굴을 마주 보고 다가간다
+    [14, 34, -5, { v: 17, on: (g, ride) => ride.o.mama?.()?.wave(g) }],
+    [-6, 32, -20, { v: 13 }],
+    [-28, 35, -34, { v: 16 }],
+    [-60, 39, -32, { v: 22 }],
+    [-104, 37, -12, { v: 25 }],
+    [-150, 27, -6, { v: 26, on: (g) => g.audio.sfx('whoosh') }],
+    [-190, 12, -22, { v: 27 }],
+    [-211, 5.6, -50, { v: 24, on: (g) => puff(g, [0xffffff, 0xaeeaff, 0x8fe3ff], 70) }],
+    [-215, 6, -84, { v: 20 }],
+    [-205, 11, -116, { v: 19 }],
+    [-184, 21, -138, { v: 19 }],
+    [-158, 29, -140, { v: 18 }],
+    [-143, 27, -125, { v: 14 }],
+  ];
+}
+
+/** 화산을 가로지르는 큰 용 비행 */
 export function dragonFlight(b) {
   const x = -140;
   const z = -106;
   const y = (b.heightAt(x, z) ?? 19) + 0.6;
-  b.ride.rail({
+  const path = flightPath(x, y, z);
+  const ride = b.ride.rail({
     id: 'dragon',
     label: '큰 용 타고 화산 한 바퀴',
     car: mount(),
@@ -110,24 +145,16 @@ export function dragonFlight(b) {
     deck: false,
     quest: 'ride',
     cam: { dist: 15, pitch: 0.3 },
-    path: [
-      [x, y, z, { stop: '용 둥지', side: 'right' }],
-      [x + 1, y + 3, z - 18],
-      [-112, 32, -164],
-      [-66, 41, -206],
-      [0, 46, -226],
-      [66, 44, -206],
-      [110, 40, -160],
-      [118, 36, -104],
-      [103, 33, -46],
-      [66, 34, -8],
-      [14, 32, 12],
-      [-44, 33, 6],
-      [-92, 31, -28],
-      [-128, y + 7, -66],
-      [x - 1, y + 2, z + 18],
-    ],
+    mama: () => b.level.entities.find((e) => e.wave),
+    path,
   });
+  pace(b, ride, path);
+  // 화산 위에서는 뛰어내릴 수 없다(문과 관문을 건너뛰게 된다)
+  ride.canJump = () => Math.hypot(ride.seatP.x - VOL.cx, ride.seatP.z - VOL.cz) > VOL.ring + 9;
+  const at = (i) => ride.track.at0[i];
+  fireHoops(b, ride, [at(17) + 6, at(18), at(18) + 26]);
+  whale(b, -226, -92, 0.5);
+  escort(b, ride, at(13), at(20));
 }
 
 /** 정상까지 오른 뒤 마을로 한 번에 내려가는 줄 */

@@ -226,9 +226,9 @@ export class ElementCoin {
         game.hint(
           'el_' + this.el,
           {
-            fire: '불 슬라임! 얼음을 녹이고 덩굴을 태울 수 있어. (F/클릭: 불꽃 발사)',
-            water: '물 슬라임! 불을 끄고 새싹을 키우고 물 위를 떠다녀. (F/클릭: 물방울 발사)',
-            ice: '얼음 슬라임! 물과 용암을 얼려 그 위를 걸어봐. (F/클릭: 얼음 발사)',
+            fire: '불 슬라임! 얼음을 녹이고 덩굴을 태워! (F/클릭: 불꽃 발사)',
+            water: '물 슬라임! 불을 끄고 새싹을 키워! 물에도 동동 떠. (F/클릭: 물방울 발사)',
+            ice: '얼음 슬라임! 물과 용암을 얼려서 밟고 가! (F/클릭: 얼음 발사)',
           }[this.el],
         );
       }
@@ -1318,6 +1318,8 @@ export class Goal {
       this.done = true;
       game.clearWorld();
     }
+    if (this.locked && this.told && game.player.state === 'play' && near(this.pos, game.player.pos, 3.4))
+      game.hint('goalSleep', '무지개 문이 아직 쿨쿨 자고 있어. 깨울 방법을 친구들에게 물어보자!');
   }
 }
 

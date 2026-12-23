@@ -18,6 +18,7 @@ import { buildCove } from './park/cove.js';
 import { buildLake } from './park/lake.js';
 import { buildMountain } from './park/mountain.js';
 import { buildGully } from './park/gully.js';
+import { PITCH, parkIntro } from './park/intro.js';
 import { buildActors, buildPopcorn, buildTrain } from './park/actors.js';
 
 /** [길 번호, 시작 비율, 끝 비율, 코인 수] */
@@ -65,15 +66,16 @@ const QUESTS = [
 function guide(b) {
   for (const [id, name, x, z, r, icon, color] of ZONES) b.zone({ id, name, x, z, r, icon, color });
   for (const [id, title, need, reward, icon] of QUESTS) b.quest({ id, title, need, reward, icon });
-  b.checkpoint({ x: 0, z: 138, r: 8, name: '무지개 성문' });
-  b.checkpoint({ x: 0, z: 59, r: 8, name: '꽃시계 광장' });
-  b.checkpoint({ x: 0, z: -48, r: 6, name: '대관람차 언덕' });
-  b.checkpoint({ x: -78, z: 97, r: 8, name: '동화 마을' });
-  b.checkpoint({ x: -76, z: 17, r: 8, name: '왁자지껄 장터' });
-  b.checkpoint({ x: -100, z: -68, r: 7, name: '유령 저택 숲' });
-  b.checkpoint({ x: 63, z: 95, r: 7, name: '붕붕 경주장' });
-  b.checkpoint({ x: 48, z: 41, r: 6, name: '해적만' });
-  b.checkpoint({ x: 126, z: -48.5, r: 7, name: '첨벙섬 앞' });
+  // 깃발은 길 밖에 세우고, 길 한가운데로 달려도 켜지게 반경을 넉넉히 잡는다
+  b.checkpoint({ x: -9.8, z: 138.5, r: 13, yaw: 0, name: '무지개 성문' });
+  b.checkpoint({ x: 10.4, z: 63, r: 13, name: '꽃시계 광장' });
+  b.checkpoint({ x: -6.9, z: -43.6, r: 9, name: '대관람차 언덕' });
+  b.checkpoint({ x: -76, z: 94.4, r: 10, name: '동화 마을' });
+  b.checkpoint({ x: -74, z: 11, r: 10, name: '왁자지껄 장터' });
+  b.checkpoint({ x: -103, z: -67.6, r: 9, name: '유령 저택 숲' });
+  b.checkpoint({ x: 65, z: 90.6, r: 9, name: '붕붕 경주장' });
+  b.checkpoint({ x: 46, z: 46.6, r: 9, name: '해적만' });
+  b.checkpoint({ x: 132.4, z: -46, r: 10, name: '첨벙섬 앞' });
   for (const [road, a, z, n] of COINS) {
     const pts = ROADS[road].pts;
     for (let i = 0; i < n; i++) {
@@ -94,15 +96,15 @@ export default {
   free: true,
   spawn: { x: 0, z: 157, yaw: 0 },
   killY: -22,
-  cull: 168,
-  cullProps: 98,
-  cullEntity: 95,
+  cull: 130,
+  cullProps: 74,
+  cullEntity: 86,
   map: { x0: -172, z0: -172, x1: 172, z1: 172, top: 58 },
   theme: {
     sky: { top: 0x5a4fd6, mid: 0xff94b4, bottom: 0xffd98c, stars: 0.15, sunSize: 2.4 },
     sun: { dir: [-0.78, 0.6, 0.44], color: 0xfff0d2, intensity: 2.9, shadow: 0.8 },
     hemi: { sky: 0xd6d8ff, ground: 0xd49ac8, intensity: 1.3 },
-    fog: { color: 0xf7b4cc, glow: 0xffdca6, near: 130, far: 430 },
+    fog: { color: 0xf7b4cc, glow: 0xffdca6, near: 185, far: 640 },
     rim: { color: 0xffe6c8, strength: 0.45 },
     clouds: { count: 16, color: 0xffe2e8, bottom: 0xd6a0e0, yMin: 55, yMax: 110, rMin: 130, rMax: 300, size: 1.5 },
     ambient: {
@@ -113,7 +115,7 @@ export default {
       sway: 0.7,
       twinkle: 0.5,
     },
-    grade: { exposure: 1.02, saturation: 1.12, contrast: 1.12, vignette: 0.16, bloom: 0.42, bloomThreshold: 0.95 },
+    grade: { exposure: 1.02, saturation: 1.12, contrast: 1.12, vignette: 0.16, bloom: 0.3, bloomThreshold: 1.18 },
   },
   build(b) {
     const lights = (b.lights = new Lights(b));
@@ -145,7 +147,8 @@ export default {
   },
   /** 처음에는 고개를 들어 무지개 성문과 관람차가 한눈에 보이게 */
   onStart(game) {
-    game.camera.pitch = 0.22;
+    game.camera.pitch = PITCH;
+    if (!game.debug) parkIntro(game);
   },
   route: [
     { to: [0, 112] },
@@ -154,7 +157,8 @@ export default {
     { to: [27, 38.5] },
     { to: [48, 41] },
     { to: [60, 28] },
-    { to: [76, 10] },
+    { to: [74, 10] },
+    { to: [76.6, -1] },
     { to: [86, -3] },
     { to: [111, -1] },
     { to: [118, -7.5], r: 1.4 },

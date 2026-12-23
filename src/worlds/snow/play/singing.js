@@ -48,6 +48,9 @@ export class SingingCrystals extends Toy {
       body.body.position.set(x, y - 14, z);
       return { part, body, x, y, z, k: 0 };
     });
+    // 가운데 음표 발판: 밟아야 시작한다
+    this.pad = this.part(padGeo(), 'std');
+    this.lamp = this.part(noteGeo(), 'glow', { y: 1.7 });
     this.round = 0;
     this.state = 'idle';
     this.t = 0;
@@ -70,10 +73,10 @@ export class SingingCrystals extends Toy {
     const d = Math.hypot(l.x, l.z);
     this._grow(dt, game);
     if (this.state === 'idle') {
-      if (d < this.o.r + 2 && p.state === 'play') {
+      if (d < 1.8 && p.state === 'play' && p.onGround && !game.playing) {
         game.toast('수정이 노래해! 잘 듣고 똑같이 콩콩!');
         this.sing();
-      } else if (d < this.o.r + 9) game.hint('snow-sing', '반짝이는 수정들 가운데로 가 볼까?');
+      } else if (d < this.o.r + 9) game.hint('snow-sing', '반짝이는 음표 발판을 밟으면 수정이 노래해!');
       return;
     }
     if (d > this.o.r + 9 && this.state !== 'free') {
@@ -81,6 +84,9 @@ export class SingingCrystals extends Toy {
       return;
     }
     if (this.state === 'sing') {
+      this._frame(dt, game);
+      // 듣는 동안 닿은 것은 세지 않는다
+      this.gems.forEach((g) => (g.near = Math.hypot(l.x - g.p.x, l.z - g.p.z) < 2.3));
       const song = SONGS[this.round];
       this.t += dt;
       if (this.t < 0) return;
@@ -94,6 +100,16 @@ export class SingingCrystals extends Toy {
       return;
     }
     this._touch(l, game, dt);
+  }
+  /** 노래하는 동안 다섯 수정이 다 보이게 물러난다 */
+  _frame(dt, game) {
+    const cam = game.camera;
+    cam.rideDist += (7.5 - cam.rideDist) * Math.min(1, dt * 9);
+    if (cam.manual > 0.2) return;
+    cam.manual = 0.12;
+    const turn = this.ry - cam.yaw;
+    cam.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 3);
+    cam.pitch += (0.34 - cam.pitch) * Math.min(1, dt * 3);
   }
   /** 가까이 다가가거나 톡 치면 울린다 */
   _touch(l, game, dt) {
@@ -146,12 +162,39 @@ export class SingingCrystals extends Toy {
     this.grown = (this.grown ?? 0) + dt;
   }
   draw(dt, t) {
+    const on = this.state === 'idle';
+    this.lampK = LP.lerp(this.lampK ?? 1, on ? 1 : 0.01, Math.min(1, dt * 6));
+    this.lamp.p.y = 1.7 + Math.sin(t * 2.4) * 0.16;
+    this.lamp.r.y = t * 1.2;
+    this.lamp.s.setScalar(this.lampK);
+    this.lamp.sync();
+    this.pad.tint(0xffffff, on ? 1.05 + Math.sin(t * 3) * 0.12 : 0.8);
     this.gems.forEach((g, i) => {
       g.k = Math.max(0, g.k - dt * 1.7);
       g.lit.tint(0xffffff, 0.55 + g.k * 1.3 + Math.sin(t * 1.6 + i) * 0.07);
       g.halo.a = 0.14 + g.k * 0.55;
     });
   }
+}
+/** 다섯 빛깔 조각으로 나뉜 발판 */
+function padGeo() {
+  const out = [LP.cyl(2.1, 2.3, 0.12, 20, 0xffffff)];
+  COLORS.forEach(([, hi], i) => {
+    const g = new THREE.CircleGeometry(1.85, 5, (i / 5) * Math.PI * 2, Math.PI * 0.37).rotateX(-Math.PI / 2);
+    out.push(LP.paint(g, hi, { jitter: 0 }).translate(0, 0.14, 0));
+  });
+  return LP.merge(out);
+}
+/** 떠 있는 음표 */
+function noteGeo() {
+  const c = 0xffe27a;
+  return LP.merge([
+    LP.place(LP.ico(0.36, 1, c), { x: -0.45, sx: 1.2, sy: 0.85 }),
+    LP.place(LP.ico(0.36, 1, c), { x: 0.55, y: 0.12, sx: 1.2, sy: 0.85 }),
+    LP.box(0.13, 1.2, 0.13, c).translate(-0.1, 0, 0),
+    LP.box(0.13, 1.2, 0.13, c).translate(0.9, 0.12, 0),
+    LP.place(LP.box(1.13, 0.28, 0.13, c), { x: 0.4, y: 1.16, rz: 0.12 }),
+  ]);
 }
 function stepGeo(i) {
   const [lo, hi] = COLORS[i % 5];

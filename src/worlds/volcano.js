@@ -2,6 +2,7 @@
 // 배치도 volcano/layout.js · 땅 높이 height.js · 색과 물 ground.js · 구역 zones/*.js · 이 섬만의 놀거리 play/*.js
 import { buildGround } from './volcano/ground.js';
 import { horizon, groundCover, veins } from './volcano/scenery.js';
+import { pave } from './volcano/pave.js';
 import { craterSmoke } from './volcano/life.js';
 import { makePlay } from './volcano/play/index.js';
 import { mineCoaster } from './volcano/rides.js';
@@ -17,7 +18,17 @@ import { race } from './volcano/zones/race.js';
 import { slope } from './volcano/zones/slope.js';
 import { roads } from './volcano/zones/roads.js';
 import { crater } from './volcano/zones/crater.js';
+import { CameraGuide } from './amazon/stage.js';
+import { TREE } from './volcano/layout.js';
 import { route } from './volcano/route.js';
+
+/** 좁거나 큰 것 앞에서는 카메라가 알아서 물러나고 고개를 든다 */
+const VIEWS = [
+  // 화산 문을 지나면 엄마 얼굴을 올려다본다
+  { x: 0, z: -43, r: 11, y: 11, dy: 5, yaw: 0, pitch: -0.1, dist: 15, rate: 2.4 },
+  // 나무집 위: 집 벽에 막히지 않는 쪽으로 물러나 남쪽 바다를 본다
+  { x: TREE.x + 7, z: TREE.z - 1.6, r: 5, y: 18, dy: 5, yaw: 2.78, pitch: 0.3, dist: 10, rate: 2.6 },
+];
 
 export default {
   id: 'volcano',
@@ -33,7 +44,7 @@ export default {
     sky: { top: 0x2b3a94, mid: 0x8e86dc, bottom: 0xffb99a, stars: 0.35, sunSize: 1.4 },
     sun: { dir: [-0.62, 0.52, 0.5], color: 0xffe0bc, intensity: 2.7 },
     hemi: { sky: 0xb0b4ff, ground: 0xa06a90, intensity: 1.35 },
-    fog: { color: 0x9b93dc, glow: 0xffb7a0, near: 115, far: 420 },
+    fog: { color: 0x9b93dc, glow: 0xffb7a0, near: 170, far: 380 },
     ambient: {
       count: 130,
       colors: [0xffc070, 0xff8a5a, 0xffe6b0, 0x9ff0dc],
@@ -72,8 +83,9 @@ export default {
     roads(b, T);
     mineCoaster(b);
     craterSmoke(b);
-    veins(b);
+    veins(b, pave(b));
     groundCover(b);
+    new CameraGuide(b, VIEWS);
   },
   route,
 };

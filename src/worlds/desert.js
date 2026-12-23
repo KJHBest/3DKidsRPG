@@ -1,6 +1,7 @@
 // 둘째 세상: 황금 사막. 배치도는 desert/plan.md
 import * as THREE from 'three';
-import { buildLand, mergeFar } from './desert/land.js';
+import { buildLand } from './desert/land.js';
+import { closeFloor } from './desert/ground.js';
 import { ZONES } from './desert/layout.js';
 import { buildHill } from './desert/hill.js';
 import { buildMarket } from './desert/market.js';
@@ -48,7 +49,7 @@ export default {
     },
   },
   build(b) {
-    buildLand(b);
+    const floor = buildLand(b);
     for (const [id, q] of Object.entries(ZONES)) {
       b.zone({ id, name: q.name, x: q.x, z: q.z, r: q.r, icon: q.icon, color: q.tint });
     }
@@ -72,7 +73,7 @@ export default {
     buildNorth(b);
     buildRelics(b);
     buildWilds(b);
-    mergeFar(b);
+    closeFloor(b, floor, this.theme.sun.dir);
   },
   /** 입장 연출: 노을 아래 사막 전경 → 슬라임 */
   onStart(game) {

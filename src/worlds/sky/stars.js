@@ -87,12 +87,15 @@ class SleepyStar {
   }
 }
 
+/** 도도솔솔라라솔 */
+const TWINKLE = [0, 0, 4, 4, 5, 5, 4];
 /** 세 별 + 별 계단. steps: [[x,y,z], ...] 계단 윗면 가운데 */
 export class Constellation {
   constructor(b, { spots, steps, onDone }) {
     this.id = 'stardoor'; // 별등이 켜질 때마다 신호를 받는다
     this.cull = false;
     this.lamps = 0;
+    this.tune = 0;
     this.woke = 0;
     this.k = 0;
     this.done = false;
@@ -113,7 +116,7 @@ export class Constellation {
         entity: this,
       });
       col.enabled = false;
-      return { g, col, y };
+      return { g, col, y, halo };
     });
     this.line = mesh(
       tube([...spots.map(([x, z]) => [x, this.pos.y + 4.9, z]), ...steps.map(([x, y, z]) => [x, y + 0.1, z])], 0.07, 0xfff2b0, {
@@ -144,9 +147,27 @@ export class Constellation {
     const s = this.steps[2].g.position;
     game.showSpot?.(s.clone(), 0);
   }
+  /** 밟는 순서대로 '작은 별' 한 소절. 한 칸 오를 때마다 음도 이어진다 */
+  _tune(dt, game) {
+    const p = game.player;
+    this.steps.forEach((s, i) => {
+      s.glow = Math.max(0, (s.glow ?? 0) - dt * 1.4);
+      const q = s.g.position;
+      const on = p.onGround && Math.abs(p.pos.y - p.radius - s.y) < 0.8 && Math.hypot(p.pos.x - q.x, p.pos.z - q.z) < 2.6;
+      if (on && !s.on) {
+        s.glow = 1;
+        game.audio.sfx('note', { n: TWINKLE[this.tune++ % TWINKLE.length] });
+        game.particles.burst({ pos: q.clone().setY(q.y + 0.4), colors: [0xffe27a, 0xffffff, 0xff9fd0], count: 16, radius: 1.6, speed: 4, up: 1.4, size: 0.28, gravity: -2, life: 1.1, glow: 1.8 });
+      }
+      s.on = on;
+      s.halo.material.opacity = 0.35 + s.glow * 0.6;
+      s.g.position.y = s.y - 0.02 - s.glow * 0.1;
+    });
+  }
   update(dt, t, game) {
     if (!this.done) return;
     this.k += dt * 2.2;
+    this._tune(dt, game);
     this.steps.forEach((s, i) => {
       const k = LP.clamp(this.k - i * 0.6);
       if (k <= 0) return;

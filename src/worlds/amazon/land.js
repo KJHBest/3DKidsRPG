@@ -34,7 +34,7 @@ function roof(b) {
     height: (x, z) => (L.roofed(x, z) ? L.rough(x, z) : null),
     color: K.color,
     seed: 5,
-    paint: K.PAINT.slice(3, 4),
+    paint: K.FLOOR,
   });
   const x0 = spec.x - spec.w / 2;
   const z0 = spec.z - spec.d / 2;

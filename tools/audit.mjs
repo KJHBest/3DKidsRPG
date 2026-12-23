@@ -1,7 +1,9 @@
-// 월드 점검표: node tools/audit.mjs <world> [--q=high] [--points=20] [--no-render]
-// 크기 · 상호작용 개수와 종류 · 빈 곳 · 드로우콜/삼각형 최대치(여러 지점 × 4방향) · 생성 시간을 한눈에 보여 주고,
+// 월드 점검표: node tools/audit.mjs <world> [--q=high] [--points=20] [--no-render] [--no-reach]
+// 크기 · 상호작용 개수와 종류 · 빈 곳 · 할 일을 끝낼 수 있는지 · 코인에 닿는지 · 드로우콜/삼각형 최대치(여러 지점 × 4방향) · 생성 시간을 한눈에 보여 주고,
 // docs/ARCHITECTURE.md 의 기준에 못 미치는 항목을 '부족'으로 표시한다. 기준을 모두 채우면 종료 코드 0.
 import { open } from './browser.mjs';
+import { coinCheck, questCheck } from './reach.mjs';
+import { preloadFresh } from './preload.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -176,12 +178,23 @@ try {
       check(top[0][key] <= LIMIT[key], `${name} 최대 ${where} (평균 ${avg}, ${rows.length}장)`, `${LIMIT[key]} 이하`);
     }
   }
+  if (!args.includes('--no-reach')) {
+    const c = await b.page.evaluate(coinCheck);
+    check(!c.bad.length, `코인 닿기 ${c.total}개: 걸어서 ${c.walk}, 놀이기구 길 ${c.ride}, 못 닿음 ${c.bad.length}`, '못 닿음 0');
+    for (const at of c.bad.slice(0, 20)) console.log(`        코인 [${at.join(', ')}]`);
+    const q = await b.page.evaluate(questCheck, id);
+    const short = q.rows.filter((r) => !r.ok);
+    const list = q.rows.map((r) => `${r.id} ${r.supply}/${r.need}${r.direct ? '+직접' : ''}`).join(', ');
+    check(!short.length, `할 일 거리 ${list}`, 'need 이상');
+    check(q.finished, `모두 끝내면 완벽 축하 ${q.finished ? '한 번' : '안 나옴'}`, '한 번');
+  }
   const ms = await b.page.evaluate(tickCost);
   check(ms < 2.5, `게임 계산 ${ms.toFixed(2)}ms/틱`, '2.5ms 이하');
 } catch (e) {
   bad++;
   console.log('실패:', e.message);
 }
+check(preloadFresh(), 'index.html의 modulepreload 목록이 코드와 맞음', 'node tools/preload.mjs 실행');
 if (b.errors.length) {
   bad++;
   console.log('콘솔 에러:\n' + [...new Set(b.errors)].join('\n'));

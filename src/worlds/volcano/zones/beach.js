@@ -5,7 +5,7 @@ import { conch, rowBoat, palmTree } from '../models/shore.js';
 
 export function beach(b, T) {
   b.zone({ id: 'beach', name: '검은 모래 바닷가', x: 0, z: 158, r: 42, icon: 'flag' });
-  b.checkpoint({ x: 0, z: 164, r: 8, yaw: 0 });
+  b.checkpoint({ x: 4.6, z: 163, r: 8, yaw: 0 });
   b.sign({ x: -6, z: 160, ry: 0.4, text: '웃는 엄마 화산까지 모험을 떠나자! 분홍 길을 따라가면 돼.' });
   b.npc({
     x: 7,
@@ -19,7 +19,7 @@ export function beach(b, T) {
   // 관문 1: 덩굴 (불)
   b.elementCoin('fire', 0, null, 140);
   b.elementCoin('fire', -5, null, 137);
-  b.vines({ x: 0, z: 127, w: 15, h: 4.6, d: 2, blockW: 30, blockH: 24 });
+  b.vines({ x: 0, z: 127, w: 15, h: 2.5, d: 2, blockW: 30, blockH: 24 });
   lamps(b, [
     [-6, 134],
     [6, 134],
@@ -92,6 +92,9 @@ export function beach(b, T) {
     [44, 146, 1],
     [-44, 143, 1.15],
     [13, 158, 0.75],
+    [-6.4, 167.5, 0.95],
+    [7.4, 169, 0.85],
+    [9.2, 165.4, 1.05],
   ];
   for (const [x, z, s] of spots)
     T.poke({ x, z, s, ry: x, geo: palm, react: 'sway', sfx: 'rustle', coins: 1, collide: true, r: 0.5, h: 4.5 });
@@ -112,6 +115,23 @@ export function beach(b, T) {
     scale: [0.6, 1.5],
   });
   b.scatter(LP.place(LP.ico(0.2, 0, 0xffd8d0), { y: 0.08, sy: 0.6 }), shells);
+  // 출발하자마자 발치에 보이는 조가비와 산호, 물거품
+  const shell = LP.merge([LP.place(LP.cone(0.42, 0.34, 7, 0xffc8b4, { top: 0xfff4e8 }), { rx: -0.5 }), LP.place(LP.ico(0.2, 0, 0xff9a9c), { x: 0.5, y: 0.06, z: 0.2 })]);
+  for (const [x, z, s] of [
+    [-3.6, 168.4, 1.2],
+    [-4.4, 164.6, 0.9],
+    [3.6, 167, 1],
+    [4.6, 159.4, 1.3],
+    [-3.8, 157.6, 1],
+    [-5.4, 171.4, 1.4],
+    [5.6, 172.4, 1.1],
+  ])
+    b.prop(shell, { x, z, s, ry: x * z, dy: 0.05 }, { collide: false });
+  crystals(b, [
+    [-8, 170.4, 1.8, 'rose', 4],
+    [10.4, 170.6, 2, 'rose', 5],
+    [-7.6, 163, 1.5, 'rose', 6],
+  ]);
   b.coinLine([0, 158], [0, 131], 9);
   b.coinLine([-8, 166], [-24, 166], 5);
 

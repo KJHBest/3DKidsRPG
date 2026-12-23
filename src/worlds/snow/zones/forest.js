@@ -4,12 +4,13 @@ import { C } from '../models/base.js';
 import { cabin, campfire, fence, igloo, lampPost, sled, snowman } from '../models/village.js';
 import { stump } from '../models/trees.js';
 import { deco, put } from '../place.js';
+import { film, yawTo } from '../../desert/play.js';
 import { snowSprites } from '../life.js';
 import { BigSnowman } from '../play/dresser.js';
 
 export function forest(b) {
   const T = b.toy;
-  b.ride.coaster({
+  const train = b.ride.coaster({
     id: 'coaster',
     label: '눈썰매 열차',
     side: 'left',
@@ -19,6 +20,22 @@ export function forest(b) {
     vMax: 21,
     quest: 'ride',
     pillarOk: (x, z) => L.roadDist(x, z) > 5 && Math.hypot(x - L.FOREST.x, z - L.FOREST.z) > 21,
+  });
+  // 오르막에서는 뒤돌아 눈마을과 큰 트리를, 고리에서는 옆에서 고리 전체를 본다
+  const ring = new b.THREE.Vector3(-102, 14, 81);
+  film(train, (v, dt, game, ride) => {
+    const p = ride.lead.position;
+    const near = Math.hypot(p.x - ring.x, p.z - ring.z) < 13 && p.y < 26;
+    if (near) {
+      Object.assign(v, { focus: ring, yaw: -0.2, pitch: 0.1, dist: 21, rate: 5 });
+      return;
+    }
+    if (v.focus) {
+      v.focus = null;
+      ride.focusAt = null;
+    }
+    const climb = p.z > 126 && p.x > -112;
+    if (climb) Object.assign(v, { yaw: yawTo([p.x, p.z], [6, 70]), pitch: 0.2, dist: 14, rate: 1.6 });
   });
   T.kit.boot();
   T.kit.add(new BigSnowman(T.kit, T.kit.at({ x: -126, z: 111, ry: 1.75, s: 6, buttons: [[-113, 104], [-113, 116]] }))); // prettier-ignore

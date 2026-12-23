@@ -104,7 +104,7 @@ function ashore(b) {
   };
 }
 
-export function lake({ b, k, T, ride }) {
+export function lake({ b, k, T, X, ride }) {
   b.zone({ id: 'lake', name: '백조 호수', x: 94, z: 40, r: 38, icon: 'water', color: 0x9fd8ff });
   ride.ferrisWheel({
     id: 'wheel',
@@ -121,7 +121,7 @@ export function lake({ b, k, T, ride }) {
   });
   dock(b, k);
   moonIsle(b, k, T);
-  for (const x of [93, 103])
+  const mounts = [93, 103].map((x) =>
     ride.vehicle({
       kind: P.swan(),
       x,
@@ -130,7 +130,8 @@ export function lake({ b, k, T, ride }) {
       ry: Math.PI,
       zone: { x: LAKE.x - 2, z: 24, r: 44 },
       onDrive: ashore(b),
-    });
+    }),
+  );
   const y = 1.3;
   const rings = [
     [88, y, 42],
@@ -142,20 +143,22 @@ export function lake({ b, k, T, ride }) {
     [100, y, 28],
     [92, y, 34],
   ];
-  T.ringRace({
+  // 선착장 끝의 발판: 밟으면 옆에 매인 백조에 저절로 올라탄다
+  X.mountRace({
+    mounts,
     x: 98,
-    y: -0.04,
-    z: 31.5,
+    y: 1.52,
+    z: 39.2,
     rings,
     r: 2.9,
     time: 70,
     title: '백조 물길',
-    how: '백조 배를 타고 물 위의 고리를 지나자!',
+    how: '백조가 태워 줄게! 물 위의 고리를 차례로 지나자!',
     color: 0x7fd0ff,
   });
   T.fish({ x: 122, z: 34, y: WATER, water: false, r: 4 });
   T.fish({ x: 74, z: 38, y: WATER, water: false, r: 4 });
-  T.photoSpot({ x: 98, z: 44, y: 1.5, ry: Math.PI });
+  T.photoSpot({ x: 98, z: 45.4, y: 1.5, ry: Math.PI });
   T.many(
     'critter',
     [

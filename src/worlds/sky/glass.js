@@ -1,4 +1,5 @@
 // 유리 별 정원: 깊은 청록 풀밭에 유리꽃이 빛난다. 거울로 별빛을 꺾어 유리 장미를 피운다.
+import { kindMemory } from '../castle/play/encore.js';
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { LightGarden } from './mirrors.js';
@@ -293,14 +294,14 @@ export function buildGlass(b) {
       }),
     ),
   );
-  b.toy.memory({
+  kindMemory(b.toy.memory({
     x: -121.5,
     z: -17,
     ry: 2.6,
     title: '유리꽃 따라 밟기',
     quest: 'play',
     colors: [0xff86bc, 0x5fe0ff, 0xffe27a, 0xa07cff],
-  });
+  }));
   b.toy.butterflies({ x: -136, z: -30, colors: [0x8ff0ff, 0xffa8d8, 0xffffff], n: 7 });
   b.toy.butterflies({ x: -95, z: -80, colors: [0x8ff0ff, 0xffa8d8, 0xffffff] });
   b.toy.many(

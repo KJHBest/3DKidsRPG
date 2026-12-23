@@ -8,3 +8,4 @@ export * from './model/town.js';
 export * from './model/steeds.js';
 export * from './model/magic.js';
 export * from './model/court.js';
+export * from './model/inlay.js';

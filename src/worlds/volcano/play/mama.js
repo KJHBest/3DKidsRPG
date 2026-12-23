@@ -46,7 +46,7 @@ export class MamaVolcano extends Toy {
   constructor(kit, o) {
     super(kit, o, { size: 12, aimY: 1 });
     this.far = 420;
-    this.wake = 60;
+    this.wake = 260; // 출발지에서도 인사를 볼 수 있게
     this.reacts = ['bump', 'fire', 'water', 'ice'];
     this.active = true;
     this.reach = 3.4;
@@ -91,12 +91,26 @@ export class MamaVolcano extends Toy {
     [4, 6, 8, 6, 9].forEach((n, i) => game.after(0.15 + i * 0.16, () => this.kit.note(n)));
     game.after(0.7, () => this.pop(game));
     game.toast('까르르! 간지러워!');
+    this._show(game, 3.6);
     this.finish(game, { coins: this.o.coins ?? 10, again: 1 });
   }
+  /** 앞마당 문 쪽으로 물러나 웃는 얼굴과 분화구의 불꽃을 함께 올려다본다 */
+  _show(game, time) {
+    const p = game.player;
+    if (game.busy || p.mounted || p.vehicle || p.state !== 'play') return;
+    game.camera.cinematic({ pos: V(0, 19, -17), look: V(0, 29.5, FACE.z), time });
+  }
+  /** 반가워서 눈을 감고 웃으며 작은 불꽃을 쏜다(할 일과는 상관없다) */
+  wave(game, sec = 3) {
+    this.laugh = Math.max(this.laugh, sec);
+    game.audio.sfx('squeak');
+    [6, 8, 9].forEach((n, i) => game.after(0.1 + i * 0.16, () => this.kit.note(n)));
+    game.after(0.3, () => this.pop(game, 0));
+  }
   /** 분화구에서 불꽃과 별이 솟는다 */
-  pop(game) {
+  pop(game, shake = 0.35) {
     game.audio.sfx('cannon');
-    game.camera.shake = Math.max(game.camera.shake, 0.35);
+    game.camera.shake = Math.max(game.camera.shake, shake);
     for (const [n, speed, size] of [
       [50, 26, 1.1],
       [30, 18, 0.7],
@@ -115,8 +129,20 @@ export class MamaVolcano extends Toy {
       });
     }
   }
-  sim(dt) {
+  sim(dt, game) {
     this.laugh = Math.max(0, this.laugh - dt);
+    // 섬에 막 도착한 아이에게 눈을 깜빡이고 '펑!' 인사한다
+    if (!this.hello && game.player.state === 'play') {
+      this.met = (this.met ?? 0) + dt;
+      if (this.met > 2) {
+        this.hello = true;
+        if (game.player.pos.z > 140) {
+          this.blinkT = 0;
+          game.after(0.25, () => this.pop(game, 0));
+          game.after(0.9, () => this.wave(game, 2.2));
+        }
+      }
+    }
   }
   draw(dt, t) {
     const happy = this.laugh > 0;

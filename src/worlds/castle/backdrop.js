@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { glowSprite } from '../../gfx/materials.js';
 import * as P from './parts.js';
-import { BALL, DRILL, HILL, HUB, LAKE, MAZE, OVAL, RAMP, STAGE, TOWER, ovalDist, paved, roadDist } from './layout.js';
+import { cliffDress } from './glowpath.js';
+import { BALL, DRILL, HILL, HUB, LAKE, MAZE, OVAL, RAMP, STAGE, TOWER, coachDist, ovalDist, paved, roadDist, slideDist } from './layout.js';
 
 const TAU = Math.PI * 2;
 
@@ -93,7 +94,7 @@ function cloudSea(b) {
 const out = (x, z, c, r) => Math.hypot(x - c.x, z - c.z) > r;
 /** 나무를 심어도 되는 자리: 길·광장·놀이터에서 떨어진 곳 */
 export function wild(x, z, y) {
-  if (y < 1.4 || roadDist(x, z) < 9 || ovalDist(x, z) < 9) return false;
+  if (y < 1.4 || roadDist(x, z) < 9 || ovalDist(x, z) < 9 || slideDist(x, z) < 8.5 || coachDist(x, z) < 7) return false;
   if (Math.abs(x) < 11 && z > 10) return false;
   if (Math.abs(x - MAZE.x) < 44 && Math.abs(z - MAZE.z) < 44) return false;
   if (Math.abs(x - DRILL.x) < 38 && Math.abs(z - DRILL.z) < 38) return false;
@@ -104,7 +105,10 @@ export function wild(x, z, y) {
     out(x, z, { x: 66, z: 64 }, 26) &&
     out(x, z, BALL, 37) &&
     out(x, z, { x: TOWER.x + 20, z: TOWER.z + 14 }, 40) &&
+    out(x, z, { x: -130, z: -46 }, 19) &&
+    out(x, z, { x: -129, z: -84 }, 16) &&
     out(x, z, HILL, 34) &&
+    out(x, z, { x: 77, z: -84 }, 17) &&
     out(x, z, RAMP, 36) &&
     out(x, z, STAGE, 42) &&
     out(x, z, { x: LAKE.x, z: 60 }, 18) &&
@@ -136,25 +140,31 @@ function forest(b) {
       b.level.physics.addStatic(new THREE.CylinderGeometry(0.35, 0.45, 3, 5).translate(p.x, p.y + 1.4, p.z));
   }
 }
+/** 바위는 비탈에 매달지 않는다: 벼랑 발치와 등성이의 완만한 자리에 반쯤 묻어 놓는다 */
 function rocks(b) {
-  const pts = b.randomPoints([-165, -14, 165, 6], 70, {
-    seed: 5,
-    minDist: 4,
-    scale: [0.9, 2.6],
-    ok: (x, z, y) => Math.abs(x) > 64 && y > -3 && y < 9,
-  });
-  pts.push(
-    ...b.randomPoints([-165, -112, 165, -94], 60, {
-      seed: 6,
-      minDist: 4,
-      scale: [0.8, 2.4],
-      ok: (x, z, y) => Math.abs(x) > 64 && y > 10.4 && y < 17.4,
-    }),
-  );
+  const flat = (x, z, y) => {
+    const e = 1.6;
+    const gx = (b.heightAt(x + e, z) ?? y) - (b.heightAt(x - e, z) ?? y);
+    const gz = (b.heightAt(x, z + e) ?? y) - (b.heightAt(x, z - e) ?? y);
+    return Math.hypot(gx, gz) / (2 * e) < 0.6;
+  };
+  const lay = (area, n, seed, ok) =>
+    b
+      .randomPoints(area, n, {
+        seed,
+        minDist: 6,
+        scale: [0.7, 1.7],
+        ok: (x, z, y) => Math.abs(x) > 64 && ok(y) && flat(x, z, y) && roadDist(x, z) > 7 && slideDist(x, z) > 7,
+      })
+      .map((p) => ({ ...p, y: p.y - 0.5 * p.s }));
+  const pts = [
+    ...lay([-165, -13, 165, 8], 30, 5, (y) => y > -2.4 && y < 1.2),
+    ...lay([-165, -104, 165, -88], 22, 6, (y) => y > 9 && y < 12.6),
+  ];
   b.scatter(LP.rock(1.4, 0x6b67a8, { seed: 3, top: 0x9a96d4 }), pts, { far: 170 });
 }
 function grass(b) {
-  const ok = (x, z, y) => y > 1.4 && roadDist(x, z) > 5 && out(x, z, HUB, 30) && !paved(x, z) && ovalDist(x, z) > 6.5;
+  const ok = (x, z, y) => y > 1.4 && roadDist(x, z) > 5 && out(x, z, HUB, 30) && !paved(x, z) && ovalDist(x, z) > 6.5 && slideDist(x, z) > 3 && coachDist(x, z) > 2.4;
   const patch = (x, z) => LP.fbm2(x * 0.06, z * 0.06, 9) > 0;
   const lay = (area, count, color, tip, seed) =>
     b.grass({ area, count, color, tip, seed, h: 0.55, ok: (x, z, y) => ok(x, z, y) && patch(x, z) });
@@ -194,13 +204,14 @@ function bats(b) {
   }
 }
 
-export function buildBackdrop(b) {
+export function buildBackdrop(b, k) {
   moon(b);
   isles(b);
   mountains(b);
   cloudSea(b);
   forest(b);
   rocks(b);
+  cliffDress(b, k);
   grass(b);
   bats(b);
 }

@@ -102,7 +102,7 @@ export class Skeleton extends Thing {
     this.frame.rotation.y = o.ry ?? 0;
     this.frame.scale.setScalar(o.s ?? 1.15);
     this.g.add(this.frame);
-    this.mesh(LP.cyl(8, 8.6, 0.5, 14, 0xe2c48e, { top: 0xfff0cc }));
+    this.mesh(LP.cyl(8, 8.6, 0.5, 14, 0x8a5c3c, { top: 0xb07c50, jitter: 0.1 }));
     b.level.physics.addStatic(
       new THREE.CylinderGeometry(8, 8.6, 0.5, 16).translate(this.pos.x, this.pos.y + 0.25, this.pos.z),
     );
@@ -128,7 +128,13 @@ export class Skeleton extends Thing {
     if (this.n < 5) return void game.toast(`${NAMES[i]} 찾았다! ${this.n}/5`);
     game.toast('뼈대가 완성됐다! 공룡이 덩실덩실!');
     this.dance = true;
-    game.showSpot?.(V(this.pos.x, this.pos.y + 6, this.pos.z), this.frame.rotation.y);
+    game.after(0.7, () => {
+      // 꼬리부터 머리까지 한눈에: 비스듬한 앞에서 춤을 지켜본다
+      const a = this.frame.rotation.y + 0.75;
+      const { x, y, z } = this.pos;
+      const pos = V(x + Math.sin(a) * 21, y + 9, z + Math.cos(a) * 21);
+      if (!game.busy) game.camera.cinematic({ pos, look: V(x, y + 6.4, z), time: 3.8 });
+    });
     reward(game, 12);
   }
   update(dt, t) {

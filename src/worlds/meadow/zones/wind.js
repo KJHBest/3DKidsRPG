@@ -1,7 +1,9 @@
 // 바람 언덕: 열기구, 무지개 미끄럼틀, 짚라인, 민들레 씨앗 비행, 하늘에 뜬 연
 import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
+import * as Things from '../model/creatures.js';
 import * as Town from '../model/town.js';
+import { moments } from '../play/ridecam.js';
 import { dandelions } from '../play/seeds.js';
 import { blooms, boulders, reserve, reserveTrack, trees, tulipRows } from '../tools.js';
 import { DOCK } from './cloud.js';
@@ -21,11 +23,11 @@ const SLIDE = [
 
 export function buildWind(b) {
   const T = b.toy;
-  b.zone({ id: 'wind', name: '바람 언덕', x: -78, z: 144, r: 34, icon: 'flag', color: 0xa9e6ff });
+  b.zone({ id: 'wind', name: '바람 언덕', x: -78, z: 144, r: 31, icon: 'flag', color: 0xa9e6ff });
   windmill(b, -94, 154, 0.7, 1.9, 'mill2');
   windmill(b, -101, 143, 1.1, 1.3, 'mill2');
   T.lever({ x: -88, z: 149, link: 'mill2', repeat: true, hint: '손잡이를 콩! 풍차가 바람을 일으켜.' });
-  b.ride.balloon({
+  const balloon = b.ride.balloon({
     id: 'balloon',
     label: '바람 열기구',
     x: -64,
@@ -35,9 +37,11 @@ export function buildWind(b) {
     speed: 2.6,
     colors: [0xff7f73, 0xfff1d6, 0xffd45c, 0xfff1d6, 0x8fd3f0, 0xfff1d6],
     quest: 'ride',
+    cam: { yaw: -0.5, pitch: 0.3, dist: 18, rate: 1.4 },
   });
+  ballooning(b, balloon);
   reserve(-64, 156, 5);
-  b.ride.slide({ id: 'slide', label: '무지개 미끄럼틀', style: 'rainbow', coins: 12, path: SLIDE, quest: 'ride' });
+  const slide = b.ride.slide({ id: 'slide', label: '무지개 미끄럼틀', style: 'rainbow', coins: 12, path: SLIDE, quest: 'ride' });
   b.ride.rail({
     id: 'zip',
     label: '마을 짚라인',
@@ -48,8 +52,10 @@ export function buildWind(b) {
       [-22, null, 92],
     ],
     coins: 8,
+    quest: 'ride',
   });
   reserve(-51, 125, 4);
+  pollenRings(b, slide);
   reserveTrack(SLIDE, 4);
   dandelions(
     b,
@@ -120,8 +126,8 @@ export function buildWind(b) {
   b.sign({ x: -27, z: 118.6, ry: 0.8, text: '바람 언덕 가는 길. 열기구와 미끄럼틀이 있어!' });
   b.checkpoint({ x: -72, z: 140, name: '바람 언덕', yaw: -0.7 });
   b.chest({ x: -108, z: 152, ry: 1, coins: 12 });
-  b.coinLine([-10, 123], [-40, 126], 7);
-  b.coinLine([-50, 130], [-70, 142], 6);
+  b.coinLine([-10, 123], [-40, 126], 5);
+  b.coinLine([-50, 130], [-70, 142], 4);
   b.enemy({ x: -36, z: 134, range: 3, color: 0x9a77d6 });
   blooms(b, [
     [-60, 120, 4.8, 3, 0.4],
@@ -140,9 +146,94 @@ export function buildWind(b) {
     [-36, 146, 2, 1.6],
     [-52, 110, 2, 1.7],
     [-116, 140, 1, 1.9],
-    [-70, 164, 3, 1.8],
+    [-96, 172, 3, 1.8],
   ]);
-  tulipRows(b, [-66, 110, -54, 116], { seed: 31, colors: [0xfff3e2, 0xc9a8f5, 0xffa9b8] });
+  tulipRows(b, [-66, 110, -54, 116], { seed: 31, colors: [0xf4ead8, 0xa97cf0, 0xff7fa0] });
+}
+
+/** 오르는 동안 화면이 꽃밭에서 마을을 지나 하늘나무 쪽으로 천천히 흐르고, 높이마다 깜짝 손님이 온다 */
+function ballooning(b, ride) {
+  b.animate(() => {
+    if (ride.riding) ride.view.yaw = -0.5 + LP.smooth(0.05, 0.95, ride.k) * 1;
+  });
+  const flock = new THREE.InstancedMesh(Things.bird(), birdMat(), 9);
+  flock.frustumCulled = false;
+  flock.visible = false;
+  b.scene.add(flock);
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const at = new THREE.Vector3();
+  const s = new THREE.Vector3();
+  let fly = -1;
+  b.animate((dt, t, game) => {
+    if (fly < 0) return;
+    fly += dt;
+    flock.visible = fly < 7;
+    if (!flock.visible) {
+      fly = -1;
+      return;
+    }
+    const p = game.player.pos;
+    for (let i = 0; i < 9; i++) {
+      const row = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+      at.set(p.x - 26 + fly * 8 - Math.abs(row) * 1.5, p.y + 1 + Math.sin(t * 2 + i) * 0.4, p.z - 9 + row * 1.6 - fly);
+      m4.compose(at, q.setFromEuler(e.set(0, Math.PI / 2, Math.sin(t * 9 + i) * 0.35)), s.set(1.5, 1.5, 1.5));
+      flock.setMatrixAt(i, m4);
+    }
+    flock.instanceMatrix.needsUpdate = true;
+  });
+  const puffs = (game) => {
+    for (let i = 0; i < 6; i++)
+      game.after(i * 0.16, () =>
+        game.particles.burst({ pos: at.copy(game.player.pos).setY(game.player.pos.y + 3), colors: [0xffffff, 0xe6f4ff], count: 16, radius: 4, speed: 2, size: 0.6, life: 1.4, gravity: 3 }),
+      );
+    game.audio.sfx('whoosh');
+  };
+  moments(b, ride, () => ride.k, [
+    [0.2, (g) => { fly = 0; g.toast('안녕, 새들아! 같이 날자!'); }],
+    [0.5, (g) => { puffs(g); g.toast('구름을 뚫고 슈웅!'); }],
+    [0.8, (g) => {
+      g.toast('저기 하늘나무가 보여!');
+      g.audio.sfx('solve');
+      b.toy.kit.boot();
+      b.toy.kit.coins(g.player.pos, 3);
+    }],
+  ]);
+}
+const birdMat = () => {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  m.fog = false;
+  return m;
+};
+
+/** 미끄럼틀의 꽃가루 고리 셋: 지나가면 색색으로 펑! */
+function pollenRings(b, slide) {
+  const { P } = slide.track;
+  const spots = [0.28, 0.52, 0.76].map((k) => {
+    const i = Math.floor(P.length * k);
+    const d = new THREE.Vector3().subVectors(P[Math.min(P.length - 1, i + 2)], P[Math.max(0, i - 2)]);
+    return { p: P[i].clone().setY(P[i].y + 1.1), ry: Math.atan2(d.x, d.z), on: false };
+  });
+  const colors = [0xff8fb4, 0xffd34d, 0x9f8cf5];
+  spots.forEach((s, i) => {
+    const petals = Array.from({ length: 12 }, (_, k) =>
+      LP.place(LP.ico(0.42, 0, k % 2 ? 0xffffff : colors[i]), { x: Math.cos((k / 12) * 6.283) * 2.3, y: Math.sin((k / 12) * 6.283) * 2.3, sz: 0.5 }),
+    );
+    b.add(LP.place(LP.merge([LP.torus(2.1, 0.16, 5, 24, colors[i]), ...petals]), { x: s.p.x, y: s.p.y, z: s.p.z, ry: s.ry }), { mat: 'softglow' });
+  });
+  b.animate((dt, t, game) => {
+    if (!slide.riding) return;
+    spots.forEach((s, i) => {
+      const near = game.player.pos.distanceTo(s.p) < 2.4;
+      if (near && !s.on) {
+        game.audio.sfx('note', { n: 4 + i * 3 });
+        game.audio.sfx('melt');
+        game.particles.burst({ pos: s.p, colors: [colors[i], 0xffffff, 0xffe066], count: 50, speed: 9, size: 0.24, life: 1.3, gravity: -4, glow: 1.4 });
+      }
+      s.on = near;
+    });
+  });
 }
 
 /** 언덕 말뚝에 묶여 하늘에서 춤추는 연들 */

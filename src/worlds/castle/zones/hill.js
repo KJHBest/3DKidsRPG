@@ -2,35 +2,12 @@
 import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
 import * as P from '../parts.js';
-import { HILL } from '../layout.js';
+import { galaxyFlowers, slideSide } from '../glowpath.js';
+import { HILL, STARSLIDE } from '../layout.js';
 
 const ring = (deg, r) => [HILL.x + Math.sin((deg * Math.PI) / 180) * r, HILL.z + Math.cos((deg * Math.PI) / 180) * r];
 
-/** 언덕 비탈에 무리 지어 핀 별꽃과 빛버섯 */
-function starFlowers(b) {
-  const R = LP.rng(31);
-  const pts = [];
-  const tall = [];
-  for (const [deg, r, n] of [
-    [10, 21, 14],
-    [58, 24, 10],
-    [140, 21, 12],
-    [205, 20, 9],
-    [285, 22, 14],
-    [342, 25, 10],
-  ]) {
-    const [cx, cz] = ring(deg, r);
-    for (let i = 0; i < n; i++) {
-      const p = { x: cx + R.range(-3.4, 3.4), z: cz + R.range(-2.6, 2.6), ry: R() * 6, s: R.range(1.2, 2.4) };
-      p.y = b.heightAt(p.x, p.z);
-      (i % 4 === 3 ? tall : pts).push(p);
-    }
-  }
-  b.scatter(LP.flower({ color: 0xfff0b0 }), pts, { cast: false });
-  b.scatter(LP.flower({ color: 0xb8dcff }), tall, { cast: false });
-}
-
-export function hill({ b, k, T, ride }) {
+export function hill({ b, k, T, X, ride }) {
   const { x, z, y } = HILL;
   b.zone({ id: 'hill', name: '불꽃놀이 언덕', x, z, r: 40, icon: 'star', color: 0x9fd0ff });
   k.put(
@@ -93,16 +70,7 @@ export function hill({ b, k, T, ride }) {
     style: 'ice',
     coins: 20,
     quest: 'ride',
-    path: [
-      [x - 5.6, y + 0.5, z + 1],
-      [x - 14, y - 0.4, z + 3],
-      [x - 27, 26, z + 10],
-      [x - 34, 24.6, z + 22],
-      [x - 24, 23, z + 33],
-      [x - 6, 21.6, z + 36],
-      [x + 14, null, z + 37],
-      [x + 19, null, z + 37],
-    ],
+    path: STARSLIDE,
   });
   // 별꽃밭: 물을 주면 피는 꽃과 얼릴 수 있는 연못
   T.freezePond({ x: 136, z: -122, r: 5 });
@@ -128,7 +96,8 @@ export function hill({ b, k, T, ride }) {
     { color: 0x4a6ac0, top: 0x9fc0ff, berry: 0xffe08a },
   );
   T.photoSpot({ x: x + 3.9, z: z - 4.6, ry: 0.9 });
-  starFlowers(b);
+  galaxyFlowers(b, X);
+  slideSide(b, k);
   const cr = P.crystals(1.4, 0x6fa8ff, 0xe0f0ff);
   for (const [cx, cz, s] of [
     [148, -160, 1.5],

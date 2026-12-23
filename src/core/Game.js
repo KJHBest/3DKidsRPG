@@ -9,6 +9,7 @@ import { Level, applyThemeUniforms } from '../world/Level.js';
 import { Particles } from '../gfx/Particles.js';
 import { U, warmMeshes } from '../gfx/materials.js';
 import { Player } from '../player/Player.js';
+import { cleanOutfit } from '../player/cosmetics.js';
 import { Stage } from '../player/Stage.js';
 import { UI } from '../ui/UI.js';
 import { Audio } from '../audio/Audio.js';
@@ -27,6 +28,7 @@ export class Game {
   constructor(canvas) {
     this.canvas = canvas;
     this.save = new Save();
+    cleanOutfit(this.save.data.outfit);
     this.WORLDS = WORLDS;
     const params = (this.params = new URLSearchParams(location.search));
     this.debug = params.has('test');
@@ -149,6 +151,10 @@ export class Game {
     const story = WORLDS.filter((w) => !w.free);
     if (WORLDS[i]?.free) return story.find((w) => !this.save.world(w.id).cleared) ?? story[0];
     return WORLDS.slice(i + 1).find((w) => !w.free) ?? null;
+  }
+  /** 곧 들어갈 것 같은 세상의 코드를 미리 받아 둔다(못 받으면 들어갈 때 다시 받는다) */
+  prepare(id) {
+    loadWorld(id).catch(() => {});
   }
   async enterWorld(id) {
     this.state = 'loading';

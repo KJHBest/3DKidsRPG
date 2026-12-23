@@ -1,5 +1,6 @@
 // 활강: 활강로에서는 아래로 쌩쌩 밀리고, 점프대 끝에서는 얼음 기둥 위 별까지 정확히 날아간다
 import * as THREE from 'three';
+import { U } from '../../../gfx/materials.js';
 import * as L from '../layout.js';
 
 const _v = new THREE.Vector3();
@@ -25,14 +26,17 @@ class SkiRun {
   step(dt, game) {
     this.on = false;
     const p = game.player;
-    if (p.state !== 'play' || !p.onGround || p.mounted || p.vehicle) return;
+    if (game.level.skiHold || p.state !== 'play' || !p.onGround || p.mounted || p.vehicle) return;
     const { x, y, z } = p.pos;
     if (x > -50 || z < -14 || z > 40) return;
+    if (Math.hypot(x + 124.6, z - 5.6) < 6) return; // 경주 출발선 둘레는 판판한 쉼터
     const q = L.probe(x, z, this.pts);
     if (q.d > this.half || q.u > this.pts.length - 1.02 || y - p.radius > L.height(x, z) + 0.9) return;
     const len = Math.hypot(...q.dir);
     const dx = q.dir[0] / len;
     const dz = q.dir[1] / len;
+    // 꼭대기에서는 내리막을 바라볼 때만 출발한다(발판으로 걸어가는데 끌려가지 않게)
+    if (q.u < 0.6 && Math.sin(p.facing) * dx + Math.cos(p.facing) * dz < 0.35) return;
     const v = p.vel.x * dx + p.vel.z * dz;
     if (v < 1.5) return; // 거슬러 걸어 올라갈 수도 있다
     this.on = true;
@@ -106,4 +110,70 @@ export function skiing(b, launch) {
   new SkiRun(b, { pts: L.RUN, half: 9, top: 17 });
   new SkiRun(b, { pts: L.JUMP, half: 7.5, top: 14 });
   return new SkiLaunch(b, launch);
+}
+
+/**
+ * 활강 경주 다듬기: 세는 동안 발판 위에 붙잡아 첫 고리를 바라보게 하고,
+ * 첫 고리를 놓친 채 5초가 지나면 출발선으로 데려온다(다른 길로 미끄러진 아이도 바로 다시 할 수 있다).
+ */
+export function holdStart(b, race) {
+  const pad = race.pos.clone();
+  const first = race.rings[0].p;
+  const face = Math.atan2(first.x - pad.x, first.z - pad.z);
+  const sim = race.sim.bind(race);
+  const play = race.play.bind(race);
+  race.sim = (dt, game) => {
+    const p = game.player;
+    const hold = race.state === 'count' && !p.mounted;
+    b.level.skiHold = hold;
+    if (hold) {
+      p.pos.x = pad.x;
+      p.pos.z = pad.z;
+      p.vel.x = p.vel.z = 0;
+      p.externalV.x = p.externalV.z = 0;
+      p.facing = face;
+      const c = game.camera;
+      const turn = face + Math.PI - c.yaw;
+      c.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 5);
+      c.manual = Math.max(c.manual, 0.1);
+    }
+    sim(dt, game);
+  };
+  race.play = (dt, game) => {
+    const p = game.player;
+    if (race.i === 0 && race.used > 5 && p.pos.distanceTo(first) > race.R + 1) {
+      p.pos.copy(pad);
+      p.pos.y += p.radius + 0.1;
+      p.vel.set(0, 0, 0);
+      race.state = 'count';
+      race.t = 0;
+      race.n = -1;
+      race.away = 0;
+      race.used = 0;
+      race.left = race.time0;
+      game.toast('출발선에서 다시! 노란 고리 쪽으로 가자.');
+      return false;
+    }
+    return play(dt, game);
+  };
+  return race;
+}
+/** 활강할 때 눈이 새하얗게 날아가지 않게 번짐과 안개를 낮춘다 */
+export class SkiGlare {
+  constructor(b) {
+    this.k = 0;
+    b.entity(this);
+  }
+  update(dt, t, game) {
+    const { x, y, z } = game.player.pos;
+    const near = y > 11 && x < -52 && z > -16 && z < 62;
+    const want = near ? 1 : 0;
+    if (this.k === want) return;
+    this.k += Math.sign(want - this.k) * Math.min(Math.abs(want - this.k), dt * 1.4);
+    const { grade } = game.level.def.theme;
+    const { bloom } = game.renderer;
+    if (bloom) bloom.strength = (grade.bloom ?? 0.32) * (1 - 0.55 * this.k);
+    this.fog ??= U.uFogHeight.value.z;
+    U.uFogHeight.value.z = this.fog * (1 - 0.6 * this.k);
+  }
 }

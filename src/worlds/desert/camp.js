@@ -2,11 +2,38 @@
 import * as P from './props.js';
 import * as S from './fx.js';
 import { potBand } from './toyBand.js';
+import { film, needRide, yawTo } from './play.js';
 import { ZONES } from './layout.js';
 import { bunting, flag, palms, pokes, tent } from './util.js';
 
 const { C } = P;
+/** 걷기(8)보다 1.7배 빠르고, 사구를 훌쩍 넘는다 */
+const CAMEL = { speed: 14, accel: 28, jump: 14 };
 const Q = ZONES.camp;
+
+/** 열기구: 오르는 내내 오아시스와 피라미드를 보여 주고, 꼭대기에서 천천히 둘러본 뒤 무지개 문을 반짝인다 */
+function skyView(b, ride) {
+  const center = yawTo([-140, 128], [0, -78]);
+  const gate = new b.THREE.Vector3(0, 30, -184);
+  film(ride, (v, dt, game) => {
+    v.dist = 15;
+    v.pitch = 0.3;
+    v.rate = 1.4;
+    v.yaw = center;
+    if (ride.mode !== 'top') {
+      ride.shot = 0;
+      return;
+    }
+    // 3초 멈춰 보고, 60도를 천천히 훑는다
+    const at = (ride.shot += dt);
+    v.yaw = center + Math.sin(Math.max(0, at - 2.6) * 0.85) * 0.52;
+    v.rate = 1.1;
+    if (at < 5 && (ride.puff = (ride.puff ?? 0) - dt) <= 0) {
+      ride.puff = 0.16;
+      game.particles.burst({ pos: gate, colors: [0xff8fb8, 0xffe066, 0x8ff0c0, 0x8fc8ff], count: 6, radius: 9, speed: 9, up: 0.9, size: 1.9, life: 1.3, gravity: -4, glow: 2 }); // prettier-ignore
+    }
+  });
+}
 
 export function buildCamp(b) {
   const { LP } = b;
@@ -27,10 +54,10 @@ export function buildCamp(b) {
     tent(b, x, z, a + Math.PI, { r: size, h, a: c, b: C.cream });
   });
   const poles = [0.35, 1.55, 2.75, 3.95, 5.15].map((a) => at(a, 15.5));
-  poles.forEach(([x, z], i) => flag(b, x, z, { h: 7, c: i % 2 ? C.teal : C.ruby, ry: i }));
+  poles.forEach(([x, z], i) => flag(b, x, z, { h: 9.6, c: i % 2 ? C.teal : C.ruby, ry: i }));
   poles.forEach(([x, z], i) => {
     const [x1, z1] = poles[(i + 1) % poles.length];
-    bunting(b, [x, 11, z], [x1, 11, z1], 13);
+    bunting(b, [x, 13.4, z], [x1, 13.4, z1], 13); // 카메라보다 늘 높게(바닥에서 7m 넘게)
   });
   // 매달린 등불(은은한 빛)
   const glow = poles.map(([x, z], i) => P.lantern([0xffc46a, 0xff8f6a, 0x7fe0d0][i % 3]).translate(x, 9.2, z));
@@ -66,7 +93,7 @@ export function buildCamp(b) {
 
   potBand(b, { x: -124, z: 95, ry: 0.75, quest: 'band' });
 
-  b.ride.balloon({
+  const balloon = b.ride.balloon({
     id: 'balloon',
     label: '노을 열기구',
     x: -140,
@@ -74,38 +101,47 @@ export function buildCamp(b) {
     ry: Math.PI / 2,
     h: 26,
     colors: [C.ruby, C.cream, C.gold],
+    stay: 7,
     quest: 'ride',
   });
-  b.ride.vehicle({ id: 'camel1', kind: 'camel', label: '낙타', x: -82, z: 98, ry: 2 });
+  skyView(b, balloon);
+  b.ride.vehicle({ id: 'camel1', kind: 'camel', label: '낙타', x: -82, z: 98, ry: 2, tune: CAMEL });
   b.ride.vehicle({
     id: 'camel2',
     kind: 'camel',
     label: '흰 낙타',
+    tune: CAMEL,
     x: -76,
     z: 104,
     ry: 2,
     colors: { body: 0xfff0d8, trim: C.teal },
   });
-  T.ringRace({
+  // 야영지를 크게 한 바퀴: 천막 바깥을 돌아 남쪽 사구까지
+  const race = T.ringRace({
     id: 'camelRace',
     x: -72,
     z: 96,
     ry: Math.PI,
     title: '낙타 경주',
-    how: '낙타를 타고 고리를 모두 지나자!',
-    time: 40,
+    how: '낙타를 몰고 고리를 모두 지나자! 점프도 해 봐!',
+    time: 42,
     rings: [
-      [-64, 84],
-      [-68, 70],
-      [-82, 62],
-      [-100, 62],
-      [-114, 70],
-      [-108, 82],
-      [-92, 80],
+      [-67, 78],
+      [-84, 65],
+      [-105, 61],
+      [-127, 67],
+      [-143, 82],
+      [-154, 103],
+      [-154, 126],
+      [-139, 145],
+      [-117, 151],
+      [-97, 150],
+      [-80, 141],
     ],
-    r: 2.8,
+    r: 3.4,
     quest: 'play',
   });
+  needRide(b, race, { ids: ['camel1', 'camel2'], say: '낙타를 타고 와 봐! 반짝이를 따라가면 낙타가 있어.' });
 
   T.many('lantern', [at(0.35, 19), at(1.9, 18), at(3.1, 18.5), at(4.4, 18), at(5.6, 19)], {
     any: true,

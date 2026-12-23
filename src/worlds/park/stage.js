@@ -4,6 +4,8 @@ import * as LP from '../../gfx/lowpoly.js';
 import { bulbMat } from '../../world/rides/util.js';
 import { avenue, benches, groves, lamps, planters } from './decor.js';
 import { CREAM, GOLD, pennant, range, shade } from './shapes.js';
+import { lightFloor } from '../meadow/play/lightfloor.js';
+import { starTile } from './inlay.js';
 import { ROADS, STAGE } from './layout.js';
 
 const { place, merge, cyl, cone, ico, bevelBox, paint } = LP;
@@ -95,6 +97,63 @@ class Show {
   }
 }
 
+/** 무대 앞의 별 타일: 밟으면 켜지고, 많이 켜면 불꽃이 솟는다 */
+function starFloor(b) {
+  const geo = merge([
+    LP.paint(new THREE.ShapeGeometry(starTile(1.02, 0.56)).rotateX(-Math.PI / 2), 0xffffff, { jitter: 0 }).translate(0, 0.07, 0),
+    cyl(0.4, 0.4, 0.03, 5, 0xffffff, { jitter: 0 }).translate(0, 0.07, 0),
+  ]);
+  lightFloor(b, {
+    x: 0,
+    z: -133.4,
+    y: STAGE.y + 0.02,
+    r: 7.4,
+    size: 1.06,
+    geo,
+    need: 18,
+    dark: 0xf6dcff,
+    dim: 0xffffff,
+    colors: [0xffe066, 0xff8fc8, 0x8fe4ff, 0x9ff0a8, 0xffb45c],
+    hint: '별 바닥이야! 콩콩 밟아서 별을 켜 봐.',
+    done: '별이 가득! 관객들이 환호해!',
+    onParty: () => (b.stageCheer = 6),
+  });
+}
+
+/** 벤치에 앉아 들썩이는 꼬마 관객들. 막이 오르거나 별을 켜면 펄쩍펄쩍 뛴다 */
+function audience(b, seats) {
+  const body = merge([
+    ico(0.62, 1, 0xffffff).scale(1, 0.86, 1).translate(0, 0.5, 0),
+    ico(0.13, 0, 0xffffff).translate(0, 1.08, 0),
+    ...[-1, 1].map((s) => ico(0.09, 0, 0x2c2a4c).translate(s * 0.2, 0.62, 0.55)),
+  ]);
+  const colors = [0xff9fc8, 0x9fe6ff, 0xffe08a, 0xb8f0a8, 0xcbb0ff, 0xffb890];
+  const at = seats.flatMap(([x, z, ry], i) => [-0.62, 0.62].filter((_, k) => (i + k) % 3).map((o) => ({ x: x + Math.cos(ry) * o, z: z - Math.sin(ry) * o, ry })));
+  const im = new THREE.InstancedMesh(body, b.mesh(body, 'std').material, at.length);
+  im.position.set(STAGE.x, STAGE.y, STAGE.z);
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
+  const s = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  at.forEach((_, i) => im.setColorAt(i, new THREE.Color(colors[i % 6])));
+  b.object(
+    im,
+    (dt, t) => {
+      b.stageCheer = Math.max(0, (b.stageCheer ?? 0) - dt);
+      const wild = b.stageCheer > 0 || b.level.parkShow ? 1 : 0;
+      at.forEach((p, i) => {
+        const hop = Math.abs(Math.sin(t * (wild ? 6.5 : 2.2) + i * 1.7));
+        const sq = 1 + (hop - 0.5) * 0.16;
+        v.set(p.x - STAGE.x, 0.62 + hop * (wild ? 0.85 : 0.1), p.z - STAGE.z);
+        im.setMatrixAt(i, m4.compose(v, q.setFromAxisAngle(up, p.ry + Math.sin(t * 0.8 + i) * 0.25), s.set(2 - sq, sq, 2 - sq)));
+      });
+      im.instanceMatrix.needsUpdate = true;
+    },
+    { cull: 80 },
+  );
+}
+
 export function buildStage(b, story) {
   const T = b.toy;
   // 무대 바닥과 앞 계단(비탈)
@@ -166,7 +225,7 @@ export function buildStage(b, story) {
     show.start(26, game);
   });
 
-  b.checkpoint({ x: 0, z: -122, r: 10, name: '불꽃놀이 무대' });
+  b.checkpoint({ x: -8.4, z: -121.6, r: 13, name: '불꽃놀이 무대' });
   T.button({
     x: 11,
     z: -136,
@@ -222,6 +281,8 @@ export function buildStage(b, story) {
       seat.push([Math.sin(a) * r, -141 + Math.cos(a) * r, Math.PI + a * 0.5]);
     }
   benches(b, seat, 0xa884dc);
+  audience(b, seat);
+  starFloor(b);
   lamps(
     b,
     [

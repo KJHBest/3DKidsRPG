@@ -5,12 +5,12 @@ import { U } from '../gfx/materials.js';
 
 /**
  * pr: 픽셀 비율 상한, pixels: 총 픽셀 상한, shadow: 그림자맵 크기(0=끔), grass: 풀 양,
- * view: 시야(숨김 거리·안개) 배율, cheap: 액체를 단순하게
+ * view: 시야(숨김 거리·안개) 배율, speck: 크기/거리가 이보다 작은 물건은 생략, cheap: 액체를 단순하게
  */
 const Q = {
-  low: { pr: 0.85, pixels: 0.8e6, bloom: false, shadow: 0, msaa: 0, grass: 0.3, view: 0.68, cheap: true },
-  medium: { pr: 1.35, pixels: 1.6e6, bloom: true, shadow: 1536, msaa: 2, grass: 0.7, view: 1, cheap: false },
-  high: { pr: 2, pixels: 3.5e6, bloom: true, shadow: 2048, msaa: 4, grass: 1, view: 1, cheap: false },
+  low: { pr: 0.85, pixels: 0.8e6, bloom: false, shadow: 0, msaa: 0, grass: 0.3, view: 0.64, speck: 0.014, cheap: true },
+  medium: { pr: 1.35, pixels: 1.6e6, bloom: true, shadow: 1536, msaa: 2, grass: 0.7, view: 1, speck: 0.005, cheap: false },
+  high: { pr: 2, pixels: 3.5e6, bloom: true, shadow: 2048, msaa: 4, grass: 1, view: 1, speck: 0.003, cheap: false },
 };
 export const DOWN = { high: 'medium', medium: 'low' };
 export const UP = { low: 'medium', medium: 'high' };
@@ -33,20 +33,37 @@ const FinalShader = {
   fragmentShader: /* glsl */ `
     varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uExposure, uSat, uContrast, uVig, uFlashA; uniform vec3 uLift, uGain, uFlash;
     // 채도를 지키는 부드러운 숄더 톤매핑 (Khronos PBR Neutral 계열)
-    vec3 tone(vec3 c){ float s = .58, p = max(c.r, max(c.g, c.b)); if (p < s) return c; float d = 1. - s; float np = 1. - d*d/(p + d - s); c *= np/p; float g = 1. - 1./(0.2*(p-np)+1.); return mix(c, vec3(np), g); }
+    // 햇빛 받은 밝은 땅이 하얗게 뜨지 않게 중간 밝기부터 천천히 누른다. 어두운 색은 그대로라 밤 세상은 달라지지 않는다
+    vec3 tone(vec3 c){ float s = .46, p = max(c.r, max(c.g, c.b)); if (p < s) return c; float d = 1. - s; float np = 1. - d*d/(p + d - s); c *= np/p; float g = 1. - 1./(0.12*(p-np)+1.); return mix(c, vec3(np), g); }
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb * uExposure;
       c = c * uGain + uLift * (1. - clamp(c, 0., 1.));
-      float l = dot(c, vec3(.2126,.7152,.0722)); c = max(mix(vec3(l), c, uSat), 0.);
-      c = tone(c);
-      c = clamp((c - .18) * uContrast + .18, 0., 1.);
+      // 대비는 톤매핑 앞에서: 밝은 쪽이 잘리지 않고 부드럽게 눌린다. 밝고 옅은 색일수록 채도를 더 준다
+      c = max((c - .18) * uContrast + .18, 0.);
+      float l = dot(c, vec3(.2126,.7152,.0722)), hi = max(c.r, max(c.g, c.b));
+      float pale = min(c.r, min(c.g, c.b)) / max(hi, 1e-4);
+      c = max(mix(vec3(l), c, uSat * (1.05 + .4 * pale * smoothstep(.2, .8, l))), 0.);
+      c = clamp(tone(c), 0., 1.);
       vec2 q = vUv - .5; c *= 1. - uVig * smoothstep(.25, .95, dot(q, q) * 2.2);
       c = mix(c, uFlash, uFlashA);
       c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1./2.4)) - .055, step(.0031308, c));
+      c = mix(c, c * c * (3. - 2. * c), .16); // 눈에 보이는 밝기에서 살짝 S자: 그늘은 깊게, 밝은 곳은 또렷하게
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - .5) / 255.;
       gl_FragColor = vec4(c, 1.);
     }`,
 };
+/**
+ * 번짐에 넣을 밝은 곳 고르기. 햇빛 받은 넓은 땅은 밝기가 1 언저리이고 빛나는 재질(glow)은 1.45배로 나온다.
+ * 문턱을 부드럽게 두어 빛나는 것만 번지고, 땅 전체가 뿌옇게 뜨는 일은 없게 한다.
+ */
+const BRIGHT = /* glsl */ `
+  uniform sampler2D tDiffuse; uniform float luminosityThreshold; varying vec2 vUv;
+  void main() {
+    vec4 c = texture2D(tDiffuse, vUv);
+    float v = mix(dot(c.rgb, vec3(.2126, .7152, .0722)), max(c.r, max(c.g, c.b)), .65);
+    gl_FragColor = vec4(min(c.rgb, vec3(4.)), 1.) * smoothstep(luminosityThreshold, luminosityThreshold + .45, v);
+  }`;
+
 export class Renderer {
   constructor(canvas, quality = 'high') {
     this.gl = new THREE.WebGLRenderer({
@@ -96,6 +113,7 @@ export class Renderer {
     this.bloom = null;
     if (q.bloom) {
       this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.7, 1.0);
+      this.bloom.materialHighPassFilter.fragmentShader = BRIGHT;
       this.composer.addPass(this.bloom);
     }
     const old = this.final?.uniforms;

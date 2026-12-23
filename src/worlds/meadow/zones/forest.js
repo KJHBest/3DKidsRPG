@@ -1,6 +1,7 @@
 // 버섯 숲: 노래하는 버섯, 버섯 찻잔, 덤불 숨바꼭질, 튀는 버섯, 불의 벽과 새싹 벼랑
 import * as LP from '../../../gfx/lowpoly.js';
 import * as Plants from '../model/plants.js';
+import { orbitCam } from '../play/ridecam.js';
 import { steep } from '../cliffs.js';
 import * as FX from '../fx.js';
 import { PAL } from '../model/shape.js';
@@ -12,7 +13,7 @@ export function buildForest(b) {
   const T = b.toy;
   b.zone({ id: 'forest', name: '버섯 숲', x: 0, z: -86, r: 44, icon: 'leaf', color: 0x8ff0d0 });
   singing(b);
-  b.ride.teacups({
+  const cups = b.ride.teacups({
     id: 'teacups',
     label: '버섯 찻잔',
     x: -26,
@@ -20,7 +21,9 @@ export function buildForest(b) {
     ry: 0.35,
     colors: [0xff8f8a, 0xffdf74, 0x9fe08a, 0x8fbcf5, 0xc0a4f5],
     quest: 'ride',
+    cam: { focus: null, dist: 9, pitch: 0.34, rate: 4 },
   });
+  orbitCam(b, cups, 0.5);
   reserve(-26, -97, 10);
   T.hideSeek({ x: 32, z: -89.4, r: 6.5, quest: 'play', title: '덤불 숨바꼭질', bush: 0x4fae66, friend: 0xffdf74 });
   reserve(32, -96, 9);
@@ -76,8 +79,8 @@ export function buildForest(b) {
   b.enemy({ x: -40, z: -84, range: 3, axis: 'z', color: 0x7c9be0 });
   b.heart(44, null, -106);
   b.coinRing(2, null, -80, 5, 10);
-  b.coinLine([-14, -80], [-36, -80], 6);
-  b.coinLine([14, -81], [40, -83], 7);
+  b.coinLine([-14, -80], [-36, -80], 4);
+  b.coinLine([14, -81], [40, -83], 5);
   upper(b);
   glen(b);
   FX.sunShafts(b, [
@@ -141,7 +144,7 @@ function giants(b) {
   const caps = [
     [-20, -110, 9, 5.4, PAL.coral, 0],
     [-46, -92, 7, 4, 0xffb765, 1],
-    [58, -86, 8, 4.8, 0xc0a4f5, 2],
+    [62, -80, 8, 4.8, 0xc0a4f5, 2],
     [16, -62, 5.6, 3.2, 0xffa9b8, 3],
     [-28, -62, 6.4, 3.8, 0x8fbcf5, 4],
     [70, -112, 7.6, 4.4, 0x7fd8d0, 5],
@@ -156,7 +159,7 @@ function giants(b) {
   const kids = [
     [-17, -107, 0xff8f8a],
     [-43, -88.6, 0xffb765],
-    [61, -83, 0xc0a4f5],
+    [65.6, -81, 0xc0a4f5],
     [19, -60, 0xffa9b8],
     [-25, -60.6, 0x8fbcf5],
     [-22.6, -113, 0xffdf74],

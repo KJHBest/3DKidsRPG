@@ -119,9 +119,9 @@ export function buildCandy(b) {
   // 활주로 등과 과녁
   b.prop(
     merge([
-      cyl(2.8, 3.0, 0.14, 20, 0xffffff),
+      cyl(2.8, 3.0, 0.14, 20, 0xffc4d0),
       cyl(2.1, 2.1, 0.18, 20, 0xff8fa4),
-      cyl(1.3, 1.3, 0.22, 20, 0xffffff),
+      cyl(1.3, 1.3, 0.22, 20, 0xf6d9a8),
       place(flatStar(0.9, 0xffd05c).rotateX(-Math.PI / 2), { y: 0.3 }),
     ]),
     { x: 95, z: -161 },

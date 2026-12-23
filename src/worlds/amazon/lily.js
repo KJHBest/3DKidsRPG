@@ -22,7 +22,7 @@ export class Pad extends Thing {
     this.top.rotation.y = o.ry ?? 0;
     this.g.add(this.top);
     this.top.add(b.mesh(o.geo ?? lilyPad({ r: this.r, seed: 2, flower: null }), 'std', false));
-    if (o.note != null) {
+    if (o.note != null || o.glow) {
       this.halo = glowSprite(0xfff3a0, this.r * 3, 0);
       this.halo.position.y = 0.5;
       this.g.add(this.halo);
@@ -37,6 +37,8 @@ export class Pad extends Thing {
   onContact(p, n) {
     if (n.y < 0.5) return;
     this.stood = this.level.time;
+    // 물에 빠지면 처음 자리가 아니라 마지막으로 밟은 잎으로 돌아온다
+    p.safe = [V(this.pos.x, this.pos.y + p.radius + 0.3, this.pos.z)];
     if (this.on) return;
     this.on = true;
     this.v = -3.4;
@@ -62,8 +64,51 @@ export class Pad extends Thing {
   update(dt, t) {
     this.top.rotation.x = Math.sin(t * 1.1 + this.pos.x) * 0.02;
     if (!this.halo) return;
+    if (this.o.glow) {
+      const k = this.call ? Math.abs(Math.sin(t * 3.6)) : 0;
+      this.top.position.y = this.dip + k * 0.16;
+      this.halo.material.opacity = this.call ? 0.35 + k * 0.4 : 0;
+      return;
+    }
     this.lit = Math.max(this.o.done?.() ? 0.25 : 0, this.lit - dt * 0.8);
     this.halo.material.opacity = 0.1 + this.lit * 0.7;
+  }
+}
+
+/** 지금 밟은 잎에서 가장 가까운 '아직 자는 개구리'까지의 길을 찾아, 다음에 밟을 잎 하나만 통통 튀며 빛나게 한다 */
+export class LilyGuide {
+  constructor(b, choir, pads) {
+    Object.assign(this, { choir, pads, now: null, key: '', cull: false });
+    const near = (p, q) => Math.hypot(p.pos.x - q.pos.x, p.pos.z - q.pos.z) - p.r - q.r < 3.6;
+    this.links = pads.map((p) => pads.filter((q) => q !== p && near(p, q)));
+    b.entity(this);
+  }
+  /** 이 잎 위에서 자고 있는 개구리가 있나 */
+  _asleep(pad) {
+    return this.choir.frogs.some((f) => !f.sing && Math.hypot(f.pos.x - pad.pos.x, f.pos.z - pad.pos.z) < 1);
+  }
+  _next(from) {
+    const back = new Map([[from, null]]);
+    const queue = [from];
+    while (queue.length) {
+      const p = queue.shift();
+      if (p !== from && this._asleep(p)) {
+        let step = p;
+        while (back.get(step) !== from) step = back.get(step);
+        return step;
+      }
+      for (const q of this.links[this.pads.indexOf(p)]) if (!back.has(q)) back.set(q, p) && queue.push(q);
+    }
+    return null;
+  }
+  step() {
+    const on = this.pads.find((p) => p.on);
+    if (on) this.now = on;
+    const key = this.pads.indexOf(this.now) + '|' + this.choir.n;
+    if (key === this.key) return;
+    this.key = key;
+    const next = this.now && this.choir.n < 5 ? this._next(this.now) : null;
+    for (const p of this.pads) p.call = p === next;
   }
 }
 

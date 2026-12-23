@@ -9,8 +9,8 @@ const Z_SHAPE = [[-0.5, 0.6], [0.5, 0.6], [0.5, 0.36], [-0.12, -0.36], [0.5, -0.
 
 /** 잠든 고래의 표정. id 신호를 need 번 받으면 깨어난다 */
 export class SleepingWhale {
-  constructor(b, z, { id = 'poo', need = 3, onWake } = {}) {
-    Object.assign(this, { z, id, need, onWake });
+  constructor(b, z, { id = 'poo', need = 3, tail, onWake, onSpout } = {}) {
+    Object.assign(this, { z, id, need, onWake, onSpout });
     this.got = 0;
     this.awake = 0;
     this.blink = 3;
@@ -30,6 +30,10 @@ export class SleepingWhale {
       b.object(g);
       this.eyes.push({ ball, lid, lash });
     }
+    /** 꼬리지느러미: 깨어나면 철썩 내리친다 */
+    this.tail = b.object(b.mesh(tail, 'std', true));
+    this.tail.position.set(-57, 36, z);
+    this.slap = 9;
     this.hole = whalePoint(0.72, 0, 0).add(new THREE.Vector3(0, 0, z));
     const nose = whalePoint(0.97, 0.4, 0);
     this.nose = new THREE.Vector3(nose.x, nose.y + 2, z + 4);
@@ -40,32 +44,59 @@ export class SleepingWhale {
     this.mark = { icon: 'star', label: '고래 푸우' };
   }
   signal(game) {
-    if (this.awake) return;
+    if (this.awake || this.waking) return;
     this.got++;
     game.level.progress('whale');
     if (this.got >= this.need) return this.wake(game);
     this.twitch = 1;
     game.toast(`푸우가 꿈틀! 얼음 자물쇠가 ${this.need - this.got}개 남았어.`);
   }
-  spout(game, n, speed) {
+  spout(game, n, speed, size = 0.45) {
     game.particles.burst({
       pos: _v.copy(this.hole),
       colors: [0xffffff, 0x9fe8ff, 0xffd9f0],
       count: n,
       speed,
       up: 0.9,
-      size: 0.45,
-      life: 1.6,
+      size,
+      life: 2,
       gravity: -14,
     });
   }
+  /** 깨어나는 장면: 눈이 번쩍 → 꼬리 철썩 → 커다란 물보라가 눈보라를 가운데부터 가른다. 그동안 조작은 쉰다 */
   wake(game) {
-    this.awake = 0.001;
+    if (this.waking) return;
+    this.waking = true;
+    this.got = this.need;
+    const eye = whalePoint(0.865, 1.2, 0).add(_v.set(0, 0, this.z)).clone();
+    const cam = game.camera;
+    cam.cinematic({
+      pos: new THREE.Vector3(eye.x + 5, eye.y + 1, eye.z + 15),
+      look: eye.clone().add(new THREE.Vector3(1, -2, 0)),
+      time: 2,
+      onEnd: () => cam.cinematic({ pos: new THREE.Vector3(58, 27, -22), look: new THREE.Vector3(-3, 20, -100), time: 3.4 }), // prettier-ignore
+    });
     game.audio.sfx('melt');
-    game.toast('푸우가 눈을 떴어! "푸우우~ 눈보라야, 비켜라!"');
-    for (let i = 0; i < 6; i++) game.after(0.4 + i * 0.2, () => this.spout(game, 36, 15));
-    game.after(1.2, () => game.audio.sfx('splash_big'));
-    this.onWake?.(game);
+    game.after(0.85, () => {
+      this.awake = 0.001;
+      game.audio.sfx('squeak');
+      game.audio.sfx('star');
+      game.toast('푸우가 눈을 떴어!');
+    });
+    game.after(2.6, () => {
+      this.slap = 0;
+      game.audio.sfx('whoosh');
+    });
+    game.after(3, () => {
+      game.audio.sfx('boss_slam');
+      cam.shake = 0.4;
+    });
+    game.after(3.3, () => {
+      game.audio.sfx('splash_big');
+      game.toast('"푸우우~ 눈보라야, 비켜라!"');
+      this.onWake?.(game);
+    });
+    for (let i = 0; i < 9; i++) game.after(3.3 + i * 0.16, () => this.spout(game, 40, 21, 1.1));
   }
   update(dt, t, game) {
     if (this.awake) {
@@ -80,6 +111,12 @@ export class SleepingWhale {
       }
     }
     this.twitch = Math.max(0, (this.twitch ?? 0) - dt);
+    // 꼬리: 자는 동안 살랑, 깨어나면 크게 들었다가 철썩
+    this.slap += dt;
+    const s = this.slap;
+    const hit = s < 0.32 ? s / 0.32 : s < 0.5 ? 1 - ((s - 0.32) / 0.18) * 2.2 : -1.2 * Math.exp(-(s - 0.5) * 2) * Math.cos((s - 0.5) * 7); // prettier-ignore
+    this.tail.rotation.z = -0.75 * hit + Math.sin(t * (this.awake ? 1.6 : 0.5)) * (this.awake ? 0.16 : 0.03) + Math.sin(this.twitch * 18) * 0.12 * this.twitch; // prettier-ignore
+    if (this.awake > 0.9 && s > 12) this.slap = 0;
     this.zs.forEach((m, i) => {
       const k = (t * 0.16 + i / 3) % 1;
       m.visible = !this.awake;
@@ -210,48 +247,83 @@ function lockCore() {
 }
 
 const VERT = /* glsl */ `
-varying vec2 vU; varying float vF; uniform float uTime;
+varying vec2 vU; varying vec3 vW; uniform float uTime;
 void main() {
   vU = uv; vec3 p = position;
-  p.z += sin(uv.x * 40. + uTime * 1.3) * 1.6 * (1. - uv.y);
-  vec4 m = modelViewMatrix * vec4(p, 1.);
-  vF = smoothstep(260., 40., -m.z);
-  gl_Position = projectionMatrix * m;
+  p.z += sin(uv.x * 40. + uTime * 1.3 + position.z) * 1.6 * (1. - uv.y);
+  vec4 w = modelMatrix * vec4(p, 1.);
+  vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const FRAG = /* glsl */ `
-varying vec2 vU; varying float vF; uniform float uTime, uK;
+varying vec2 vU; varying vec3 vW; uniform float uTime, uGap, uTop;
 float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float n(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
 }
 void main() {
-  vec2 p = vec2(vU.x * 70. - uTime * 2.6, vU.y * 7. + uTime * .5);
-  float a = n(p) * .6 + n(p * 2.7 + 9.) * .4;
-  float streak = smoothstep(.55, .9, n(vec2(vU.x * 26. - uTime * 3.4, vU.y * 30.)));
-  a = (.35 + a * .75 + streak * .35) * smoothstep(1., .1, vU.y) * uK * (.35 + .65 * vF);
-  gl_FragColor = vec4(mix(vec3(.62, .66, .95), vec3(1.), a), clamp(a, 0., .93));
+  // 가까이서도 멀리서도 뭉게뭉게: 가는 결은 멀어지면 지운다
+  float d = distance(vW, cameraPosition), fine = 1. - smoothstep(70., 190., d);
+  float seed = vW.z * .7, cloud = n(vec2(vW.x * .045 - uTime * .5 + seed, vW.y * .1 + uTime * .12));
+  float mid = n(vec2(vW.x * .16 - uTime * 1.7, vW.y * .3 + uTime * .4 + seed));
+  float streak = smoothstep(.5, .9, n(vec2(vW.x * .07 - uTime * 1.5, vW.y * .9 + seed))) * fine;
+  float a = .3 + cloud * .5 + mid * .28 + streak * .22;
+  // 위쪽은 너울거리며, 아래쪽은 물 위에서 부드럽게 사라진다
+  a *= smoothstep(uTop, uTop * .35, vW.y + (cloud - .5) * 16.) * smoothstep(-.4, 5.5 + mid * 5., vW.y);
+  // 옆에서 비스듬히 보면 커튼처럼 겹치지 않게, 가까이서는 화면을 덮지 않게
+  float side = abs(normalize(cameraPosition - vW).z);
+  a *= mix(.25, 1., smoothstep(.02, .4, side));
+  a = min(a, mix(.2, .72, smoothstep(12., 46., d)));
+  // 푸우의 물보라가 가운데부터 가른다
+  a *= smoothstep(uGap - 26., uGap, abs(vW.x + 2.) + (mid - .5) * 16.);
+  gl_FragColor = vec4(mix(vec3(.6, .7, .98), vec3(.93, .96, 1.), clamp(a * .8 + (cloud + streak) * .3 - .1, 0., 1.)), clamp(a, 0., .9));
 }`;
-/** 바다를 가로막는 눈보라 벽. lift() 하면 걷힌다 */
+const GRAIN = /* glsl */ `
+attribute vec3 aSeed; varying float vA; uniform float uTime, uGap; uniform vec3 uBox;
+void main() {
+  // 카메라를 따라다니는 상자 안에서 옆으로 휙휙 날린다
+  float v = 9. + aSeed.y * 9.;
+  float x = mod(aSeed.x * 70. - uTime * v - cameraPosition.x, 70.) - 35. + cameraPosition.x;
+  float y = .2 + pow(aSeed.y, 1.6) * 9. + sin(uTime * 2. + aSeed.z * 40.) * .5;
+  float z = uBox.z + (aSeed.z - .5) * 20.;
+  vec4 m = viewMatrix * vec4(x + position.x * (1. + v * .06), y + position.y, z, 1.);
+  vA = smoothstep(2., 7., -m.z) * smoothstep(75., 40., -m.z) * smoothstep(uGap - 26., uGap, abs(x)) * smoothstep(35., 24., abs(x - cameraPosition.x));
+  gl_Position = projectionMatrix * m;
+}`;
+const GRAIN_F = /* glsl */ `varying float vA; void main() { gl_FragColor = vec4(1., 1., 1., vA * .7); }`;
+/** 바다를 가로막는 눈보라 벽. lift() 하면 가운데부터 갈라진다 */
 export class Blizzard {
   constructor(b, o) {
     this.o = o;
-    this.k = 1;
     this.on = true;
     this.pos = new THREE.Vector3(o.x, 0, o.z);
-    this.uniforms = { uTime: U.uTime, uK: { value: 1 } };
-    const mat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: this.uniforms,
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-    });
-    this.m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h, 90, 1).translate(0, o.h / 2, 0), mat);
-    this.m.position.set(o.x, o.y, o.z);
+    this.uniforms = { uTime: U.uTime, uGap: { value: 0 }, uTop: { value: o.h }, uBox: { value: new THREE.Vector3(o.x, 0, o.z + 9) } }; // prettier-ignore
+    const mat = (vertexShader, fragmentShader) =>
+      new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.uniforms, vertexShader, fragmentShader }); // prettier-ignore
+    const veil = (z) => new THREE.PlaneGeometry(o.w, o.h + 2, 60, 1).translate(0, o.h / 2 - 1, z);
+    this.m = new THREE.Mesh(LP.merge([veil(-7), veil(0)]), mat(VERT, FRAG));
+    this.m.position.set(o.x, 0, o.z);
     this.m.renderOrder = 4;
     b.object(this.m);
+    // 물가로 불어오는 눈알갱이
+    const N = 240;
+    const R = LP.rng(77);
+    const [pos, seed, idx] = [[], [], []];
+    for (let i = 0; i < N; i++) {
+      const s = [R(), R(), R()];
+      const k = R.range(0.02, 0.05);
+      for (const [x, y] of [[-3, -1], [3, -1], [3, 1], [-3, 1]]) pos.push(x * k, y * k, 0), seed.push(...s); // prettier-ignore
+      idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 3));
+    g.setIndex(idx);
+    this.grain = new THREE.Mesh(g, mat(GRAIN, GRAIN_F));
+    this.grain.frustumCulled = false;
+    this.grain.renderOrder = 5;
+    b.object(this.grain);
     const at = new THREE.Object3D();
     at.position.set(o.x, -10, o.z);
     const wall = new THREE.BoxGeometry(o.w, 130, 2).translate(0, 65, 0);
@@ -265,11 +337,11 @@ export class Blizzard {
     this.on = false;
     this.col.enabled = false;
   }
-  update(dt) {
-    if (this.on || this.k <= 0) return;
-    this.k = Math.max(0, this.k - dt * 0.45);
-    this.uniforms.uK.value = this.k;
-    this.m.scale.y = 1 + (1 - this.k) * 0.8;
-    this.m.visible = this.k > 0;
+  update(dt, t, game) {
+    const g = this.uniforms.uGap;
+    this.grain.visible = this.m.visible && Math.abs(game.camera.cam.position.z - this.o.z) < 70;
+    if (this.on || !this.m.visible) return;
+    g.value += dt * (16 + g.value * 0.9);
+    if (g.value > this.o.w / 2 + 40) this.m.visible = this.grain.visible = false;
   }
 }

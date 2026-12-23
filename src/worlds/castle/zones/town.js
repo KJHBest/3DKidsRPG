@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
 import * as P from '../parts.js';
+import { chaseCam } from '../play/ridecam.js';
+import { encore } from '../play/encore.js';
 import { HUB } from '../layout.js';
 
 const { C } = P;
@@ -176,7 +178,7 @@ export function town({ b, k, T, ride }) {
   houses(b, k);
   market(b, k, T);
   music(b, T);
-  ride.carousel({
+  const horses = ride.carousel({
     id: 'carousel',
     label: '달빛 회전목마',
     x: -17,
@@ -187,6 +189,7 @@ export function town({ b, k, T, ride }) {
     trim: C.gold,
     quest: 'ride',
   });
+  chaseCam(horses, { dist: 5.6, pitch: 0.06, out: 0.4 });
   T.nest({ x: -31, z: 93, color: 0xe8a8c8 });
   T.baby({ x: 47, z: 82, color: 0xffb03a });
   T.many(
@@ -247,13 +250,14 @@ export function hilltop({ b, k, T }) {
     k.lamp(s * 6.2, 160, { h: 4 });
   }
   T.photoSpot({ x: -11.5, z: 156, ry: 0.35 });
-  T.catchFalling({
+  const candy = T.catchFalling({
     x: 34,
     z: 153,
     title: '사탕비 받기',
     how: '하늘에서 떨어지는 사탕을 받아 보자!',
     items: ['candy', 'star'],
   });
+  encore(candy, { rush: (game, toy, dt) => (toy.gap -= dt * 0.8) });
   T.many(
     'critter',
     [

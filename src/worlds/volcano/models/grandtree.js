@@ -28,7 +28,9 @@ export function grandTree() {
     const a = i * 1.05 + 0.5;
     const tip = [Math.sin(a) * 7, 13.4 + (i % 3) * 1.6, Math.cos(a) * 7];
     wood.push(beam([Math.sin(a), 9.5 + (i % 2), Math.cos(a)], tip, 0.55, bark, 6));
-    puff(...tip, 3.6 + (i % 2) * 0.8, i + 5);
+    // 나무집(동쪽) 앞은 잎을 한 층 위로 올려 바다와 화산이 트여 보이게 한다
+    const open = Math.sin(a) > 0.1;
+    puff(tip[0] * (open ? 0.86 : 1), tip[1] + (open ? 6.5 : 0), tip[2] * (open ? 0.86 : 1), 3.6 + (i % 2) * 0.8 - (open ? 0.5 : 0), i + 5);
   }
   return { wood: merge(wood), leaves: merge(leaves) };
 }

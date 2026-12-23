@@ -16,7 +16,9 @@ import { buildGlass } from './sky/glass.js';
 import { buildObservatory } from './sky/observatory.js';
 import { buildCandy } from './sky/candy.js';
 import { buildWish, buildMemories } from './sky/wish.js';
-import { catchFalls, MoonAir } from './sky/air.js';
+import { catchFalls, MoonAir, SafeLanding } from './sky/air.js';
+import { zonePlaques } from './sky/plaques.js';
+import { cloudRims } from './sky/rims.js';
 import { buildFlowers } from './sky/flowers.js';
 import { playIntro } from './sky/intro.js';
 
@@ -92,11 +94,14 @@ export default {
       buildWish,
     ])
       zone(b);
+    zonePlaques(b);
+    cloudRims(b);
     buildRides(b);
     buildVehicles(b);
     buildFlowers(b);
     catchFalls(b);
     b.entity(new MoonAir(b));
+    b.entity(new SafeLanding());
   },
   onStart(game) {
     if (!game.debug) playIntro(game);

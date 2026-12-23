@@ -200,8 +200,7 @@ function shore(b) {
     [-23, -179, 1.3],
     [16, -178.8, 1.5],
     [44, -178.6, 1.6],
-    [-60, -181, 1.5],
-    [66, -184, 1.6],
+    [-66.5, -185, 1.5],
     [47, -179.4, 1.2],
   ])
     b.prop(
@@ -216,7 +215,7 @@ function shore(b) {
     [44, W, -194, 4],
   ]);
   FX.waterfall(b, { x: -66, y: W - 0.2, z: -203, w: 9, h: 24, ry: 0.95, bulge: 3.4, speed: 1.2 });
-  tulipRows(b, [34, -176, 46, -173], { seed: 41, colors: [0xffa9b8, 0xfff3e2, 0xc9a8f5] });
+  tulipRows(b, [34, -176, 46, -173], { seed: 41, colors: [0xff7fa0, 0xf4ead8, 0xa97cf0] });
   blooms(b, [
     [-54, -173, 5, 1, 0.5],
     [-57, -175.6, 3.6, 0, 0.8],
@@ -225,16 +224,64 @@ function shore(b) {
     [27, -172, 3.6, 1, 0],
   ]);
   trees(b, [
-    [-62, -170, 2, 1.9],
-    [62, -168, 2, 1.8],
-    [-8, -166.8, 2, 1.5],
     [34, -167, 0, 1.6],
   ]);
-  boulders(b, [
-    [70, -178, 1.6],
-    [-72, -182, 1.8],
-  ]);
+  lilySteps(b);
+  frogCannon(b);
   b.coinRing(6, null, -173.4, 2.6, 6);
+}
+
+/** 서쪽 길 끝: 연잎 징검다리로 호수를 건너 나무 언덕으로 퐁! */
+function lilySteps(b) {
+  const pads = [
+    [-59, -186.6, 2],
+    [-55.6, -190.4, 1.9],
+    [-58, -194.6, 2],
+    [-53.8, -198.2, 1.9],
+    [-55.4, -202.4, 2.1],
+  ];
+  pads.forEach(([x, z, r], i) => {
+    const y = W + 0.1;
+    b.add(LP.place(Plants.lilyPad(r, i % 2 > 0, i + 3), { x, y, z }), {
+      collider: LP.cyl(r * 0.94, r * 0.94, 0.7, 12, 0).translate(x, y - 0.6, z),
+    });
+    const next = pads[i + 1];
+    if (next) b.coinArc([x, y + 1.2, z], [next[0], y + 1.2, next[1]], 2, 1.1);
+  });
+  b.bounce({ x: -51.6, z: -208.4, r: 1.7, power: 24.5, color: 0xff9fc4 });
+  b.coinArc([-51.6, 25, -208.4], [-47, 26, -218], 4, 2.2);
+  b.sign({ x: -64.4, z: -177.4, ry: 0.5, text: '연잎 징검다리! 통통 건너서 분홍 버섯에 폴짝!' });
+  reserve(-59, -181, 3);
+}
+
+/** 동쪽 길 끝: 호수를 훌쩍 넘겨 주는 개구리 대포 */
+function frogCannon(b) {
+  const green = 0x74cf5e;
+  const frog = LP.merge([
+    LP.place(LP.ico(1.3, 2, green, { top: 0xb8f08a }), { sy: 0.86, sz: 1.15, z: -0.1 }),
+    LP.place(LP.cyl(0.86, 0.98, 1.5, 14, green, { top: 0xffb3a0 }).rotateX(Math.PI / 2), { z: 0.6 }),
+    LP.place(LP.torus(0.98, 0.16, 7, 18, 0xffd45c), { z: 2.05 }),
+    ...[-1, 1].flatMap((s) => [
+      LP.place(LP.ico(0.44, 1, green, { top: 0xb8f08a }), { x: s * 0.66, y: 1.08, z: 0.1 }),
+      LP.place(LP.ico(0.34, 1, 0xffffff), { x: s * 0.7, y: 1.18, z: 0.34 }),
+      LP.place(LP.ico(0.18, 1, 0x2c2a4c), { x: s * 0.72, y: 1.22, z: 0.6 }),
+      LP.place(LP.ico(0.52, 1, 0x62bb50), { x: s * 1.2, y: -0.75, z: -0.4, sy: 0.6, sz: 1.5 }),
+    ]),
+  ]);
+  b.ride.cannon({
+    id: 'frogcannon',
+    label: '개구리 대포',
+    x: 61,
+    z: -176.6,
+    to: [30, b.heightAt(30, -222), -222],
+    apex: 13,
+    coins: 5,
+    color: green,
+    quest: 'ride',
+    geo: { barrel: frog },
+  });
+  reserve(61, -176.6, 5);
+  b.sign({ x: 64.4, z: -172.4, ry: -0.9, text: '개구리 대포! 앙 삼켰다가 하늘나무 언덕까지 퉤!' });
 }
 
 /** 별 3: 분수를 얼려야 오를 수 있는 두루미 둥지 바위. 가운데 큰 분수는 나무 언덕으로 */
@@ -289,7 +336,7 @@ function hill(b) {
   ]);
   trees(b, [
     [-22, -226, 2, 1.7],
-    [24, -229, 2, 1.8],
+    [22, -233, 2, 1.8],
     [-28, -238, 0, 1.8],
     [30, -242, 0, 1.7],
   ]);

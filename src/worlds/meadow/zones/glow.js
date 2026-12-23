@@ -1,6 +1,8 @@
 // 반딧불 골짜기: 춤추는 바닥, 키 큰 빛 버섯 사다리, 버섯 대포, 등불 잔치
 import * as LP from '../../../gfx/lowpoly.js';
 import * as FX from '../fx.js';
+import { lightFloor } from '../play/lightfloor.js';
+import { glowPool, stepLamps } from '../play/dusk.js';
 import { boulders, put, reserve, trees } from '../tools.js';
 import { glowPatch } from './forest.js';
 
@@ -10,6 +12,17 @@ export function buildGlow(b) {
   b.zone({ id: 'glow', name: '반딧불 골짜기', x: 92, z: -98, r: 36, icon: 'sparkle', color: 0x9fe6ff });
   T.danceFloor({ x: 92, z: -104, ry: 0, friends: [0xff9db0, 0x8fd3f0, 0xffdf74] });
   reserve(92, -106, 7);
+  // 가운데 마당: 밟으면 켜지는 빛 바닥
+  lightFloor(b, {
+    x: 92,
+    z: -96.5,
+    r: 7.6,
+    need: 22,
+    skip: (x, z) => z < -99.6 && Math.abs(x - 92) < 4.6,
+    hint: '반짝이는 바닥이야! 뛰어다니며 칸을 많이 켜 봐.',
+    done: '골짜기가 온통 반짝반짝! 빛 잔치다!',
+    onParty: (game) => b.level.signal('glowfw', game),
+  });
   const pads = [
     [104, -98, 0x7fd8d0, 1.6, 16],
     [109, -102, 0xc0a4f5, 1.7, 19],
@@ -37,7 +50,7 @@ export function buildGlow(b) {
       [84, -90],
       [100, -90],
       [86, -118],
-      [103, -116],
+      [99.4, -117.4],
       [115, -96],
     ],
     {
@@ -53,7 +66,7 @@ export function buildGlow(b) {
   T.many(
     'critter',
     [
-      [106, -114],
+      [101.6, -112.6],
       [74, -100],
     ],
     { kind: 'frog', color: 0x7fd8d0 },
@@ -97,6 +110,21 @@ export function buildGlow(b) {
     [102, -126, 3.4, 0x9fe6ff],
   ])
     put(b, LP.crystal({ h, color: c, n: 5, seed: x | 0 }), { x, z }, { collide: false, keep: 1.6, mat: 'ice' });
+  glowPool(b, { x: 107.4, z: -113.6, r: 4.4 });
+  reserve(107.4, -113.6, 5);
+  stepLamps(b, [
+    [81.6, -101, 0x8ff0d0],
+    [84.6, -106.4, 0xffb0e0],
+    [98.4, -106.6, 0xffd58a],
+    [102.6, -92.6, 0x9fe6ff],
+    [83.2, -95.2, 0xc0a4f5],
+    [96.6, -87.4, 0xffb0e0],
+    [88, -86.6, 0x8ff0d0],
+    [74.6, -93, 0xffd58a],
+    [71, -90, 0x9fe6ff],
+    [94.8, -114.6, 0x8ff0d0],
+    [92.6, -119, 0xc0a4f5],
+  ]);
   glowPatch(b, [
     [88, -92, 0x8ff0d0, 1.5],
     [99, -94, 0xffb0e0, 1.6],
@@ -130,11 +158,11 @@ export function buildGlow(b) {
     name: '반짝이',
     color: 'grape',
     outfit: { hat: 'flower' },
-    lines: ['여기는 낮에도 반딧불이 날아다녀.', '빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!'],
+    lines: ['여기는 늘 저녁이라 반딧불이 날아다녀.', '빛나는 버섯을 차례로 밟으면 하늘 코인에 닿아!'],
   });
   b.checkpoint({ x: 87, z: -99.6, name: '반딧불 골짜기' });
   b.enemy({ x: 100, z: -124, range: 3, color: 0x7c9be0 });
   b.coinLine([64, -91], [82, -96], 6);
   b.coinLine([94, -122], [86, -130], 4);
-  FX.fireflies(b, { x: 94, y: b.heightAt(94, -100), z: -100, r: 26 }, 60);
+  FX.fireflies(b, { x: 94, y: b.heightAt(94, -100), z: -100, r: 30 }, 90);
 }

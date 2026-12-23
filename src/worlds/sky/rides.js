@@ -1,7 +1,9 @@
 // 놀이기구와 탈것. 궤도끼리·궤도와 다리는 위아래 5m 이상 띄운다(배치는 plan.md)
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
+import { chaseCam } from '../castle/play/ridecam.js';
 import { ISLES } from './map.js';
+import { loopCam, trainSights, whaleShow } from './shows.js';
 import { starSlab, flatStar } from './shapes.js';
 
 const { merge, cyl, ico, torus, place } = LP;
@@ -71,6 +73,7 @@ function meteorCoaster(b) {
   });
   // 구름 위 높은 궤도라 그림자는 없어도 된다(그림자 그리는 값이 크다)
   coaster.g.traverse((m) => (m.castShadow = false));
+  loopCam(coaster);
 }
 /** 꼬마 별 기차: 마을 → 달나라 → 고래 바다 → 사탕 비행장 (바깥 하늘을 크게 돈다) */
 function starTrain(b) {
@@ -107,6 +110,7 @@ function starTrain(b) {
     ],
   });
   starRails(b, train.track);
+  trainSights(b, train.track);
 }
 /** 별 기차의 선로: 금빛 줄 두 가닥과 그 사이에 놓인 별 */
 function starRails(b, track) {
@@ -151,34 +155,35 @@ function starRails(b, track) {
 }
 /** 하늘 고래: 고래 바다 → 소원의 나무 뒤 → 유리 정원 */
 function whaleRide(b) {
-  b.ride.rail({
+  const whale = b.ride.rail({
     id: 'whale',
     label: '하늘 고래',
     car: 'whale',
     mode: 'pingpong',
     speed: 15,
     quest: 'ride',
-    coins: 30,
     bonus: 12,
     path: [
       [78, null, -70, { stop: '고래 바다' }],
       [70, 9, -92],
       [58, 22, -118],
       [52, 38, -150],
-      [48, 50, -190],
-      [34, 58, -226],
-      [0, 62, -240],
-      [-34, 58, -226],
-      [-52, 48, -196],
-      [-62, 38, -170],
-      [-92, 30, -174],
-      [-128, 24, -172],
+      [48, 48, -184],
+      [32, 45.5, -207],
+      [11, 43.5, -214],
+      [-11, 43.5, -214],
+      [-32, 45.5, -205],
+      [-52, 43, -190],
+      [-70, 38, -182],
+      [-98, 31, -180],
+      [-130, 24, -172],
       [-152, 18, -146],
       [-162, 11, -112],
       [-160, 6, -84],
       [-155, null, -64, { stop: '유리 정원' }],
     ],
   });
+  whaleShow(b, whale);
 }
 
 export function buildRides(b) {
@@ -212,6 +217,7 @@ export function buildRides(b) {
     landmark: false,
   });
   // 말마다 따로 그림자를 그리면 비싸다. 지붕과 바닥 그림자면 충분하다
+  chaseCam(carousel, { dist: 5.6, pitch: 0.06, out: 0.4 });
   carousel.g.traverse((m) => m.isInstancedMesh && (m.castShadow = false));
   b.ride.swingRide({
     id: 'planets',

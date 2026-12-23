@@ -4,12 +4,15 @@ import * as S from './fx.js';
 import { rubble, stoneFace } from './rocks.js';
 import { watchers } from './toyWild.js';
 import { digSpots } from './toyDig.js';
-import { palms, rockTower } from './util.js';
+import { flag, palms, rockTower } from './util.js';
+import { CHUTES, height } from './layout.js';
+import { Chute } from './play.js';
 
 const { C } = P;
 
 export function buildNorth(b) {
   const T = b.toy;
+  const { LP } = b;
   watchers(b, [
     { x: -62, z: -217, ry: 0.4 },
     { x: -44, z: -238, ry: Math.PI, gold: true },
@@ -81,7 +84,7 @@ export function buildNorth(b) {
     { color: C.teal },
   );
   for (const [x, z, s] of [
-    [-108, -196, 3],
+    [-120, -190, 3],
     [98, -204, 5],
   ])
     b.prop(rubble({ r: 3.4, n: 7, seed: s }), { x, z });
@@ -91,6 +94,18 @@ export function buildNorth(b) {
   b.coinLine([-104, -190], [-84, -211], 5);
   b.coinLine([-40, -231], [40, -231], 14);
   b.coinLine([82, -209], [98, -184], 5);
+  for (const pts of CHUTES) {
+    const [x, z] = pts[0];
+    const s = Math.sign(x);
+    new Chute(b, { pts, height, colors: [0xffe9bd, 0xf3c98a, 0xffffff], lines: '모래 미끄럼이다! 가운데로 쭉~ 달려 봐!' });
+    flag(b, x + s * 7, z - 5, { h: 8, c: s > 0 ? C.teal : C.ruby });
+    flag(b, x - s * 1, z - 8, { h: 6.5, c: C.gold });
+    T.bell({ x: x + s * 3, z: z + 5, ry: 0, color: C.gold });
+    pts.slice(1).forEach(([x1, z1], i) => {
+      const [x0, z0] = pts[i];
+      for (let k = 0; k < 4; k++) b.coin(LP.lerp(x0, x1, (k + 0.6) / 4), null, LP.lerp(z0, z1, (k + 0.6) / 4));
+    });
+  }
   b.enemy({ x: 52, z: -228, range: 4, color: 0xa8456e });
   S.tumbleweed(b, [-90, -224, 90, -218], { phase: 0.3, speed: 5 });
 }

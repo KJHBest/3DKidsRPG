@@ -165,18 +165,32 @@ function buildVault(b) {
       gem.visible = true;
     },
   });
+  detour(b);
   b.star(x, null, z);
   b.add(LP.place(P.treasure({ r: 1.5, seed: 4 }), { x: x - 2.6, y, z: z - 2.4 }));
   b.add(LP.place(P.treasure({ r: 1.3, seed: 6 }), { x: x + 2.8, y, z: z - 2.6, ry: 2 }));
   b.npc({
-    x: -106.5,
-    z: -149,
-    ry: 0.4,
+    x: -110.5,
+    z: -154.5,
+    ry: 0.6,
     name: '반짝이',
     color: 'yellow',
     outfit: { face: 'glasses' },
     lines: ['거울을 콩 치면 조금씩 돌아가.', '첫 거울이 둘째를, 둘째가 셋째를 보게 해 봐!'],
   });
+}
+
+/** 잠긴 문 앞 갈림길: 오른쪽으로 돌아가는 길을 코인과 화살표가 알려 준다 */
+function detour(b) {
+  const { LP } = b;
+  const arrow = LP.extrude([[-1.5, -0.42], [0.35, -0.42], [0.35, -0.95], [1.65, 0], [0.35, 0.95], [0.35, 0.42], [-1.5, 0.42]], 0.22, C.gold); // prettier-ignore
+  const post = LP.cyl(0.14, 0.2, 3, 6, C.woodLo);
+  const signs = LP.merge([LP.place(arrow.clone(), { y: 2.7 }), LP.place(arrow, { y: 1.55, s: 0.62 })]);
+  for (const at of [{ x: -116, z: -133.5, ry: 0.75 }, { x: -106.5, z: -166, ry: Math.PI / 2 + 0.1 }]) {
+    b.prop(post, at, { collide: false });
+    b.prop(signs, at, { mat: 'softglow' });
+  }
+  b.coinLine([-111, -133.5], [-102, -153], 6);
 }
 
 /** 동쪽 바위의 선반길: 코인을 따라 올라가면 협곡 전망대와 아기 */
@@ -208,6 +222,42 @@ function buildLedges(b) {
   b.chest({ x: -86.6, y: y + 7.55, z: -127.4, ry: -1.4, coins: 12 });
 }
 
+/** 몸이 스치기만 해도 맞은 것으로 치고, 시작할 때와 3초 동안 못 맞혔을 때 콩알 단추를 반짝인다 */
+function easyTargets(game) {
+  const blink = () => {
+    const el = document.querySelector('.tbtn.atk');
+    el?.animate?.([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.22)', filter: 'brightness(1.7)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 500, iterations: 4 }); // prettier-ignore
+  };
+  let last = 0;
+  let quiet = 0;
+  const begin = game.begin.bind(game);
+  game.begin = (g) => {
+    begin(g);
+    last = quiet = 0;
+    blink();
+  };
+  const play = game.play.bind(game);
+  game.play = (dt, g) => {
+    if (game.score !== last) quiet = 0;
+    last = game.score;
+    quiet += dt;
+    if (quiet > 3) {
+      quiet = -1;
+      blink();
+      g.toast('과녁에 몸을 콩! 멀면 콩알을 뿅!');
+    }
+    return play(dt, g);
+  };
+  game._near = (g) => {
+    const p = g.player;
+    if (p.state !== 'play') return;
+    for (const s of game.spots) {
+      const far = Math.hypot(s.aim.x - p.pos.x, s.aim.z - p.pos.z);
+      if (s.up && far < 1.7 && Math.abs(s.aim.y - p.pos.y) < 1.5) game.strike(s, g);
+    }
+  };
+}
+
 function buildMine(b) {
   const T = b.toy;
   const { LP } = b;
@@ -235,7 +285,15 @@ function buildMine(b) {
     ],
     { look: 'crystal', coins: 3 },
   );
-  T.targets({ x: -104, z: -96, ry: Math.PI / 2, title: '도둑 두더지 과녁', move: 1.4, quest: 'play' });
+  // 여섯 가운데 넷은 몸 높이: 그냥 달려가 콩 부딪쳐도 맞는다
+  const pads = Array.from({ length: 6 }, (_, i) => {
+    const a = Math.PI * (0.08 + (0.84 * i) / 5);
+    const x = -104 + (-5 - Math.sin(a) * 4.6);
+    const z = -96 - Math.cos(a) * 6;
+    return [x, b.heightAt(x, z) + (i % 3 === 1 ? 1.75 : 0.95), z];
+  });
+  const game = T.targets({ x: -104, z: -96, ry: Math.PI / 2, title: '도둑 두더지 과녁', move: 1.4, list: pads, need: 12, how: '일어선 과녁에 콩 부딪치거나 콩알을 쏴!', quest: 'play' }); // prettier-ignore
+  easyTargets(game);
   T.bell({ x: -127, z: -78, ry: 0.6, color: 0xd98a4a });
   T.windmillFan({ x: -143, z: -146, up: true, len: 9 });
   b.coinRing(-143, b.heightAt(-143, -146) + 9, -146, 1.8, 6);
@@ -244,7 +302,7 @@ function buildMine(b) {
     [
       [-105, -66],
       [-130, -66],
-      [-104, -170],
+      [-110, -171],
       [-130, -172],
     ],
     { any: true, group: 'canyon', look: 'torch', coins: 10 },
@@ -270,7 +328,7 @@ function buildMine(b) {
     [-122.5, -100, 3],
     [-108.5, -122, 0.3],
     [-122, -136, 3],
-    [-106, -160, 0],
+    [-97.4, -158, Math.PI],
   ]) {
     b.prop(lamp, { x, z, ry }, { collide: false });
     b.prop(glow, { x, z, ry }, { mat: 'softglow' });

@@ -284,6 +284,7 @@ export class Hud {
       this._showZone();
     }
     if (this.zoneT > 0 && (this.zoneT -= dt) <= 0) this._hideZone();
+    this.ui.notices.hold = !this.zoneCard.hidden || !this.titleEl.hidden;
     this.speech.update(dt);
     this.el.classList.toggle('talk', this.speech.open);
     this.quests.update(dt);

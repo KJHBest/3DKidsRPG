@@ -12,7 +12,8 @@ const _c = new THREE.Color();
 
 /** 같은 무늬를 바닥에 차례로 찍고, 오래된 것부터 옅어지며 사라진다 */
 class Stamps {
-  constructor(b, geo, mat, n, life) {
+  constructor(b, geo, mat, n, life, fade = null) {
+    this.fade = fade && new THREE.Color(fade);
     this.n = n;
     this.life = life;
     this.list = [];
@@ -32,9 +33,11 @@ class Stamps {
     for (const s of this.list) {
       if (!s || (s.t += dt) > this.life) continue;
       const a = Math.min(1, (this.life - s.t) / (this.life * 0.6));
-      _m.compose(_p.set(s.x, s.y, s.z), _q.setFromEuler(_e.set(0, s.ry, 0)), _s.set(s.sx * a, 1, s.sz));
+      _m.compose(_p.set(s.x, s.y, s.z), _q.setFromEuler(_e.set(0, s.ry, 0)), _s.set(s.sx * (this.fade ? 1 : a), 1, s.sz));
       this.mesh.setMatrixAt(k, _m);
-      this.mesh.setColorAt(k, _c.set(s.color).multiplyScalar(0.4 + a * 0.6));
+      if (this.fade) _c.set(s.color).lerp(this.fade, 1 - a);
+      else _c.set(s.color).multiplyScalar(0.4 + a * 0.6);
+      this.mesh.setColorAt(k, _c);
       k++;
     }
     this.mesh.count = k;
@@ -107,13 +110,16 @@ export class Skating {
     if (Math.random() < 0.3) game.particles.burst({ pos: p, colors: [0xffffff, 0xcdf6ff], count: 1, speed: 2, up: 0.6, size: 0.12, life: 0.5, gravity: -6 }); // prettier-ignore
   }
 }
+/** 눈 위는 파랗게, 온천은 발그레, 동굴은 진보라로 찍힌다 */
+const tone = (p) => (L.dist(p.x, p.z, L.SPRING) < 30 ? 0xb8706c : L.dist(p.x, p.z, L.CAVE) < 29 ? 0x4a36a8 : 0x4f86ea);
 /** 눈밭에 남는 말랑 발자국 */
 export class Footprints {
   constructor(b) {
     this.b = b;
-    const geo = LP.paint(new THREE.CircleGeometry(0.5, 9).rotateX(-Math.PI / 2), 0xffffff, { jitter: 0 });
-    const mat = new THREE.MeshBasicMaterial({ color: 0x9aa6e0, transparent: true, opacity: 0.38, depthWrite: false });
-    this.prints = new Stamps(b, geo, mat, 70, 9);
+    // 가운데는 파랗게 눌리고 앞쪽 테두리는 하얗게 밀려난 자국. 20초 동안 남는다
+    const dent = LP.paint(new THREE.CircleGeometry(0.5, 10).rotateX(-Math.PI / 2), 0xffffff, { jitter: 0 });
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false });
+    this.prints = new Stamps(b, dent, mat, 190, 20, 0xc4d6fa);
     this.last = new THREE.Vector3(1e6, 0, 0);
     b.entity(this);
   }
@@ -121,10 +127,11 @@ export class Footprints {
     this.prints.update(dt);
     const p = game.player;
     if (!p.onGround || p.ground || p.mounted || p.floating || p.vehicle || p.normal.y < 0.93) return;
-    if (p.pos.distanceTo(this.last) < 0.95 || L.dist(p.pos.x, p.pos.z, L.LAKE) < L.LAKE.r) return;
+    if (p.pos.distanceTo(this.last) < 1.05 || L.dist(p.pos.x, p.pos.z, L.LAKE) < L.LAKE.r) return;
     this.last.copy(p.pos);
+    if (L.POOLS.some(([x, z, r]) => Math.hypot(p.pos.x - x, p.pos.z - z) < r + 0.6)) return;
     const y = this.b.heightAt(p.pos.x, p.pos.z);
     if (y == null || Math.abs(p.pos.y - p.radius - y) > 0.4) return;
-    this.prints.add(p.pos.x, y + 0.06, p.pos.z, p.facing, 0.7, 0.55, 0xffffff);
+    this.prints.add(p.pos.x, y + 0.06, p.pos.z, p.facing, 1.02, 0.86, tone(p.pos));
   }
 }

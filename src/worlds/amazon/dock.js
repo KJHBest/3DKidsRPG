@@ -8,6 +8,7 @@ import { Snap } from './wildlife.js';
 import { jumpingFish } from './life.js';
 import { palm } from './forest.js';
 import { LEAF, keep, plant, relic } from './kit.js';
+import { BoatRace } from './stage.js';
 
 /** 길 위로 걸친 거대한 뿌리. 액자처럼 하늘나무를 감싼다 */
 function rootArch(b, x, z, ry, s = 1) {
@@ -23,8 +24,8 @@ function rootArch(b, x, z, ry, s = 1) {
         [7.4, 1.6, -0.2],
         [8, -1, 0],
       ],
-      1.5,
-      1.2,
+      1.25,
+      1,
       P.bark,
       o,
     ),
@@ -69,11 +70,11 @@ function rootArch(b, x, z, ry, s = 1) {
 }
 
 export function buildDock(b) {
-  keep([0, 150, 9], [14, 136, 6], [-26, 148, 9], [30, 146, 8], [-12, 128, 7], [0, 112, 12]);
+  keep([0, 150, 9], [14, 136, 6], [-26, 148, 9], [30, 146, 8], [-12, 128, 7], [4, 112, 15]);
   b.zone({ id: 'dock', name: '통나무 나루', x: 0, z: 142, r: 34, icon: 'flag', color: 0xffc27a });
   b.checkpoint({ x: -4.6, z: 138, r: 11, yaw: 0, name: '나루' });
   pier(b);
-  rootArch(b, 4.6, 113, 0.14, 1.12);
+  rootArch(b, 5.2, 112.4, 0.14, 1.42);
   // 시작 화면 앞쪽에 배 전체가 보이게
   b.prop(raft(), { x: -12.5, z: 128, y: b.heightAt(-12.5, 128) + 0.3, ry: 0.55, s: 1.15 }, {});
   b.prop(fallenLog({ len: 7, seed: 3 }), { x: 15, z: 122, ry: 0.5 }, {});
@@ -95,20 +96,22 @@ export function buildDock(b) {
 
   boardwalk(b);
   // 물놀이
-  b.ride.vehicle({
+  const boat = b.ride.vehicle({
     id: 'boat',
     kind: 'boat',
-    x: 4.4,
+    x: 5.6,
     y: 0,
-    z: 166.5,
+    z: 170.6,
     ry: Math.PI / 2,
     quest: 'ride',
     zone: { x: 30, z: 150, r: 130 },
   });
-  b.toy.ringRace({
-    x: 20,
-    z: 152,
-    ry: 2.4,
+  // 발판은 선착장 끝, 배 바로 옆. 시계는 배에 탄 순간부터 간다
+  const race = b.toy.ringRace({
+    x: -2.6,
+    y: 1.06,
+    z: 174.6,
+    ry: 0.6,
     title: '뱃길 고리 경주',
     how: '배를 타고 고리를 통과해!',
     time: 60,
@@ -124,6 +127,7 @@ export function buildDock(b) {
       [16, 1.4, 172],
     ],
   });
+  new BoatRace(b, race, boat);
   b.toy.fish({ x: -14, z: 170, y: 0, water: false });
   jumpingFish(b, { x: -34, z: 171, dir: 1.3 });
   jumpingFish(b, { x: 44, z: 172, dir: 4, phase: 2 });

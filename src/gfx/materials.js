@@ -18,15 +18,26 @@ export const U = {
   uFade: { value: new THREE.Vector3(0, 1.2, 1.7) },
   /** 1이면 액체를 단순하게 그린다(저사양) */
   uCheap: { value: 0 },
+  /** 거리 숨김의 점무늬 전환: 시야 배율. 0이면 끔(지도 그림을 찍을 때) */
+  uView: { value: 1 },
 };
 
 /**
  * 카메라와 슬라임 사이 원통 안에 있는 조각을 점무늬로 버린다. 투명 정렬 문제가 없고 모든 재질에 똑같이 듣는다.
  * 그림자는 따로 있는 깊이 재질로 그리므로 영향을 받지 않는다. 발아래 땅(위를 보는 면 + 시선보다 아래)은 남긴다.
  */
+const BAYER = /* glsl */ `
+float bayer2(vec2 a) { a = floor(a); return fract(a.x * .5 + a.y * a.y * .75); }
+float bayer4(vec2 a) { return bayer2(a * .5) * .25 + bayer2(a); }`;
+/** 숨김 거리에 가까워지면 점무늬로 옅어진다. 멀리서 물건이 툭 나타나지 않게 한다 */
+const FAR_MAIN = /* glsl */ `
+if (uView > 0.) {
+  float farAt = uFar * uView;
+  float gone = smoothstep(farAt - 3. - farAt * .06, farAt, distance(vWPos, cameraPosition));
+  if (gone > 0. && bayer4(gl_FragCoord.xy) < gone * .95) discard;
+}`;
 const FADE_PARS = /* glsl */ `
 uniform vec3 uFade; uniform vec3 uPlayer;
-float bayer2(vec2 a) { a = floor(a); return fract(a.x * .5 + a.y * a.y * .75); }
 float seeThrough(vec3 wpos, vec3 face) {
   vec3 axis = uPlayer - cameraPosition; float len = length(axis); axis /= max(len, 1e-3);
   vec3 d = wpos - cameraPosition; float along = dot(d, axis);
@@ -40,7 +51,7 @@ const FADE_MAIN = /* glsl */ `
 {
   vec3 fadeN = cross(dFdx(vWPos), dFdy(vWPos));
   float see = seeThrough(vWPos, fadeN / max(length(fadeN), 1e-6));
-  if (see > 0. && bayer2(gl_FragCoord.xy * .5) * .25 + bayer2(gl_FragCoord.xy) < see * .93) discard;
+  if (see > 0. && bayer4(gl_FragCoord.xy) < see * .93) discard;
 }`;
 
 export const FOG_PARS = /* glsl */ `
@@ -56,9 +67,10 @@ vec3 applyWorldFog(vec3 col, vec3 wpos) {
 
 /** three 기본 머티리얼에 월드 안개 + 림 + (선택)바람/코인회전을 주입 */
 export function patch(mat, o = {}) {
-  const { rim = 1, sway = false, spin = false, grass = false, fade = true } = o;
+  const { rim = 1, sway = false, spin = false, grass = false, fade = true, far = 0 } = o;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
+    if (far) sh.uniforms.uFar = { value: far };
     if (mat.userData.uniforms) Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
       .replace(
@@ -108,9 +120,10 @@ export function patch(mat, o = {}) {
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vWPos; uniform float uTime; uniform vec3 uRimColor; uniform vec3 uSunColor; uniform float uRim; ${FOG_PARS} ${fade ? FADE_PARS : ''}`,
+        varying vec3 vWPos; uniform float uTime; uniform vec3 uRimColor; uniform vec3 uSunColor; uniform float uRim; ${FOG_PARS} ${fade || far ? BAYER : ''} ${fade ? FADE_PARS : ''}
+        ${far ? 'uniform float uFar; uniform float uView;' : ''}`,
       )
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment> ${fade ? FADE_MAIN : ''}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment> ${far ? FAR_MAIN : ''} ${fade ? FADE_MAIN : ''}`)
       .replace(
         '#include <normal_fragment_begin>',
         grass
@@ -133,29 +146,32 @@ export function patch(mat, o = {}) {
       .replace('#include <fog_fragment>', o.fog ?? 'gl_FragColor.rgb = applyWorldFog(gl_FragColor.rgb, vWPos);');
     o.onShader?.(sh);
   };
-  mat.customProgramCacheKey = () => JSON.stringify([rim, sway, spin, grass, fade, o.key ?? '', o.fragment ?? '']);
+  mat.customProgramCacheKey = () => JSON.stringify([rim, sway, spin, grass, fade, !!far, o.key ?? '', o.fragment ?? '']);
   mat.fog = false;
   return mat;
 }
 
 const L = (p) => new THREE.MeshLambertMaterial({ vertexColors: true, ...p });
 const cache = {};
-/** 재질 키 → 공유 머티리얼 (dispose 금지) */
-export function getMat(key) {
-  return (cache[key] ??=
+/** 재질 키 → 공유 머티리얼 (dispose 금지). far(m)를 주면 그 거리에서 점무늬로 사라지는 재질(셰이더는 함께 쓴다) */
+export function getMat(key, far = 0) {
+  far = Number.isFinite(far) ? Math.round(far) : 0;
+  return (cache[far ? `${key}@${far}` : key] ??=
     {
-      std: () => patch(L()),
-      foliage: () => patch(L({ side: THREE.DoubleSide }), { sway: true, rim: 1.2 }),
-      grass: () => patch(L({ side: THREE.DoubleSide }), { grass: true, rim: 0, fade: false }),
+      std: () => patch(L(), { far }),
+      foliage: () => patch(L({ side: THREE.DoubleSide }), { sway: true, rim: 1.2, far }),
+      grass: () => patch(L({ side: THREE.DoubleSide }), { grass: true, rim: 0, fade: false, far }),
       coin: () => patch(L({ emissive: 0xffa51e, emissiveIntensity: 0.32 }), { spin: true, rim: 1.6, fade: false }),
       // 자체발광: 버텍스 컬러를 그대로 HDR로 출력 → 블룸
       glow: () =>
         patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.45, 1.45, 1.45) }), {
           rim: 0,
+          far,
         }),
       softglow: () =>
         patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.15, 1.15, 1.15) }), {
           rim: 0,
+          far,
         }),
       // 이미 찾은 별조각: 속이 비치는 유령
       ghost: () =>
@@ -188,9 +204,9 @@ export function getMat(key) {
             emissiveIntensity: 0.28,
             flatShading: true,
           }),
-          { rim: 2.4 },
+          { rim: 2.4, far },
         ),
-      glass: () => patch(L({ transparent: true, opacity: 0.55, depthWrite: false }), { rim: 2 }),
+      glass: () => patch(L({ transparent: true, opacity: 0.55, depthWrite: false }), { rim: 2, far }),
     }[key]?.() ??
     (() => {
       throw new Error('unknown material: ' + key);
@@ -326,6 +342,14 @@ export function glowSprite(color, size = 2, opacity = 0.6) {
     }),
   );
   s.scale.setScalar(size);
+  // 다 꺼진 빛무리(opacity 0)는 드로우콜을 쓰지 않는다
+  let want = true;
+  Object.defineProperty(s, 'visible', {
+    configurable: true,
+    enumerable: true,
+    get: () => want && s.material.opacity > 0.01,
+    set: (v) => (want = v),
+  });
   return s;
 }
 

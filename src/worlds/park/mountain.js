@@ -110,7 +110,7 @@ export function buildMountain(b) {
     coins: 26,
     quest: 'ride',
     track: { rail: 0xffd257, spine: 0x5f55c8, tie: 0xff8fb8, post: 0xfff1de },
-    pillarOk: (x, z) => roadGap(x, z) > 1.4 && !(Math.hypot(x - X, z - Z) < 46 && LP.distToPath(x, z, TRAIL).d < 4.4),
+    pillarOk: (x, z) => roadGap(x, z) > 1.4 && !(Math.hypot(x - X, z - Z) < 46 && LP.distToPath(x, z, TRAIL).d < 5.8),
     path: [
       [88, 1.6, -58],
       [106, 1.6, -58],
@@ -136,8 +136,8 @@ export function buildMountain(b) {
     label: '구름 케이블카',
     car: 'gondola',
     path: [
-      [80, null, -42, { stop: '산 아래' }],
-      [96, 26, -72],
+      [98, null, -35.4, { stop: '산 아래' }],
+      [102, 24, -68],
       [112, null, -106, { stop: '산꼭대기' }],
     ],
     quest: 'ride',
@@ -260,7 +260,7 @@ export function buildMountain(b) {
     [
       [76, -50, 7, 8],
       [150, -60, 7, 7],
-      [96, -40, 7, 6],
+      [82, -40, 5, 5],
     ],
     { gap: 1.5 },
   );

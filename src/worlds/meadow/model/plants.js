@@ -147,7 +147,7 @@ export function giantFlower(o = {}) {
       ),
     );
   head.push(place(ico(r * 0.4, 0, center), { sy: 0.5 }));
-  parts.push(place(merge(head), { y: h, rx: tilt, x: 0 }));
+  parts.push(petalLight(place(merge(head), { y: h, rx: tilt, x: 0 }), 0.5));
   for (const [y, a, s] of [
     [h * 0.22, 0.4, 1],
     [h * 0.42, 3.4, 0.8],
@@ -162,13 +162,45 @@ export function giantFlower(o = {}) {
     );
   return merge(parts);
 }
+/**
+ * 꽃잎이 해를 등져도 제 색을 내게 한다: 얇은 꽃잎은 빛이 비쳐서 그늘진 쪽도 밝다.
+ * 법선을 하늘 쪽으로 눕혀 그 느낌을 흉내 낸다. k: 0 그대로 ~ 1 늘 하늘을 본다
+ */
+export function petalLight(g, k = 0.75) {
+  const n = g.attributes.normal;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < n.count; i++) {
+    v.fromBufferAttribute(n, i).multiplyScalar(1 - k);
+    v.y += k;
+    v.normalize();
+    n.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+/** 통통한 튤립: 꽃잎 셋이 위로 벌어지고 안쪽은 밝다 */
 export function tulip(color = PAL.coral) {
-  const cup = new THREE.CylinderGeometry(0.13, 0.17, 0.36, 5, 1, true);
+  const pos = [];
+  const N = 5;
+  const p = (i, r, y) => {
+    const a = (i / N) * TAU;
+    return [Math.cos(a) * r, y, Math.sin(a) * r];
+  };
+  const tip = (i) => p(i, i % 5 % 2 ? 0.15 : 0.23, i % 5 % 2 ? 0.86 : 1.02);
+  for (let i = 0; i < N; i++) {
+    const a = [0, 0.5, 0];
+    const [c, d] = [p(i, 0.22, 0.7), p(i + 1, 0.22, 0.7)];
+    const [e, f] = [tip(i), tip(i + 1)];
+    pos.push(...a, ...c, ...d, ...c, ...e, ...d, ...d, ...e, ...f);
+  }
+  const cup = new THREE.BufferGeometry();
+  cup.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const light = new THREE.Color(color).lerp(new THREE.Color(0xffe9a0), 0.3);
+  const heart = new THREE.CircleGeometry(0.19, 4).rotateX(-Math.PI / 2).translate(0, 0.84, 0);
   return merge([
     paint(new THREE.ConeGeometry(0.05, 0.62, 3, 1, true).translate(0, 0.31, 0), 0x5fae4f),
-    paint(cup.translate(0, 0.72, 0), color, { top: 0xffe2c8, topMix: 0.5 }),
-    paint(new THREE.CircleGeometry(0.17, 5).rotateX(Math.PI / 2).translate(0, 0.54, 0), color),
-    place(paint(new THREE.ConeGeometry(0.1, 0.5, 3, 1, true).translate(0, 0.25, 0), 0x7cc95f), { x: 0.06, rz: -0.6 }),
+    petalLight(paint(cup, color, { top: light, topMix: 0.5, jitter: 0.12 }), 0.55),
+    paint(heart, light),
+    petalLight(place(paint(new THREE.CircleGeometry(0.3, 3).scale(1, 0.34, 1).translate(0.3, 0, 0), 0x7cc95f), { x: 0.02, y: 0.06, rz: 0.75 }), 0.5),
   ]);
 }
 /** 키 작은 풀꽃 무더기 */
@@ -181,11 +213,13 @@ export function daisyPatch(color = 0xffffff, seed = 1) {
     const rx = R.range(-0.3, 0.3);
     parts.push(
       place(paint(new THREE.ConeGeometry(0.035, h, 3, 1, true).translate(0, h / 2, 0), 0x6cbf52), at),
-      place(paint(new THREE.ConeGeometry(0.2, 0.07, 6, 1, true), color, { jitter: 0.1, seed: i }), {
-        ...at,
-        y: h,
-        rx,
-      }),
+      petalLight(
+        place(paint(new THREE.ConeGeometry(0.2, 0.07, 6, 1, true), color, { jitter: 0.1, seed: i }), {
+          ...at,
+          y: h,
+          rx,
+        }),
+      ),
       place(paint(new THREE.ConeGeometry(0.075, 0.08, 4, 1, true), 0xffcf4d), { ...at, y: h + 0.05, rx }),
     );
   }

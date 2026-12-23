@@ -7,6 +7,8 @@ import * as Plants from './model/plants.js';
 import { farTreeGeo, isFree, offPath, treeGeo } from './tools.js';
 
 const { place, noise2 } = LP;
+/** 바람 기둥으로 떠오르는 곳. 뒤따르는 카메라까지 트여 있어야 한다 */
+const openAir = (x, z) => LP.distToPath(x, z, [[-149, 43], ...L.WIND_LIFTS]).d > 10;
 
 /** 가장자리 산비탈 숲. 놀이터 안쪽 빈터에는 무리 지어 몇 그루만 */
 export function plantForest(b) {
@@ -21,7 +23,7 @@ export function plantForest(b) {
     scale: [1.7, 3.1],
     ok: (x, z) => {
       const out = L.outside(x, z);
-      return out > 5 && out < 38 && steep(b, x, z) < 1.3;
+      return out > 5 && out < 38 && steep(b, x, z) < 1.3 && openAir(x, z);
     },
   });
   const inner = b.randomPoints([-146, -262, 146, 166], 150, {
@@ -33,6 +35,7 @@ export function plantForest(b) {
       L.outside(x, z) < 0 &&
       offPath(x, z, 6) &&
       isFree(x, z, 5) &&
+      openAir(x, z) &&
       steep(b, x, z) < 0.6 &&
       dry(x, z, y),
   });

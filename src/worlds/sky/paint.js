@@ -2,7 +2,7 @@
 import { rng, distToPath } from '../../gfx/lowpoly.js';
 
 const hyp = Math.hypot;
-export const CREAM = 0xfff1d6;
+export const CREAM = 0xf7e4c4;
 export const GOLD = 0xffd98a;
 
 /** 지금까지 그린 길과 광장. 풀이 길 위에 나지 않게 offRoad()로 물어본다 */

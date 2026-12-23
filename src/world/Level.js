@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Physics } from '../core/Physics.js';
 import { Sky } from '../gfx/Sky.js';
 import { U } from '../gfx/materials.js';
+import { Detail, coarsen, sortBySize, geoHeft, shareGeometry, surfaceDistance } from '../gfx/detail.js';
 import { WorldBuilder } from './WorldBuilder.js';
 import { Shot } from './entities.js';
 
@@ -12,6 +13,8 @@ const _b = new THREE.Vector3();
 const NOOP = () => {};
 const CULL_EVERY = 0.15; // 초
 const EDGE = 6; // 숨김 경계에서 깜빡이지 않게 두는 여유(m)
+/** 저사양의 먼 땅: at(m)보다 멀면 cell(m) 격자로 모은 판을 쓰고, part(m)보다 작은 덩어리는 뺀다. min: 이만큼 정점이 많은 조각만 */
+const LAND = { at: 62, cell: 5, part: 2.5, min: 4500 };
 
 /** view: 저사양에서 안개를 당겨 시야를 줄이는 배율 */
 export function applyThemeUniforms(th, view = 1) {
@@ -24,6 +27,7 @@ export function applyThemeUniforms(th, view = 1) {
   U.uRimColor.value.set(th.rim?.color ?? 0xfff2d8);
   U.uRim.value = th.rim?.strength ?? 0.35;
   U.uWind.value = th.wind ?? 0.35;
+  U.uView.value = view;
 }
 export function makeLights(th, scene, shadowSize, span = 34) {
   const hemi = new THREE.HemisphereLight(th.hemi.sky, th.hemi.ground, th.hemi.intensity ?? 1.4);
@@ -48,8 +52,10 @@ export function makeLights(th, scene, shadowSize, span = 34) {
  * 월드 코드가 visible=false로 감춘 것이 거리 숨김 때문에 다시 나타나거나, 그 반대가 되지 않는다.
  */
 class FarSwitch {
-  constructor(obj) {
+  /** rest: 숨은 동안 행렬 계산도 쉰다(제자리 물건만. 움직이는 것은 돌아온 줄 알 수 없게 된다) */
+  constructor(obj, rest = true) {
     this.obj = obj;
+    this.rest = rest;
     this.off = false;
     let want = obj.visible;
     Object.defineProperty(obj, 'visible', {
@@ -62,6 +68,7 @@ class FarSwitch {
   set(off) {
     if (off === this.off) return;
     this.off = off;
+    if (!this.rest) return;
     // 숨은 동안에는 자식들의 행렬 계산도 쉰다 (three는 안 보이는 것도 매 프레임 계산한다)
     if (off) this.obj.updateMatrixWorld = NOOP;
     else delete this.obj.updateMatrixWorld;
@@ -89,8 +96,12 @@ export class Level {
     this.zone = null;
     this.quests = [];
     this.culls = [];
+    this.bits = [];
+    this.shared = []; // 단순판을 따로 주려고 만든 껍데기 지오메트리
     this.cullT = 0;
-    this.view = game.renderer?.q?.view ?? 1;
+    this.view = game.renderer.q.view;
+    /** 이보다 작게(크기/거리) 보이는 것은 그리지 않는다 */
+    this.speck = game.renderer.q.speck;
     applyThemeUniforms(def.theme, this.view);
     this.lights = makeLights(def.theme, this.scene, game.renderer.q.shadow);
     this.sky = new Sky(def.theme);
@@ -98,6 +109,7 @@ export class Level {
     this.b = new WorldBuilder(game, this);
     def.build(this.b);
     this.b.finish();
+    this._findBits();
     this.checkpoints = this.entities.filter((e) => e.isCheckpoint);
     this.setQuality(game.renderer.q);
   }
@@ -105,6 +117,8 @@ export class Level {
   // ── 품질 ── 이미 만든 월드에도 바로 적용된다
   setQuality(q) {
     this.view = q.view;
+    this.speck = q.speck;
+    this.cheap = !!q.cheap;
     if (this.game.state !== 'shop') applyThemeUniforms(this.def.theme, q.view); // 꾸미기 방은 자기 색을 쓰는 중
     const { sun } = this.lights;
     const size = q.shadow || sun.shadow.mapSize.x;
@@ -115,17 +129,35 @@ export class Level {
     }
     sun.castShadow = q.shadow > 0;
     for (const im of this.b.thinned) {
-      const k = im.userData.thin === 'grass' ? q.grass : q.cheap ? 0.4 : 1;
+      const k = { grass: q.grass, tiny: q.cheap ? 0.4 : 1, small: 1 }[im.userData.thin];
       im.count = Math.ceil(im.userData.full * k);
     }
+    this._findLand();
     this.refresh();
+  }
+  /** 저사양: 넓은 땅 조각마다 멀리서 쓸 성긴 판을 만들어 둔다 */
+  _findLand() {
+    if (!this.cheap || this.landReady) return;
+    this.landReady = true;
+    const reps = new Map();
+    for (const c of this.culls) {
+      const s = c.land && c.detail?.steps;
+      if (!s || s[0].top < 30 || s[0].end < LAND.min) continue;
+      const end = s.findLast((q) => q.top > LAND.part).end;
+      c.fine = c.obj.geometry;
+      c.coarse = coarsen(c.fine, s[0].end, end, LAND.cell, reps);
+      this.shared.push(c.fine, c.coarse);
+    }
   }
 
   // ── 거리 숨김 ── 큰 월드에서 먼 것은 그리지도 계산하지도 않는다
-  /** 제자리에 있는 물체를 등록. 표면까지의 거리가 far를 넘으면 숨긴다. 월드 코드가 visible을 직접 다뤄도 된다 */
+  /**
+   * 제자리에 있는 물체를 등록. 표면까지의 거리가 far를 넘으면 숨긴다(Infinity면 거리로는 숨기지 않는다).
+   * 월드 코드가 visible을 직접 다뤄도 된다. 돌려준 것에 size(m)를 적으면 화면에서 점만 해질 때도 숨기고,
+   * detail(detailOf)을 적으면 멀수록 자잘한 덩어리를 빼고 그린다.
+   */
   cullable(obj, far) {
-    if (!Number.isFinite(far)) return null;
-    const c = { obj, far, sphere: null, sw: new FarSwitch(obj), off: false };
+    const c = { obj, far, sphere: null, sw: new FarSwitch(obj), off: false, size: Infinity, scale: 1, detail: null };
     this.culls.push(c);
     return c;
   }
@@ -146,8 +178,15 @@ export class Level {
     for (const c of this.culls) {
       c.sphere ??= this._sphere(c.obj);
       const d = c.sphere.center.distanceTo(eye) - c.sphere.radius;
-      c.off = d > c.far * this.view + (c.off ? 0 : EDGE);
+      const far = Math.min(c.far * this.view, c.size / this.speck);
+      c.off = d > far + (c.off ? 0 : EDGE) || (!!c.detail && !c.detail.set((Math.max(0, d) * this.speck) / c.scale));
       c.sw.set(c.off);
+      if (c.coarse) c.obj.geometry = this.cheap && d > (c.obj.geometry === c.coarse ? LAND.at - EDGE : LAND.at) ? c.coarse : c.fine;
+      if (c.thin && this.cheap && !c.off) {
+        // 가까이는 빽빽하게, 멀수록 한 포기씩 빠진다
+        const k = THREE.MathUtils.lerp(0.85, 0.3, THREE.MathUtils.smoothstep(d, 4, 50));
+        c.obj.count = Math.ceil(c.obj.userData.full * k);
+      }
     }
     const far = (this.def.cullEntity ?? 130) * this.view;
     const { mounted, vehicle } = this.game.player;
@@ -164,14 +203,68 @@ export class Level {
       e.off = d > (e.far ? e.far * this.view : far) + (e.off ? 0 : EDGE);
       if (e.off || e.farSwitch) (e.farSwitch ??= new FarSwitch(e.g)).set(e.off);
     }
+    for (const c of this.bits) this._bit(c, eye);
+  }
+  /** 멀면 자잘한 덩어리를 빼고, 점만 해지면 통째로 숨긴다 */
+  _bit(c, eye) {
+    const { obj } = c;
+    if (!obj.parent) return;
+    obj.updateWorldMatrix(true, false); // 부모가 숨어 있던 동안에는 자리가 옛날 것일 수 있다
+    const min = Math.max(0, surfaceDistance(obj, eye)) * this.speck;
+    const size = c.size * obj.matrixWorld.getMaxScaleOnAxis();
+    const tiny = size < min * (c.sw.off ? 0.92 : 1);
+    c.sw.set(tiny || (!!c.detail && !c.detail.set((min * c.size) / size)));
+  }
+  /** 큰 덩어리부터 늘어놓은 단순판 스위치. 삼각형이 적거나 나눌 것이 없으면 null */
+  detailOf(geo) {
+    if (geo.attributes.position.count < 300) return null;
+    const steps = sortBySize(geo);
+    return steps?.length ? new Detail(geo, steps) : null;
+  }
+  /** 병합되지 않은 물체(기구·관문·움직이는 장식)의 메시도 멀면 간단히 그린다 */
+  _findBits() {
+    const users = new Map();
+    const known = new Set(this.culls.map((c) => c.obj));
+    const visit = (o) => {
+      if ((known.has(o) && !o.isGroup) || o === this.sky.group || o === this.game.player.model.group || o.userData.whole) return;
+      if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && !o.isSkinnedMesh && o.frustumCulled) {
+        if (!users.has(o.geometry)) users.set(o.geometry, []);
+        users.get(o.geometry).push(o);
+      }
+      o.children.forEach(visit);
+    };
+    this.scene.children.forEach(visit);
+    for (const [geo, list] of users) {
+      geo.computeBoundingSphere();
+      geo.setDrawRange(0, Infinity); // 여러 월드가 함께 쓰는 모양일 수 있다
+      const size = geoHeft(geo);
+      // 물결치는 천처럼 꼭짓점을 직접 움직이는 것은 순서를 바꾸지 않는다
+      const still = Object.values(geo.attributes).every((a) => a.usage === THREE.StaticDrawUsage);
+      const first = still && !list[0].material.isShaderMaterial ? this.detailOf(geo) : null;
+      for (const obj of list) {
+        if (obj.children.length) continue;
+        let detail = first;
+        if (first && list.length > 1) {
+          obj.geometry = shareGeometry(geo);
+          detail = new Detail(obj.geometry, first.steps);
+          this.shared.push(obj.geometry);
+        }
+        this.bits.push({ obj, size, detail, sw: new FarSwitch(obj, false) });
+      }
+    }
   }
   /** 멀어서 숨긴 것을 잠깐 모두 드러낸다(지도 그리기·미리 컴파일). 반환한 함수를 부르면 되돌린다 */
   revealAll() {
-    const all = this.culls.map((c) => c.sw);
+    const all = [...this.culls, ...this.bits].map((c) => c.sw);
     for (const e of this.entities) if (e.farSwitch) all.push(e.farSwitch);
     const hidden = all.filter((s) => s.off);
     hidden.forEach((s) => s.set(false));
-    return () => hidden.forEach((s) => s.set(true));
+    for (const c of [...this.culls, ...this.bits]) c.detail?.whole();
+    for (const c of this.culls) if (c.fine) c.obj.geometry = c.fine;
+    return () => {
+      hidden.forEach((s) => s.set(true));
+      this.cullT = 0;
+    };
   }
   /** 순간이동처럼 자리가 확 바뀐 뒤: 거리 숨김과 물리 목록을 곧바로 새로 계산한다 */
   refresh() {
@@ -347,11 +440,14 @@ export class Level {
     sun.target.updateMatrixWorld();
   }
   dispose() {
+    for (const c of this.bits) c.detail?.whole();
+    for (const g of this.shared) g.dispose(); // 친구 슬라임은 아래에서 먼저 장면을 떠난다
     for (const e of this.entities) e.m?.dispose?.();
     this.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.isInstancedMesh) o.dispose();
       if (o.material?.isShaderMaterial || o.isSprite) o.material.dispose();
+      o.material?.map?.dispose(); // 월드가 직접 그린 그림. 함께 쓰는 것이면 다시 올라간다
     });
     this.lights.sun.dispose();
     this.physics.dispose();

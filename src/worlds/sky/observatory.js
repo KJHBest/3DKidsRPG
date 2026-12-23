@@ -1,4 +1,5 @@
 // 별바라기 천문대: 큰 돔과 도는 별 고리, 망원경, 별똥별 받기. 남쪽 비탈을 올라 별자리 광장으로.
+import { encore } from '../castle/play/encore.js';
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { Telescope } from './wishes.js';
@@ -125,7 +126,7 @@ export function buildObservatory(b) {
       }),
     ),
   );
-  b.toy.catchFalling({
+  const stars = b.toy.catchFalling({
     x: -22,
     z: -99.5, // 시작 발판은 평평한 광장 안쪽에(남쪽은 비탈이라 턱이 진다)
     ry: Math.PI,
@@ -136,6 +137,7 @@ export function buildObservatory(b) {
     quest: 'play',
     fieldY: b.heightAt(-22, -92),
   });
+  encore(stars, { rush: (game, toy, dt) => (toy.gap -= dt * 0.8) });
   const navy = puffTree({ h: 6.4, r: 2, color: 0x3a56c8, top: 0xb4c8ff, seed: 31, trunk: 0x5a4a8a });
   const gold = puffTree({ h: 4.8, r: 1.6, color: 0xffb84e, top: 0xfff0a8, seed: 32, trunk: 0x5a4a8a });
   plant(

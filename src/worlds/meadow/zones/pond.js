@@ -62,8 +62,8 @@ export function buildPond(b) {
   T.fish({ x: 40, z: -10, y: W, water: false });
   T.fish({ x: -8, z: -14, y: W, water: false, r: 2 });
   T.fish({ x: -60, z: -18, y: W, water: false });
-  T.bubbleMaker({ x: 58, z: 14, h: 7 });
-  reserve(58, 14, 3);
+  T.bubbleMaker({ x: 61, z: 6.5, h: 7 });
+  reserve(61, 6.5, 3);
   T.many(
     'bush',
     [
@@ -93,7 +93,7 @@ export function buildPond(b) {
     lines: ['폭포 뒤에서 자꾸 삐약 소리가 나.', '연못 오른쪽으로 돌아가면 굴이 있대!'],
   });
   b.heart(20, null, -28);
-  b.coinLine([36, 14], [14, 13], 6);
+  b.coinLine([36, 14], [14, 13], 4);
   blooms(b, [
     [24, 12, 4, 1, 0.2],
     [66, 12, 4.8, 0, -0.4],

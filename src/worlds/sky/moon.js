@@ -1,6 +1,7 @@
 // 달나라: 몸이 가벼워지는 곳. 달 바위 탑을 붕붕 뛰어오르고, 토끼와 떡을 찧고, 탐사차로 점프한다.
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
+import { moonPlay } from './moonplay.js';
 import { MochiMill, rabbit } from './mochi.js';
 import { lathe, flatStar, spinning, starGeo, tube } from './shapes.js';
 
@@ -16,7 +17,7 @@ const TOWER = [
 ];
 
 /** 떠 있는 달 바위: 밝은 윗면, 둥근 아랫면, 밑에 달린 수정 */
-function moonRock(r, seed) {
+export function moonRock(r, seed) {
   const top = merge([
     cyl(r * 0.96, r * 1.02, 0.5, 11, 0xfff6d6, { seed }).translate(0, -0.5, 0),
     place(flatStar(r * 0.55, 0xffd76e, 0.05).rotateX(-Math.PI / 2), { y: 0.03, ry: seed }),
@@ -80,7 +81,7 @@ function moonFlowers(b, spots) {
 }
 function rockTower(b) {
   TOWER.forEach(([x, y, z, r], i) => {
-    b.add(moonRock(r, i + 3).translate(x, y, z), { far: true });
+    b.add(moonRock(r, i + 3).translate(x, y, z), { far: true, cast: false }); // 달 바닥에 뜻 모를 둥근 그림자를 남기지 않는다
     b.terrains.push({ at: (px, pz) => (Math.hypot(px - x, pz - z) < r - 0.2 ? y : null) });
     if (i < TOWER.length - 1) b.coin(x, y + 1, z);
   });
@@ -179,7 +180,7 @@ const igloo = (c) =>
 export function buildMoon(b) {
   rockTower(b);
   rocket(b);
-  b.toy.kit.boot();
+  moonPlay(b);
   b.toy.kit.add(new MochiMill(b.toy.kit, b.toy.kit.at({ x: 114, z: 88, ry: Math.PI, quest: 'mochi' })));
   const [h1, h2] = [igloo(0xff9f8a), igloo(0x7fb8ff)];
   [

@@ -15,11 +15,12 @@ const STARS = [
 ];
 /** 별 계단: 천문대 북쪽 끝 → 소원의 나무 */
 const STEPS = [
-  [-1.4, 24.5, -135],
-  [1.4, 26, -138.4],
-  [-1.4, 27.5, -141.8],
-  [1.4, 29, -145.2],
-  [-0.6, 30.5, -148.6],
+  [-1.1, 24.3, -134.8],
+  [1.1, 25.55, -137.6],
+  [-1.1, 26.8, -140.4],
+  [1.1, 28.05, -143.2],
+  [-1.1, 29.3, -146],
+  [0, 30.5, -148.8],
 ];
 
 /** 바위 울타리 위로 뛰어넘지 못하게 보이지 않는 벽을 두른다(문이 있는 쪽은 비운다) */
@@ -114,7 +115,7 @@ export function buildStory(b) {
   fence(b, CRATER, 34);
   // 별자리 + 별 계단 + 무지개 문
   const goal = b.goal({ x: 0, z: -186, y: b.heightAt(0, -186), locked: true });
-  b.entity(new Constellation(b, { spots: STARS, steps: STEPS, onDone: () => goal.unlock() }));
+  b.entity(new Constellation(b, { spots: STARS, steps: STEPS, onDone: () => (goal.unlock(), b.party?.open()) }));
   b.elementCoin('fire', -8, undefined, -103);
   b.elementCoin('water', 0, undefined, -101);
   b.elementCoin('ice', 8, undefined, -103);

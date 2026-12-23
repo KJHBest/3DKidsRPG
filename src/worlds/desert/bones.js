@@ -102,7 +102,7 @@ export function buildBones(b) {
     { kind: 'mouse', color: 0xd9c0b0 },
   );
   for (const [x, z, s] of [
-    [-90, 33, 2],
+    [-82, 43, 2],
     [-152, 34, 3],
     [-150, -16, 5],
   ])

@@ -58,7 +58,7 @@ export default {
     land(b);
     buildCastle(b, k);
     buildStory(b, k);
-    buildBackdrop(b);
+    buildBackdrop(b, k);
     buildZones(b, k);
     framing(b);
     k.flush();

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import * as P from './props.js';
+import { SEA } from './layout.js';
 
 const { C, tris } = P;
 
@@ -64,6 +65,8 @@ export function leapingFish(b, spots, y) {
 }
 
 /** 모래 바다: 초승달 물마루가 천천히 밀려오며 솟았다 가라앉는다(부딪히지 않는 장식) */
+/** 물가에서 4m 넘게 들어온 모래 바다인가 */
+const inSea = (x, z) => x < 163 && z < 160 && SEA.some(([cx, cz, rx, rz]) => Math.hypot((x - cx) / (rx - 4), (z - cz) / (rz - 4)) < 1); // prettier-ignore
 export function sandSea(b, { x, z, r, y }) {
   // 앞은 가파르고 뒤는 길게 눕는 초승달 물마루
   const back = [];
@@ -88,12 +91,12 @@ export function sandSea(b, { x, z, r, y }) {
     foam.push(p.foot, q.foot, q.lip, p.foot, q.lip, p.lip, p.lip, q.lip, q.top, p.lip, q.top, p.top);
     back.push(p.top, q.top, q.tail, p.top, q.tail, p.tail);
   }
-  const geo = LP.merge([tris(back, 0xf2bd78), tris(foam, 0xfff6de)]);
+  const geo = LP.merge([tris(back, 0x5fa6dc), tris(foam, 0xfff6ea)]);
   const spots = b
-    .randomPoints([x - r, z - r, x + r, z + r], 26, {
+    .randomPoints([x - r, z - r, x + r, z + r], 20, {
       seed: 41,
       minDist: 8,
-      ok: (px, pz) => Math.hypot(px - x, pz - z) < r && pz > 104 && pz < 164 && px < 166,
+      ok: (px, pz) => inSea(px, pz) && Math.hypot(px - 146, pz - 132) > 11,
     })
     .map((p, i) => ({ ...p, ph: i * 1.7, s: 0.6 + (i % 5) * 0.14 }));
   const im = new THREE.InstancedMesh(geo, b.mesh(geo, 'std', false).material, spots.length);

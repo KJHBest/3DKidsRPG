@@ -10,7 +10,7 @@
 npm start        # http://localhost:8080
 ```
 
-아무 정적 호스팅에 폴더째 올려도 된다. 주소 뒤에 `?q=low`, `?q=medium`, `?q=high`를 붙이면 화질을 정한다.
+아무 정적 호스팅에 폴더째 올려도 된다. 모든 주소가 상대 경로라서 GitHub Pages의 `https://사용자.github.io/저장소이름/` 같은 하위 경로에서도 그대로 돈다(`.nojekyll` 포함). 주소 뒤에 `?q=low`, `?q=medium`, `?q=high`를 붙이면 화질을 정한다.
 
 ## 조작
 
@@ -28,6 +28,16 @@ npm start        # http://localhost:8080
 
 - `docs/ARCHITECTURE.md` 제작 규약, `docs/RIDES.md` 놀이기구, `docs/TOYS.md` 소품·미니게임
 - `src/worlds/_tour.js` 작은 본보기 월드. `_rides.js`, `_toys.js`는 모든 부품 전시장
+- `node tools/audit.mjs <world>` 월드 점검표(빈 곳, 성능, 모든 할 일을 끝낼 수 있는지, 모든 코인에 닿는지)
+- `src/`의 파일을 더하거나 지웠으면 `node tools/preload.mjs`(첫 화면에 미리 받을 목록을 `index.html`에 채운다)
 - `npm test` 봇이 모든 월드를 처음부터 무지개 문까지 달린다(Playwright 필요)
 
-`vendor/`의 라이브러리와 글꼴은 각자의 라이선스를 따른다.
+## 오픈소스 고지
+
+| | 쓰는 곳 | 라이선스 |
+|---|---|---|
+| [three.js](https://threejs.org) © three.js authors | `vendor/three.module.min.js`, `vendor/three-addons.min.js` | MIT · `vendor/LICENSE-three.txt` |
+| [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) © 2018 Garrett Johnson | `vendor/three-mesh-bvh.min.js` | MIT · `vendor/LICENSE-three-mesh-bvh.txt` |
+| 주아체(Jua) © 2018 The Jua Project Authors | `assets/fonts/jua.woff2` | SIL Open Font License 1.1 · `assets/fonts/OFL-Jua.txt` |
+
+그 밖의 모델·그림·소리는 모두 코드로 만든다.

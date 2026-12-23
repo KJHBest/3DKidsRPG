@@ -3,6 +3,7 @@ import * as LP from '../../../gfx/lowpoly.js';
 import * as Decor from '../model/decor.js';
 import * as Houses from '../model/buildings.js';
 import * as Town from '../model/town.js';
+import { sunKing, sunTunnel } from '../play/trails.js';
 import { TRACK } from '../land.js';
 import { carrotPatch } from '../play/carrots.js';
 import { sheepHerd } from '../play/herd.js';
@@ -26,15 +27,15 @@ export function buildFarm(b) {
   // 건초 산: 층층이 뛰어오르면 아기 슬라임
   const hay = [
     [79, 113, 1.3, 0],
-    [81.2, 114.6, 2.6, 0.2],
-    [83.6, 113.6, 3.9, -0.1],
-    [83.4, 116.2, 1.4, 0.3],
+    [77.4, 111.8, 2.6, 0.2],
+    [79.8, 110.8, 3.9, -0.1],
+    [79.6, 113.4, 1.4, 0.3],
     [78.8, 115.4, 1.4, 0],
   ];
   hay.forEach(([x, z, h, ry], i) =>
     put(b, Decor.hayBox(2.6, h, 2.6), { x, z, ry, y: b.heightAt(x, z) - 0.1 - i * 0.01 }, { keep: 2.2 }),
   );
-  T.baby({ x: 83.6, y: b.heightAt(83.6, 113.6) + 3.85, z: 113.6, hat: 1 });
+  T.baby({ x: 79.8, y: b.heightAt(79.8, 110.8) + 3.85, z: 110.8, hat: 1 });
   T.many(
     'critter',
     [
@@ -112,7 +113,7 @@ export function buildFarm(b) {
   });
   b.sign({ x: 82.4, z: 86, ry: -0.7, text: '양 뒤로 돌아가면 양이 앞으로 총총 걸어가.' });
   b.heart(92, null, 122);
-  b.coinRing(92, null, 92, 4.4, 10);
+  b.coinRing(92, null, 92, 4.4, 8);
   trees(b, [
     [52, 88, 0, 1.7],
     [140, 116, 2, 1.8],
@@ -247,20 +248,24 @@ function race(b) {
   b.zone({ id: 'race', name: '당근 경주장', x: 108, z: 26, r: 36, icon: 'car', color: 0xff8a6b });
   const start = [96.5, 47.4];
   put(b, Town.raceArch(13), { x: start[0], z: start[1], ry: 1.23 }, { collide: false });
+  // 색만 다른 쌍둥이 차: 어느 쪽을 타도 할 일이 한 번 오른다
+  const twins = [];
   for (const [i, x, z] of [
     [1, 101, 58.6],
     [2, 107, 59.4],
   ]) {
-    b.ride.vehicle({
+    const car = b.ride.vehicle({
       id: `carrot${i}`,
       kind: 'carrot',
       x,
       z,
       ry: Math.PI + 0.3,
       colors: i > 1 ? { body: 0xffc94d } : undefined,
-      quest: i > 1 ? undefined : 'ride',
+      quest: 'ride',
       mark: i < 2,
+      onDrive: () => twins.forEach((c) => c !== car && (c.o.quest = null)),
     });
+    twins.push(car);
     reserve(x, z, 3);
   }
   // 고리는 경주로를 따라 한 바퀴
@@ -314,25 +319,20 @@ function race(b) {
     [115, 21, 2, 1.6],
     [70, 44, 0, 1.8],
     [66, 40, 2, 1.5],
-    [146, 50, 1, 1.8],
-    [144, 6, 0, 1.8],
   ]);
   blooms(b, [
     [76, 40, 4.4, 1, 0.8],
     [73.6, 38, 3, 3, 1],
-    [140, 42, 4.6, 0, -1.4],
     [106, -8.6, 4, 2, 0.4],
     [109, -9, 2.8, 4, 0],
   ]);
   boulders(b, [
     [72, 28, 1.3],
-    [142, 14, 1.5],
-    [128, 60, 1.2],
+    [126, 62, 1.2],
   ]);
   T.many('pinwheel', [
     [88, 54],
     [104, 53.6],
-    [140, 30],
     [92, -7],
   ]);
   T.goalNet({ x: 62, z: 46, ry: Math.PI - 0.6, keeper: true });
@@ -349,5 +349,7 @@ function race(b) {
   });
   b.sign({ x: 76, z: 47, ry: 0.6, text: '당근 경주장! 노란 화살표를 밟으면 슝 빨라져.' });
   b.enemy({ x: 138, z: 58, range: 3, color: 0x7c9be0 });
-  b.coinLine([144, 60], [146, 34], 7);
+  sunTunnel(b);
+  sunKing(b, { x: 157, z: 34, h: 12, r: 4.4, ry: -1.45 });
+  b.sign({ x: 138.2, z: 57.4, ry: -0.5, text: '노래하는 해바라기 터널! 달려가면 하나씩 노래해.' });
 }

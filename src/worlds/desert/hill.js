@@ -25,19 +25,37 @@ export function buildHill(b) {
   b.prop(rubble({ r: 2.6, n: 6, seed: 9 }), { x: -20, z: 119 });
   b.prop(P.carpet(3.2, 4.6, C.ruby, C.gold, C.teal), { x: -17, z: 137, ry: 0.5, dy: 0.02 }, { collide: false });
 
-  b.ride.rail({
+  // 언덕에서 천막 지붕 위를 스치고, 광장을 가로질러 오아시스 물가를 따라 시장 서쪽에 내린다
+  const rope = (x, z, up) => [x, b.heightAt(x, z) + up, z];
+  const zip = b.ride.rail({
     id: 'zip',
     label: '언덕 짚라인',
     car: 'zip',
     mode: 'oneway',
     path: [
-      [17, b.heightAt(17, 124) + 4.4, 124],
-      [22, b.heightAt(22, 104) + 5.6, 104],
-      [27, b.heightAt(27, 84) + 3.7, 84],
+      rope(17, 124, 4.4),
+      [29, 15, 104],
+      [29, 12, 82],
+      [23.5, 9.4, 58],
+      [12.5, 7.6, 42.5],
+      [-12, 6.6, 41.8],
+      rope(-28, 39.5, 3.8),
     ],
-    coins: 8,
+    speed: 15,
     quest: 'ride',
   });
+  // 줄을 따라 놓인 동전 아치 셋: 가운데를 쏙 지나간다
+  const { track } = zip;
+  const F = { p: new b.THREE.Vector3(), t: new b.THREE.Vector3(), u: new b.THREE.Vector3(), x: new b.THREE.Vector3() };
+  for (const k of [0.34, 0.56, 0.8]) {
+    track.at(track.len * k, F);
+    const side = F.x.setY(0).normalize();
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 6) * Math.PI;
+      const w = Math.cos(a) * 1.55;
+      b.coin(F.p.x + side.x * w, F.p.y - 2.3 + Math.sin(a) * 1.5, F.p.z + side.z * w);
+    }
+  }
 
   const T = b.toy;
   T.photoSpot({ x: -9.5, z: 127, ry: 0, friends: [0xff8fb8, 0xffd34d, 0x8fd8ff] });

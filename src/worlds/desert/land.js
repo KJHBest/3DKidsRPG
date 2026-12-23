@@ -1,12 +1,14 @@
 // 땅과 원경: 지형, 물, 세상 끝의 큰 사구와 바위, 보이지 않는 담
 import { BOUND, LAKE, PAINT, TEMPLE, color, height } from './layout.js';
+import { openFloor } from './ground.js';
 import { mesa } from './rocks.js';
 import * as S from './fx.js';
 import { C } from './geo.js';
 
 export function buildLand(b) {
   const { LP } = b;
-  b.terrain({
+  const floor = openFloor(b);
+  floor.terrain({
     x: 0,
     z: -40,
     w: 408,
@@ -37,7 +39,7 @@ export function buildLand(b) {
       const ridge = 1 - Math.abs(Math.sin(x * 0.013 + z * 0.02 + LP.noise2(x * 0.006, z * 0.006, 3) * 2));
       return 9 + ridge * 16 * LP.smooth(0, 90, d) - LP.smooth(140, 300, d) * 14;
     },
-    color: (x, y, z) => (y < 10 ? 0xe9a878 : y < 18 ? 0xf3bd84 : 0xfad09a),
+    color: (x, y, z) => (y < 10 ? 0xd58fa0 : y < 18 ? 0xb98cd2 : 0xf0b0b8),
   });
 
   b.liquid({ type: 'water', x: LAKE.x, z: LAKE.z, w: 72, d: 38, y: LAKE.y, shallow: 0x7df0da, deep: 0x1596b8 });
@@ -61,21 +63,7 @@ export function buildLand(b) {
   b.wall(0, -10, BOUND.z0, w, 90, 1);
   for (const s of [-1, 1]) b.wall(s * BOUND.x, -10, cz, 1, 90, d);
   buildHorizon(b);
-}
-
-/**
- * 드로우콜 아끼기: 늘 보이는 땅과 원경은 48m 칸으로 잘게 나눌 까닭이 없다.
- * 놓인 묶음을 몇 칸씩 더 크게 합친다(키 형식은 WorldBuilder.add 와 같다)
- */
-export function mergeFar(b) {
-  for (const [key, list] of [...b.buckets]) {
-    const [mat, cast, far, i, j] = key.split('|');
-    if (far !== '1' || i.startsWith('m')) continue;
-    const n = cast === '1' ? 1.5 : 3; // 그림자를 만드는 것은 덜 합쳐야 화면 밖을 거를 수 있다
-    const wide = [mat, cast, far, 'm' + Math.floor(i / n), Math.floor(j / n)].join('|');
-    b.buckets.delete(key);
-    b.buckets.set(wide, [...(b.buckets.get(wide) ?? []), ...list]);
-  }
+  return floor;
 }
 
 /** 안개 너머 실루엣: 바위 탑 무리와 작은 피라미드, 노을 태양 */

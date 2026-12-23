@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { SleepingWhale } from './whales.js';
+import { buildBeach } from './beach.js';
 import { LAGOON } from './map.js';
 import { lathe, blob, tube, flatStar } from './shapes.js';
 
@@ -155,6 +156,7 @@ export function buildWhaleSea(b) {
     { far: 100 },
   );
   // 물가 놀이
+  buildBeach(b);
   b.toy.many(
     'crate',
     [
@@ -169,7 +171,7 @@ export function buildWhaleSea(b) {
     'critter',
     [
       [86, -58],
-      [143, -88],
+      [150, -84],
       [156, -46],
       [108, -86],
     ],

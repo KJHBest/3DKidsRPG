@@ -1,7 +1,7 @@
 // 추억 고리의 땅: 작은 섬 일곱과 가운데 별섬
 import { buildIsle, blend } from './land.js';
 import { ISLES, MEMORY } from './map.js';
-import { plaza, star } from './paint.js';
+import { plaza } from './paint.js';
 
 /** 추억 섬: 그 월드의 바닥 색을 그대로 */
 const MEMO = {
@@ -32,6 +32,6 @@ export function memoryGround(b) {
     deep: 0x2c2862,
     lip: 0xffe9a8,
     seg: 1.6,
-    paint: [star(c.x, c.z, 4.6, 0xffe08a)],
+    paint: [plaza(c.x, c.z, 4.6, 0xb6a2ee, 0xffe08a)],
   });
 }

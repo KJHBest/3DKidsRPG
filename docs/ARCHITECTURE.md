@@ -8,7 +8,7 @@
 | 경로 | 역할 |
 |---|---|
 | `src/core/*` | 루프, 상태, 물리, 입력, 카메라, 저장, 후처리 |
-| `src/gfx/*` | `lowpoly.js`(지오메트리 도구, `LP`), `materials.js`, `Sky.js`, `Particles.js` |
+| `src/gfx/*` | `lowpoly.js`(지오메트리 도구, `LP`), `materials.js`, `detail.js`(먼 것 간단히), `Sky.js`, `Particles.js` |
 | `src/world/*` | `Level.js`(수명), `WorldBuilder.js`(제작 키트 `b`), `entities.js`(기믹) |
 | `src/worlds/<id>.js` | 월드 하나 = 파일 하나. `_sandbox.js`가 모든 기믹 사용 예시 |
 | `src/world/rides.js`, `toys.js` | 놀이기구·탈것 키트(`b.ride.*`), 상호작용·놀이 키트(`b.toy.*`) |
@@ -74,7 +74,9 @@ export default {
 ### 넓은 월드 성능
 - `def.cull: 숫자(m)`를 켜면 청크로 병합된 정적 지오메트리가 그 거리 밖에서 숨는다(안개 far보다 크게, 보통 170~220). 멀리서도 보여야 하는 랜드마크·원경은 `add/prop/terrain`에 `{far:true}`.
 - `scatter`는 기본 130m(`def.cullProps`, 개별 `{far}`)에서, 키트 엔티티는 130m(`def.cullEntity`)에서 자동으로 숨고 계산도 쉰다. 직접 만든 엔티티를 `b.entity(e)`로 넣을 때는 `cull: true`, `g`(Group), `pos`(Vector3)를 주면 똑같이 숨는다(`cull`을 안 적으면 늘 움직인다). `far`(m)를 주면 그 거리까지 보인다. `off`는 컬링이 쓰는 이름이라 직접 쓰지 않고, `step`은 함수여야 한다(숫자·플래그 이름으로 쓰지 말 것). 제자리 장식은 `b.object(obj, fn, {cull:120})`.
-- 어디에 서 있든 예산(드로우콜 260, 삼각형 350k)을 지킨다. 월드 생성 시간은 헤드리스에서 3초 이하.
+- **멀어지면 저절로 간단해진다**(`gfx/detail.js`, `Level._cull`). 큰 덩어리부터 늘어놓고 화면에서 점만 해진 덩어리·물체는 그리지 않는다(`Q.speck`). 숨김 거리 앞에서는 점무늬로 옅어진다. 꼭짓점 순서에 기대는 물체는 `obj.userData.whole = true`로 뺀다. 저사양은 먼 땅을 성긴 격자로, 작은 꽃 무더기를 멀수록 적게 그린다.
+- `{far:true}`는 96m 칸으로 묶인다. `level.cullable(obj, m)`에 `Infinity`를 주면 거리로는 숨지 않고 간단해지기만 한다.
+- 어디에 서 있든 예산(드로우콜 260, 삼각형 350k)을 지킨다. 저사양(`--q=low`) 목표는 130, 150k. 월드 생성 시간은 헤드리스에서 3초 이하.
 - `def.map: {x0,z0,x1,z1,top}`: 지도 화면에 찍을 범위(top보다 높은 것은 잘라 낸다). 실제 땅과 떠 있는 나무·구름 덮개가 지도를 가리지 않게 정한다.
 
 ### 구역 · 할 일 · 표시 (공용 API)
@@ -102,5 +104,5 @@ export default {
 ## 검증 도구
 - `node tools/shot.mjs <world> <출력접두어> '<JSON 배열>'` : 스크린샷(JPG). `at`(플레이어 순간이동)+`yaw/pitch/dist`, 또는 `cam/look`(자유 카메라). 반드시 플레이어 시점과 조감 모두 확인. 같이 돌리는 사람이 많으므로 한 번에 여러 장을 한 배열로.
 - `node tools/route.mjs <world>` : 봇이 실제 물리로 시작→포털까지 주행. `PASS`가 나와야 한다. 봇은 막히면 알아서 2단 점프한다. 기구는 `mount: true`, 탈것은 `drive: true`(자세히는 RIDES.md 6).
-- `node tools/audit.mjs <world>` : 넓이·종류·할 일·코인 수, 만질 것이 없는 빈자리, 여러 자리의 드로우콜·삼각형을 기준과 견준다.
+- `node tools/audit.mjs <world>` : 넓이·종류·할 일·코인 수, 할 일마다 진행시켜 줄 것이 충분한지, 코인마다 실제로 주워지는지(`tools/reach.mjs`), 만질 것이 없는 빈자리, 여러 자리의 드로우콜·삼각형을 기준과 견준다.
 - 진짜 화면(제목·지도·축하·미니게임 결과)은 `?test` 없이 열어 본다. `?test`에서는 커튼과 축하 화면을 건너뛴다.

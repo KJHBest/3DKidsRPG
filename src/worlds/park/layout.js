@@ -40,7 +40,7 @@ export const ROADS = [
     w: 10,
     pts: curve([
       [0, 8],
-      [0, -44],
+      [0, -50],
     ]),
   },
   {
@@ -69,6 +69,7 @@ export const ROADS = [
       [-28, 36],
       [-46, 30],
       [-66, 18],
+      [-86, 16],
     ]),
   },
   {
@@ -82,9 +83,10 @@ export const ROADS = [
   {
     w: 7.5,
     pts: curve([
-      [-22, 60],
+      [-18, 56],
       [-42, 78],
       [-66, 98],
+      [-88, 103],
     ]),
   },
   {
@@ -93,14 +95,16 @@ export const ROADS = [
       [-6, 124],
       [-30, 132],
       [-62, 120],
+      [-86, 109],
     ]),
   },
   {
     w: 7.5,
     pts: curve([
-      [22, 60],
+      [18, 56],
       [38, 74],
       [58, 92],
+      [66, 98],
     ]),
   },
   {
@@ -114,14 +118,17 @@ export const ROADS = [
   {
     w: 7,
     pts: curve([
+      [-101, 94],
       [-104, 72],
       [-110, 60],
       [-104, 48],
+      [-100, 28],
     ]),
   },
   {
     w: 7.5,
     pts: curve([
+      [-98, 4],
       [-98, -14],
       [-100, -30],
       [-100, -62],
@@ -130,6 +137,7 @@ export const ROADS = [
   {
     w: 7,
     pts: curve([
+      [-103, -98],
       [-80, -108],
       [-54, -124],
       [-16, -128],
@@ -138,9 +146,11 @@ export const ROADS = [
   {
     w: 7,
     pts: curve([
-      [70, 26],
-      [76, 10],
-      [88, -2],
+      [68, 30],
+      [73, 14],
+      [76, 2],
+      [80.5, -3.3],
+      [87, -3],
     ]),
   },
   {
@@ -163,6 +173,15 @@ export const ROADS = [
     ]),
   },
 ];
+
+/** 유령 숲 대문에서 무도회장까지 굽이도는 돌길 */
+export const HAUNT = curve([
+  [-100, -58],
+  [-95.6, -69],
+  [-98.4, -78],
+  [-106, -84],
+  [-111, -92],
+]);
 
 /** 산을 한 바퀴 넘게 감아 오르는 길: [x, z, y] */
 export const TRAIL = (() => {
@@ -224,6 +243,10 @@ export function height(x, z) {
   h += smooth(EDGE + 1, EDGE + 24, m) * (13 + noise2(x * 0.024, z * 0.024, 5) * 9) * Math.max(0.12, open);
   return h;
 }
+const SHELF = [
+  [85, -3.1],
+  [94, -2.4],
+];
 function lake(x, z, h) {
   const e = ellipse(x, z, LAKE);
   if (e > 1.4) return h;
@@ -231,6 +254,9 @@ function lake(x, z, h) {
   h = lerp(h, -5.2, smooth(1.08, 0.86, e));
   h = isle(h, near(x, z, ISLE), ISLE);
   for (const s of ISLETS) h = isle(h, near(x, z, s), s);
+  // 서쪽 다리 둘레의 얕은 모래톱: 발을 헛디뎌도 곧바로 깊은 물이 아니다
+  const shelf = LP.distToPath(x, z, SHELF).d;
+  if (shelf < 8) h = Math.max(h, lerp(-5, -0.45, smooth(7.5, 4.5, shelf)));
   return h;
 }
 function mountain(x, z, h) {

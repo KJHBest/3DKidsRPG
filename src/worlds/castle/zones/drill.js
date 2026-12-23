@@ -2,10 +2,16 @@
 import * as THREE from 'three';
 import * as LP from '../../../gfx/lowpoly.js';
 import * as P from '../parts.js';
+import { encore } from '../play/encore.js';
 import { DRILL } from '../layout.js';
 
 const { C } = P;
 const Y = DRILL.y;
+/** 마지막 10초: 과녁은 하나 더 서고 두더지는 더 빨리 나온다 */
+const rush = (game, toy, dt) => {
+  if (toy.moles) toy.gap -= dt * 0.8;
+  else if (toy.spots.filter((s) => s.up).length < 4) toy._raise();
+};
 
 /** 천막 야영지 */
 function camp(k) {
@@ -106,7 +112,7 @@ export function drill({ b, k, T, X, ride }) {
     [115, 134, 1.4],
     [119, 122, 2.6],
   ].forEach(([x, z, a]) => X.quintain({ x, z, a, onDone: jumped }));
-  T.targets({ x: 88, z: 112, title: '기사 과녁', move: 1.4, quest: 'knight' });
+  encore(T.targets({ x: 88, z: 112, title: '기사 과녁', move: 1.4, quest: 'knight' }), { rush });
   ride.seesaw({
     id: 'catapult',
     label: '투석 시소',
@@ -116,7 +122,7 @@ export function drill({ b, k, T, X, ride }) {
     coins: 3,
     quest: 'knight',
   });
-  T.whack({ x: 106, z: 114, title: '두더지 기사', moleColor: 0x8a94e0, quest: 'knight' });
+  encore(T.whack({ x: 106, z: 114, title: '두더지 기사', moleColor: 0x8a94e0, quest: 'knight' }), { rush });
   b.checkpoint({ x: 72, z: 111, yaw: -Math.PI / 2, name: '훈련장 앞' });
   b.npc({
     x: 77,

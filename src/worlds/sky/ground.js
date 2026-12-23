@@ -2,9 +2,25 @@
 import { buildIsle, blend } from './land.js';
 import { memoryGround } from './memoryground.js';
 import { ISLES, COURT, CRATER, LAGOON, ROCK } from './map.js';
-import { road, plaza, band, patches, star, clearRoads } from './paint.js';
+import { road, plaza, band, patches, clearRoads } from './paint.js';
 
 const hyp = Math.hypot;
+/** 달의 구덩이 무늬 [x, z, 반지름]: 앞의 다섯은 진짜로 파인 곳, 나머지는 무늬만 */
+const CRATERS = [
+  [104, 48, 4.6],
+  [150, 74, 5.5],
+  [98, 74, 3.4],
+  [134, 100, 4.2],
+  [146, 58, 3],
+  [130, 84, 5],
+  [141, 90, 3.6],
+  [125, 97, 3],
+  [136, 74, 2.8],
+  [122, 80, 2.4],
+  [152, 96, 3.2],
+  [92, 84, 3],
+  [118, 104, 2.6],
+];
 
 export function buildGround(b) {
   clearRoads();
@@ -41,7 +57,6 @@ export function buildGround(b) {
         4,
       ),
       plaza(1, 136, 6.5),
-      star(1, 136, 4.6, 0xffc9a8),
       plaza(34, 134, 10.5, 0x9fe8c0, 0xfff3df),
     ],
   });
@@ -99,9 +114,7 @@ export function buildGround(b) {
         6,
       ),
       band(0, 30, 34, 4.4, 0xffe3b0),
-      plaza(0, 30, 19, 0xfff0cf, 0xffc56e),
-      star(0, 30, 12.5, 0xffd66e),
-      star(0, 30, 8.4, 0xffeeb4),
+      plaza(0, 30, 19, 0xf8e2b8, 0xffc56e),
     ],
   });
   const RINGS = [35, 21];
@@ -122,7 +135,7 @@ export function buildGround(b) {
           [-111, 79],
         ],
         5,
-        0xfff6ec,
+        0xe6d6f6,
         0xffd27a,
       ),
       road(
@@ -131,11 +144,10 @@ export function buildGround(b) {
           [-122, 74],
         ],
         5,
-        0xfff6ec,
+        0xe6d6f6,
         0xffd27a,
       ),
-      plaza(-122, 84, 11.5, 0xfff6ec, 0xffd27a),
-      star(-122, 84, 9.5, 0xffb7c6),
+      plaza(-122, 84, 11.5, 0xdccbf4, 0xffd27a),
     ],
   });
   buildIsle(b, ISLES.moon, {
@@ -146,14 +158,12 @@ export function buildGround(b) {
     lip: 0xfff8df,
     cloud: 0xf5f3ff,
     paint: [
-      ...patches(ISLES.moon, [0xfff0c8, 0xd2c2ea, 0xf0dcb0, 0xbfb0e0], 9, 11),
-      ...[
-        [104, 48, 4.6],
-        [150, 74, 5.5],
-        [98, 74, 3.4],
-        [134, 100, 4.2],
-        [146, 58, 3],
-      ].map(([x, z, r]) => plaza(x, z, r * 0.72, 0xa9a4d2, 0xc9c0d8)),
+      ...patches(ISLES.moon, [0xe6d6ee, 0xcbbce8, 0xf4e2bc, 0xb9abde], 9, 14),
+      ...CRATERS.flatMap(([x, z, r]) => [
+        { x, z, r: r * 1.28, color: 0xfff2d0, wob: 0.5, slope: 0.9 },
+        { x, z, r, color: 0xb4a8da, wob: 0.4, slope: 0.9 },
+        { x: x - r * 0.1, z: z - r * 0.1, r: r * 0.66, color: 0x948ac8, wob: 0.3, slope: 0.9 },
+      ]),
       road(
         [
           [84, 55],
@@ -198,6 +208,14 @@ export function buildGround(b) {
     lip: 0xfff0da,
     paint: [
       ...patches(ISLES.whale, [0xffdcb4, 0xf0a880], 11, 9),
+      // 바람이 그린 모래 물결
+      ...[0, 1, 2, 3, 4].map((i) => ({
+        d: (x, z) => Math.max(Math.abs(z + 84 + i * 4.4 + Math.sin(x * 0.16 + i * 0.7) * 1.7) - 0.85, Math.abs(x - 131) - 34, 34 - hyp(x - LAGOON.x, z - LAGOON.z)),
+        color: i % 2 ? 0xffe9c8 : 0xe89f7c,
+        slope: 0.3,
+      })),
+      // 물이 막 빠져나간 젖은 모래
+      { d: (x, z) => Math.abs(hyp(x - LAGOON.x, z - LAGOON.z) - LAGOON.r - 0.6 - Math.sin(Math.atan2(z - LAGOON.z, x - LAGOON.x) * 9) * 0.5) - 2.1, color: 0xc98a72, slope: 0.6 },
       { d: (x, z) => hyp(x - LAGOON.x, z - LAGOON.z) - LAGOON.r + 4, color: 0x8fdcd0, slope: 0.7 },
       { d: (x, z) => hyp(x - LAGOON.x, z - LAGOON.z) - LAGOON.r + 9, color: 0x3fb4c4, slope: 0.9 },
       { x: ROCK.x, z: ROCK.z, r: ROCK.r, color: 0xfff1d6 },
@@ -289,7 +307,6 @@ export function buildGround(b) {
         0xf7a8d0,
       ),
       plaza(-113, -40, 10, 0xd3f1ee, 0xf7a8d0),
-      star(-113, -40, 7, 0x74c9d4),
       plaza(COURT.x, COURT.z, COURT.r - 0.4, 0xa9dff0, 0xe8fbff),
     ],
   });
@@ -322,7 +339,6 @@ export function buildGround(b) {
         0xffc24e,
       ),
       plaza(0, -114, 12, 0xfff0cc, 0xffc24e),
-      star(0, -114, 9.5, 0x5561bc),
       plaza(-22, -92, 8, 0xe9dcff, 0xffc24e),
     ],
   });
@@ -341,11 +357,10 @@ export function buildGround(b) {
           [96, -142],
         ],
         5.5,
-        0xfff4e4,
+        0xffd2d8,
         SQUIRT,
       ),
-      plaza(95, -145, 15, 0xfff4e4, SQUIRT),
-      star(95, -145, 8, 0xffd27a),
+      plaza(95, -145, 15, 0xffd2d8, SQUIRT),
     ],
   });
   buildIsle(b, ISLES.wish, {
@@ -361,11 +376,10 @@ export function buildGround(b) {
           [0, -172],
         ],
         6.5,
-        0xfffaf0,
-        0xffcf5e,
+        0xfcd9b4,
+        0xffb878,
       ),
-      plaza(0, -170, 9.5, 0xfffaf0, 0xffcf5e),
-      star(0, -170, 7.4, 0xffd76e),
+      plaza(0, -170, 9.5, 0xfcd9b4, 0xffb878),
     ],
   });
   memoryGround(b);

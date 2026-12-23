@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { WishLantern } from './wishes.js';
+import { Friends, TreeLamps } from './wishparty.js';
 import { memoryRing } from './memories.js';
 import { cloudStep } from './bridges.js';
 import { MEMORY, ISLES, RING } from './map.js';
@@ -110,9 +111,12 @@ export function buildWish(b) {
   wishTree(b);
   b.toy.kit.boot();
   const kit = b.toy.kit;
+  const lamps = kit.add(new TreeLamps(kit, kit.at({ ...TREE })));
+  b.party = kit.add(new Friends(kit, kit.at({ x: 0, z: -186 })));
+  b.treeLamps = lamps;
   for (let i = 0; i < 8; i++) {
     const a = Math.PI / 2 + (i - 3.5) * 0.62 + Math.PI;
-    kit.add(new WishLantern(kit, kit.at({ x: Math.cos(a) * 11.4, z: -170 - Math.sin(a) * 11.4, i })));
+    kit.add(new WishLantern(kit, kit.at({ x: Math.cos(a) * 11.4, z: -170 - Math.sin(a) * 11.4, i, onDone: (game, toy, first) => first && lamps.wish(game) })));
   }
   const rose = puffTree({ h: 5.2, r: 1.7, color: 0xf07a9c, top: 0xffe4d4, seed: 41, trunk: 0x9a6a88 });
   const cream = puffTree({ h: 4.4, r: 1.5, color: 0xffc890, top: 0xfff8dc, seed: 42, trunk: 0x9a6a88 });
@@ -204,7 +208,7 @@ export function buildMemories(b) {
       (m.x + n.x) / 2 + (m.x + n.x - RING.x * 2) * 0.03,
       (m.y + n.y) / 2,
       (m.z + n.z) / 2 + (m.z + n.z - RING.z * 2) * 0.03,
-      2.3,
+      2.6,
       { seed: i + 3 },
     );
     b.coin(

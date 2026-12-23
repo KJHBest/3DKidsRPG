@@ -1,5 +1,6 @@
 // 자동 주행 봇이 따라가는 줄거리 길. 별조각 셋을 모두 줍고 대왕과 화해한 뒤 무지개 문까지 간다
 import { STAGE_COINS } from './story.js';
+import { ICE_STEPS } from './icegate.js';
 import { MAZE_TOUR, walk } from './zones/maze.js';
 import { PAINT_TOUR } from './zones/painting.js';
 
@@ -133,13 +134,13 @@ export const ROUTE = [
   { to: [0, -112] },
   ...hillTour,
   // 간헐천 계단
-  { to: [5, -117.5], element: 'ice' },
-  { to: [2.6, -118.6], attack: true },
-  { to: [0, -118.4], attack: true, until: (g) => !find(g, 'isStepA').active },
-  { to: [0, 20.8, -120.6], jump: true, double: true },
-  { to: [0, 20.8, -121.5], attack: true, until: (g) => !find(g, 'isStepB').active },
-  { to: [0, 23.5, -124.2], jump: true, double: true },
-  { to: [0, 26, -130], jump: true, double: true },
+  { to: [0, -112] },
+  { to: [3.2, -117.3], element: 'ice' },
+  { to: [1.4, -117], attack: true, until: (g) => !find(g, 'isStepA').active },
+  { to: ICE_STEPS.a, jump: true },
+  { to: ICE_STEPS.a, attack: true, until: (g) => !find(g, 'isStepB').active },
+  { to: ICE_STEPS.b, jump: true },
+  { to: [0, 26, -130], jump: true },
   // 먹구름 대왕
   { to: [0, -142], until: (g) => find(g, 'isBoss').fighting },
   ...phase('fire'),

@@ -1,7 +1,8 @@
 // ⑦ 왕실 마구간: 타원 경주로에서 조랑말을 타고 울타리를 뛰어넘으며 꽃 고리를 통과한다
 import * as LP from '../../../gfx/lowpoly.js';
 import * as P from '../parts.js';
-import { OVAL } from '../layout.js';
+import { chaseCam } from '../play/ridecam.js';
+import { COACH, OVAL } from '../layout.js';
 
 const { C } = P;
 const on = (deg, k = 1) => {
@@ -65,21 +66,23 @@ function barn(k, x, z) {
   k.pool(x, k.y(x, z) + 0.12, z + 4.4, 6, 0xffb060, 0.4);
 }
 
-export function stables({ b, k, T, ride }) {
+export function stables({ b, k, T, X, ride }) {
   b.zone({ id: 'stable', name: '왕실 마구간', x: OVAL.x, z: OVAL.z, r: 38, icon: 'flag', color: 0xffc890 });
   barn(k, -122, 43);
-  ride.vehicle({ kind: P.pony(0), x: -106, z: 48, ry: Math.PI / 2, zone: { x: -70, z: 84, r: 104 } });
-  ride.vehicle({ kind: P.pony(1), x: -106, z: 42, ry: Math.PI / 2, zone: { x: -70, z: 84, r: 104 } });
+  // 경주 발판 바로 곁에서 기다리는 조랑말 둘. 발판을 밟으면 태워 준다
+  const zone = { x: -70, z: 84, r: 104 };
+  const mounts = [51, 41].map((z, i) => ride.vehicle({ kind: P.pony(i), x: -90, z, ry: Math.PI / 2, zone }));
   // 동쪽 직선에서 시작해 한 바퀴
   const rings = [28, 62, 95, 128, 162, 198, 232, 265, 298, 332].map((d) => on(d));
-  T.ringRace({
+  X.mountRace({
+    mounts,
     x: -86,
     z: 46,
     rings,
     r: 2.8,
     time: 60,
     title: '왕실 경마',
-    how: '조랑말을 타고 꽃 고리를 차례로 지나자!',
+    how: '조랑말이 태워 줄게! 꽃 고리를 차례로 지나자!',
     quest: 'knight',
   });
   const jump = P.hurdle(4.6);
@@ -130,8 +133,9 @@ export function stables({ b, k, T, ride }) {
     ],
   });
   b.coinArc([-62, k.y(-62, 40) + 1, 40], [-62, k.y(-62, 28) + 1, 28], 5, 1);
-  // 장터에서 마구간, 장미 미로 앞을 도는 호박 마차
-  ride.rail({
+  // 장터에서 마구간, 장미 미로 문, 분수 광장, 해자 다리 앞을 두루 도는 호박 마차
+  const stops = { 0: { stop: '장터역', side: 'left' }, 2: { stop: '마구간역' }, 5: { stop: '장미역' } };
+  const coach = ride.rail({
     id: 'coach',
     label: '호박 마차',
     car: P.pumpkinCoach(),
@@ -141,16 +145,16 @@ export function stables({ b, k, T, ride }) {
     line: 'rail',
     speed: 7.5,
     dwell: 3,
-    coins: 14,
+    coins: 18,
     quest: 'ride',
-    path: [
-      [-46, null, 75, { stop: '장터역', side: 'left' }],
-      [-58, null, 70.5],
-      [-65, null, 66, { stop: '마구간역' }],
-      [-63, null, 80],
-      [-60, null, 91, { stop: '장미역' }],
-      [-53, null, 94],
-      [-47, null, 87],
-    ],
+    path: COACH.map(([x, z], i) => (stops[i] ? [x, null, z, stops[i]] : [x, null, z])),
+  });
+  chaseCam(coach, { dist: 7.6, pitch: 0.44, edge: 2 });
+  X.greeters({
+    x: -26,
+    z: 80,
+    ride: coach,
+    peeps: [[-52, 77], [-60, 74.6], [-56, 86], [-53.4, 102.4], [-38, 98.6], [-36, 107], [-24, 96.4], [-4, 86.4], [9.4, 88], [9.2, 74], [0.4, 62], [6.4, 50.4], [-14, 60.4], [-27, 58.6]],
+    lamps: [[-50.6, 68.6], [-67.4, 73], [-65.4, 86], [-52, 107.6], [-40, 108.4], [-27, 104.4], [-10, 91], [8.6, 80], [0, 72], [5.4, 60], [-5, 57.6], [-25, 66]],
   });
 }

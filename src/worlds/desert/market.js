@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as P from './props.js';
 import * as S from './fx.js';
 import { LAKE } from './layout.js';
+import { film, yawTo } from './play.js';
 import { bunting, flag, palms, pokes, stall, tent } from './util.js';
 
 const { C } = P;
@@ -35,10 +36,10 @@ function buildStalls(b) {
     [-18, 44],
     [18, 44],
   ])
-    flag(b, x, z, { h: 8.5, c: x < 0 ? C.ruby : C.teal, ry: x < 0 ? 0 : Math.PI });
-  bunting(b, [-17.5, 9.8, 71.5], [17.5, 9.8, 71.5], 22);
-  bunting(b, [-17.5, 9.6, 71.5], [-18, 9.6, 44], 16);
-  bunting(b, [17.5, 9.6, 71.5], [18, 9.6, 44], 16);
+    flag(b, x, z, { h: 11, c: x < 0 ? C.ruby : C.teal, ry: x < 0 ? 0 : Math.PI });
+  bunting(b, [-17.5, 12.7, 71.5], [17.5, 12.7, 71.5], 22);
+  bunting(b, [-17.5, 12.4, 71.5], [-18, 12.4, 44], 16);
+  bunting(b, [17.5, 12.4, 71.5], [18, 12.4, 44], 16);
   for (const [x, z, ry, a] of [
     [-9, 66, 0.4, C.ruby],
     [9.5, 64, -0.5, C.teal],
@@ -209,7 +210,7 @@ function buildRides(b) {
     floor: C.teal,
     quest: 'ride',
   });
-  b.ride.rail({
+  const carpet = b.ride.rail({
     id: 'carpet',
     label: '하늘 양탄자',
     car: 'carpet',
@@ -232,6 +233,15 @@ function buildRides(b) {
     ],
     coins: 14,
     quest: 'ride',
+  });
+  // 정류장에서는 바깥 사구 말고 세상 한가운데(오아시스·피라미드)를 본다
+  film(carpet, (v) => {
+    const at = carpet.atStop ?? null;
+    if (at == null || at === 0) return;
+    const p = carpet.lead.position;
+    v.yaw = yawTo([p.x, p.z], [0, -40]);
+    v.pitch = 0.3;
+    v.dist = 17;
   });
   b.ride.vehicle({ id: 'duck', kind: 'duck', label: '오리 배', x: 26.5, y: LAKE.y - 0.05, z: 25, ry: -Math.PI / 2 });
 }

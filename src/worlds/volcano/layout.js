@@ -37,6 +37,22 @@ export const lowRoad = (deg) => 11 + 11 * LP.clamp((deg - 14) / 118);
 /** 위 고원(T2) 높이: 북쪽 22m에서 서쪽으로 돌며 36m까지 */
 export const highRoad = (deg) => 22 + 14 * LP.clamp((deg - 170) / 150);
 
+/** 서쪽 고원을 가로지르는 용암 내의 높이 */
+export const CROSS_Y = highRoad(270) - 2;
+/** 가장 가까운 용암가까지의 거리(m). 용암 안은 음수, 멀면 30 */
+export function lavaDist(x, z) {
+  let d = 30;
+  const [u, v] = [x - Z.lake.x, z - Z.lake.z];
+  const lake = Math.hypot(u / Z.lake.rx, v / Z.lake.rz);
+  if (lake < 1.6) d = ((lake - 0.955) * Math.max(0.2, lake)) / Math.max(1e-3, Math.hypot(u / Z.lake.rx ** 2, v / Z.lake.rz ** 2));
+  const r = Math.hypot(x - VOL.cx, z - VOL.cz);
+  if (r < 34) return Math.max(r - 14.2, 8.4 - r);
+  if (x < 0 && r < 60) d = Math.min(d, Math.max(Math.abs(z - VOL.cz) - 6.4, -58 - x));
+  // 화산 절벽에서 호숫가로 떨어지는 두 폭포의 웅덩이
+  if (z > -40 && z < -20) d = Math.min(d, Math.hypot(Math.abs(x) - 32.5, z + 28.2) - 3.4);
+  return d;
+}
+
 /** 화산을 오르는 길의 가운데 줄 */
 const climb = [];
 for (let d = 6; d <= 142; d += 8) climb.push(onVol(d, 69));

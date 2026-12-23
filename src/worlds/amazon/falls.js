@@ -6,7 +6,8 @@ import { glowShrooms } from './blooms.js';
 import { waterfall } from './life.js';
 import { curtains } from './forest.js';
 import { Snap } from './wildlife.js';
-import { GLOW, LEAF, keep, relic } from './kit.js';
+import { GLOW, LEAF, SOFT, keep, relic } from './kit.js';
+import { frogGeo } from './choir.js';
 
 export const SPOUT = -53.4;
 
@@ -79,6 +80,56 @@ function grotto(b) {
   }
 }
 
+/** 떨어지기 직전에 숨을 고르고, 물길 옆 개구리들이 물줄기로 아치를 만들어 준다 */
+function logShow(b, ride) {
+  const { track, vds } = ride;
+  // 물길 꼭대기에서 떨어지기 시작하는 곳
+  const P = track.P;
+  let top = 0;
+  for (let i = 1; i < P.length - 6; i++) if (P[i].y > 23 && P[i].y - P[i + 6].y > 1.1) {
+    top = i;
+    break;
+  }
+  const drop = (top * track.ds - ride.s0 + track.len) % track.len;
+  // 0.6초쯤 멈칫: 꼭대기 앞뒤 구간만 아주 느리게
+  for (let i = 0; i < ride.v.length; i++) {
+    const d = Math.abs(i * vds - drop);
+    ride.v[i] = Math.min(ride.v[i], Math.sqrt(1.1 + 26 * Math.max(0, d - 0.35)));
+  }
+  const spots = [0.2, 0.31, 0.42, 0.55, 0.88].map((k) => Math.floor(k * (P.length - 1)));
+  const frogs = spots.map((i, n) => {
+    const p = P[i];
+    const q = P[Math.min(P.length - 1, i + 2)];
+    const l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    const s = n % 2 ? 1 : -1;
+    const [sx, sz] = [(-(q.z - p.z) / l) * s, ((q.x - p.x) / l) * s];
+    const at = [p.x + sx * 4.2, p.y - 0.5, p.z + sz * 4.2];
+    const ground = Math.max(b.heightAt(at[0], at[2]) ?? 0, -1);
+    at[1] = Math.max(at[1], ground);
+    b.prop(frogGeo([0x7fd84f, 0xff9a4d, 0x4fb8e8, 0xf07ab8, 0xb58af0][n], 0xf6ffd0), { x: at[0], y: at[1], z: at[2], ry: Math.atan2(-sx, -sz), s: 1.15 }, SOFT);
+    const h = at[1] - ground;
+    if (h > 0.3) b.prop(LP.cyl(0.9, 0.5, h + 0.6, 7, 0x8f6a4c, { top: 0x7fc25e, topMix: 0.8 }), { x: at[0], y: ground - 0.6, z: at[2] }, SOFT);
+    return { s: i * track.ds, at, to: [p.x - sx * 3.4, p.y, p.z - sz * 3.4], on: 0 };
+  });
+  b.animate((dt, t, game) => {
+    if (!ride.m) return;
+    for (const f of frogs) {
+      const ahead = (f.s - (ride.s % track.len) + track.len) % track.len;
+      if (ahead < 13 && ahead > 1 && f.on <= 0) {
+        f.on = 1.5;
+        game.audio.sfx('bubble');
+      }
+      if (f.on <= 0) continue;
+      f.on -= dt;
+      for (let i = 0; i < 2; i++) {
+        const k = (f.on * 2.3 + i * 0.5) % 1;
+        const pos = { x: LP.lerp(f.at[0], f.to[0], k), y: LP.lerp(f.at[1] + 1.6, f.to[1], k) + Math.sin(k * Math.PI) * 3.4, z: LP.lerp(f.at[2], f.to[2], k) };
+        game.particles.burst({ pos, colors: [0xffffff, 0x9fe8ff], count: 2, speed: 0.7, radius: 0.12, size: 0.24, life: 0.5, gravity: -5, glow: 1.3 });
+      }
+    }
+  });
+}
+
 export function buildFalls(b) {
   keep([0, -34, 26], [-42, -40, 14], [-20, -10, 6], [40, -30, 9], [-36, -56, 8], [24, -8, 5]);
   b.zone({ id: 'falls', name: '무지개 폭포', x: 0, z: -34, r: 42, y: 1, dy: 11, icon: 'water', color: 0x8fe8ff });
@@ -88,14 +139,16 @@ export function buildFalls(b) {
   grotto(b);
   rainbow(b);
 
-  b.ride.coaster({
+  const log = b.ride.coaster({
     id: 'flume',
     label: '통나무 물길 코스터',
     car: 'log',
     cars: 1,
     side: 'right',
-    coins: 26,
+    coins: 34,
     quest: 'ride',
+    lift: 9.6,
+    vMin: 9,
     vMax: 21,
     pillarOk: (x, z) => L.roadD(x, z) > 0.6 && !(Math.abs(x) < 11 && z < -50),
     path: [
@@ -113,13 +166,15 @@ export function buildFalls(b) {
       [16.4, 12, -48.6],
       [13, 2.4, -41],
       [6, 1.3, -33],
-      [-6, 1.2, -29],
-      [-18, 1.7, -26],
-      [-30, 3, -21.5],
+      [-5, 1.3, -29.6],
+      [-14.5, 5.6, -28],
+      [-24, 1.6, -24.6],
+      [-31, 2.8, -21.6],
       [-38.5, 3.6, -23.6],
     ],
   });
 
+  logShow(b, log);
   b.npc({
     x: 9,
     z: -7.6,

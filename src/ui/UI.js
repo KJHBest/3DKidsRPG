@@ -400,6 +400,11 @@ export class UI {
       // 점프하려고 누르던 키가 방금 뜬 화면의 버튼까지 눌러 버리지 않게
       const early = performance.now() - this.shownAt < GRACE;
       if ((e.repeat || early) && (e.code === 'Space' || e.code === 'Enter')) return e.preventDefault();
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (this._top().contains(document.activeElement)) return; // 고른 버튼은 브라우저가 눌러 준다
+        e.preventDefault();
+        return this._pressMain();
+      }
       const dir = ARROWS[e.code];
       if (!dir) return;
       if (document.activeElement?.type === 'range' && dir[0]) return;
@@ -414,6 +419,12 @@ export class UI {
   _autoFocus() {
     if (!this.kbd) return;
     ($(this._top(), '[data-focus]') ?? $(this._top(), 'button:not([data-skip])'))?.focus();
+  }
+  /** 아무것도 고르지 않은 채 확인 키를 눌렀다 → 가장 큰 버튼을 누른다(되묻는 창에서는 고르기만) */
+  _pressMain() {
+    const top = this._top();
+    this._autoFocus();
+    if (!$(top, '.confirm')) $(top, '[data-focus]')?.click();
   }
   /** 누른 방향에서 가장 가까운 버튼으로 이동 */
   _nav(dx, dy) {
@@ -457,7 +468,7 @@ export class UI {
     if (f.pressed.has('Space')) {
       this.kbd = true;
       const a = document.activeElement;
-      this._top()?.contains(a) ? a.click() : this._autoFocus();
+      this._top()?.contains(a) ? a.click() : this._pressMain();
       return;
     }
     const start = f.pressed.has('Escape') && !['pause', 'shop', 'play'].includes(this.app.state);

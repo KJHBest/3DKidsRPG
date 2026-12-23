@@ -1,5 +1,6 @@
 // 초원에서만 되는 놀이 4: 민들레 씨앗 비행. 큰 민들레를 치면 씨앗 우산을 잡고 바람을 타고 둥실둥실
 import * as LP from '../../../gfx/lowpoly.js';
+import { petalLight } from '../model/plants.js';
 import { Spring, TAU, Toy } from '../../../world/toys/kit.js';
 
 const { cyl, ico, merge, place } = LP;
@@ -46,7 +47,7 @@ function puffGeo() {
       }),
     );
   }
-  return merge(parts);
+  return petalLight(merge(parts), 0.62);
 }
 
 /** 지금 날고 있는 씨앗 하나 */

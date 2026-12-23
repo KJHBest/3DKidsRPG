@@ -3,6 +3,7 @@ import * as LP from '../../gfx/lowpoly.js';
 import { avenue, groves, lamps } from './decor.js';
 import { boulders } from './trees.js';
 import { CREAM, GOLD, range, stripedRoof } from './shapes.js';
+import { sandPlay } from './sand.js';
 import { COVE, ISLE, ROADS } from './layout.js';
 
 const { place, merge, cyl, cone, ico, box, bevelBox, extrude, torus } = LP;
@@ -96,6 +97,29 @@ export const parasol = (c) =>
     place(bevelBox(0.9, 0.14, 1.1, 0.05, CREAM), { x: 1.5, y: 0.66, z: -1.15, rx: 0.9 }),
   ]);
 
+/** 자이로드롭: 꼭대기에서는 온 공원을 내려다보고, 떨어질 때는 화면이 확 넓어진다 */
+function thrill(ride) {
+  const look = ride.look.bind(ride);
+  let wide = 0;
+  ride.look = (dt, t, game) => {
+    look(dt, t, game);
+    if (!ride.m) {
+      wide = 0;
+      return;
+    }
+    const k = ride.seg[ride.si]?.k;
+    const top = k === 'hold' || (k === 'up' && ride.y > ride.o.h * 0.75);
+    if (top) Object.assign(ride.view, { pitch: 0.4, dist: 11.5, yaw: Math.atan2(ride.pos.x, ride.pos.z - 30) });
+    const want = k === 'drop' ? 15 : k === 'brake' ? 8 : 0;
+    wide += (want - wide) * Math.min(1, dt * (want ? 9 : 4));
+    if (wide > 0.2) game.camera.fovKick = Math.max(game.camera.fovKick, wide);
+    if (k === 'drop' && ride.y > 4)
+      game.particles.burst({ pos: ride.seatP.clone().setY(ride.seatP.y - 2.4), colors: [0xffffff, 0xcfeaff], count: 3, radius: 3.4, speed: 0.4, up: 1, size: 0.13, gravity: 60, life: 0.45, glow: 1.3 });
+    if (k === 'bob' && !ride.thud) game.camera.shake = 0.55;
+    ride.thud = k === 'bob';
+  };
+}
+
 export function buildCove(b) {
   const T = b.toy;
   b.ride.pirateShip({
@@ -108,8 +132,10 @@ export function buildCove(b) {
     flyQuest: 'jump',
     colors: { hull: 0xe0586c, trim: GOLD, frame: 0x5f55c8, accent: 0xfff1de },
     landmark: true,
+    // 옆에서 바짝 붙어 배와 함께 출렁인다
+    cam: { focus: null, dist: 9, pitch: 0.1, rate: 2.4 },
   });
-  b.ride.dropTower({
+  const tower = b.ride.dropTower({
     id: 'tower',
     label: '등대 자이로드롭',
     x: X - 10,
@@ -120,6 +146,8 @@ export function buildCove(b) {
     colors: { main: 0xfff1de, trim: 0xf2566f, light: 0xffe27a },
     landmark: true,
   });
+  thrill(tower);
+  sandPlay(b);
   const s = { x: X - 8, z: Z - 21, ry: 0.35 };
   const sk = skull();
   const p = { ...s, y: b.heightAt(s.x, s.z) - 0.2 };
@@ -142,7 +170,7 @@ export function buildCove(b) {
       [X - 16.2, Z - 13],
       [X + 17, Z - 14],
       [X + 18.2, Z - 13.4],
-      [X + 14.6, Z + 20],
+      [X + 18.4, Z + 17.4],
     ],
     { look: 'barrel' },
   );
@@ -156,8 +184,8 @@ export function buildCove(b) {
     { kind: 'crab' },
   );
   T.ball({ x: X - 8, z: Z - 8, look: 'coconut' });
-  T.drum({ x: X - 17, z: Z - 5, n: 1, color: 0x5f55c8 });
-  T.bell({ x: X + 14, z: Z + 24, ry: 2.6 });
+  T.drum({ x: X - 18.4, z: Z - 8.4, n: 1, color: 0x5f55c8 });
+  T.bell({ x: X + 11.4, z: Z + 26.4, ry: 2.6 });
   T.many(
     'torch',
     [

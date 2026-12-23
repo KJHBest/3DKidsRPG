@@ -1,11 +1,13 @@
 // 구역 5 개구리 연못: 합창단, 임금님 혀 미끄럼틀, 기억력 놀이, 버섯 굴
+import * as THREE from 'three';
 import * as LP from '../../gfx/lowpoly.js';
 import { limb } from './shape.js';
 import { lilyPad, lotus } from './blooms.js';
 import { frogGeo, Choir } from './choir.js';
-import { Pad } from './lily.js';
+import { LilyGuide, Pad } from './lily.js';
 import { fern } from './plants.js';
-import { LEAF, SOFT, keep, post } from './kit.js';
+import { LEAF, SOFT, V, keep, post } from './kit.js';
+import { spray } from './stage.js';
 
 export const KING = { x: -142, z: -26, ry: 1.25 };
 
@@ -19,24 +21,40 @@ function king(b) {
   b.prop(mouth, { x: x + Math.sin(ry) * 5.4, y: y + 6.4, z: z + Math.cos(ry) * 5.4, ry }, SOFT);
   post(b, x, y, z, 5.6, 10);
   const f = (d, s) => [x + Math.sin(ry) * d + Math.cos(ry) * s, z + Math.cos(ry) * d - Math.sin(ry) * s];
-  const [p0, p1, p2, p3, p4] = [f(6.9, 0), f(11, 0), f(17, 2), f(23, 1), f(27, -1)];
-  b.ride.slide({
+  // 혀는 입 밖 3m 에서 시작해 길을 넘고, 연못 가운데로 구불구불 내려가 풍덩 빠진다
+  const [sx, sz] = f(9.8, 0);
+  const path = [
+    [sx, y + 6.7, sz],
+    [sx + 6.5, y + 6.2, sz - 0.4],
+    [-117.5, y + 5.4, -27.4],
+    [-109, y + 4.6, -27],
+    [-102.6, y + 3.4, -22],
+    [-103.4, y + 1.6, -14.6],
+    [-109.4, y - 0.6, -11.2],
+    [-113.4, y - 2.1, -10.6],
+  ];
+  const slide = b.ride.slide({
     id: 'tongue',
     label: '임금님 혀 미끄럼틀',
     style: 'plain',
     color: 0xff7f9c,
     trim: 0xffc0cc,
     lift: f(12, 9),
-    coins: 10,
+    coins: 16,
     quest: 'ride',
-    path: [
-      [p0[0], y + 6.6, p0[1]],
-      [p1[0], y + 6, p1[1]],
-      [p2[0], y + 3.4, p2[1]],
-      [p3[0], y + 1, p3[1]],
-      [p4[0], y + 0.4, p4[1]],
-    ],
+    vMin: 6,
+    vMax: 12,
+    path,
+    end: [-114, 0.4, -4],
+    // 방울을 타고 오르는 동안 임금님 얼굴을 마주 본다
+    onBoard: (game) => {
+      const [cx, cz] = f(23, 7);
+      const [lx, lz] = f(4, 0);
+      game.camera.cinematic({ pos: V(cx, y + 9.5, cz), look: V(lx, y + 7.4, lz), time: 1.9 });
+    },
+    onFinish: (game) => spray(game, V(-113.4, 0.6, -10.6)),
   });
+  return slide;
 }
 
 export function buildFrogs(b) {
@@ -53,8 +71,10 @@ export function buildFrogs(b) {
     [-127, -7, 0.3],
   ];
   const big = lilyPad({ r: 2.7, seed: 7, flower: null });
-  for (const [x, z] of at) new Pad(b, { x, z, r: 2.7, geo: big });
-  new Pad(b, { x: -114, z: -4, r: 3.4, geo: lilyPad({ r: 3.4, seed: 8, flower: null }) });
+  const stones = at.map(([x, z]) => new Pad(b, { x, z, r: 2.7, geo: big, glow: true }));
+  stones.push(new Pad(b, { x: -114, z: -4, r: 3.4, geo: lilyPad({ r: 3.4, seed: 8, flower: null }), glow: true }));
+  // 혀에서 풍덩 빠진 뒤 올라서는 자리
+  b.level.physics.addStatic(new THREE.CylinderGeometry(3.2, 2.8, 0.4, 12).translate(-114, -0.1, -4));
   const choir = new Choir(b, { x: -114, z: -4, frogs: at, onAll: (g) => b.level.signal('choirworks', g) });
   b.entity(choir);
   b.toy.firework({ x: -92, z: 27, id: 'choirworks', h: 15 });
@@ -66,17 +86,21 @@ export function buildFrogs(b) {
     [-116, 6],
     [-109, 1.8],
     [-107, -3.4],
-    [-107.4, -13],
+    [-106.6, -14.4],
     [-119, -12.6],
+    [-123.2, -11.4, 1.35],
+    [-125.4, 5.6, 1.35],
     [-120.6, -2],
     [-133, -11.4],
     [-126.4, 2.6],
   ];
   const small = lilyPad({ r: 1.75, seed: 9, flower: null });
-  for (const [x, z] of hop) {
-    new Pad(b, { x, z, r: 1.75, geo: small });
+  const tiny = lilyPad({ r: 1.35, seed: 10, flower: null });
+  for (const [x, z, r = 1.75] of hop) {
+    stones.push(new Pad(b, { x, z, r, geo: r < 1.7 ? tiny : small, glow: true }));
     b.coin(x, 1.5, z);
   }
+  new LilyGuide(b, choir, stones);
 
   b.npc({
     x: -90.5,

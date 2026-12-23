@@ -618,7 +618,9 @@ kbd {
   position: absolute;
   left: 50%;
   top: -2%;
-  transform: translate(-50%, -50%) rotate(-3deg);
+  /* breathe가 transform을 쓰므로 자리 잡기는 따로 */
+  translate: -50% -50%;
+  rotate: -3deg;
   padding: 0.15rem 0.9rem 0.3rem;
   white-space: nowrap;
   font-size: 1.05rem;
@@ -1919,7 +1921,6 @@ input[type='range']::-moz-range-thumb {
     display: none;
   }
   .node .free-tag {
-    translate: -14% 0;
     font-size: 0.95rem;
     padding-inline: 0.6rem;
   }

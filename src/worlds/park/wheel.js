@@ -32,14 +32,14 @@ function starFace(b) {
         m.rotation.set(0, side < 0 ? Math.PI : 0, Math.sin(t * 0.8) * 0.16);
         m.scale.setScalar(1 + Math.sin(t * 1.6) * 0.03);
       },
-      { cull: 330 },
+      { cull: 520 },
     );
   }
 }
 
 export function buildWheel(b) {
   const T = b.toy;
-  b.ride.ferrisWheel({
+  const wheel = b.ride.ferrisWheel({
     id: 'ferris',
     label: '별님 대관람차',
     x: HILL.x,
@@ -55,6 +55,7 @@ export function buildWheel(b) {
     quest: 'ride',
     landmark: true,
   });
+  wheel.far = 420; // 공원의 얼굴: 입구에서도, 가벼운 화질에서도 늘 보인다
   starFace(b);
   b.ride.slide({
     id: 'rainbow',

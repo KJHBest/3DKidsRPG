@@ -109,7 +109,8 @@ export function whale() {
     0x4a63b8,
     { bevel: 0.25, top: 0x86a4e6, jitter: 0.07 },
   );
-  parts.push(place(place(fluke, { rx: -0.45 }), { x: -57, y: 36, ry: PI / 2 + 0.35 }));
+  // 꼬리는 따로 움직인다(깨어날 때 철썩!)
+  const tail = place(place(fluke, { rx: -0.45 }), { ry: PI / 2 + 0.35 });
   const fin = () =>
     extrude(
       [
@@ -159,7 +160,7 @@ export function whale() {
       }),
     );
   }
-  return { std: merge(parts), body };
+  return { std: merge(parts), body, tail };
 }
 /** 고래 눈 (중심 기준, +Z를 본다). ball: 눈알, lid: 앞을 덮는 반구 눈꺼풀(뒤로 돌리면 눈이 뜨인다), lash: 잠든 눈 곡선 */
 export function whaleEye() {

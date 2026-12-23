@@ -39,6 +39,23 @@ export function isFree(x, z, gap = 0) {
 }
 export const offPath = (x, z, gap = 3.4) => pathDist(x, z, gap + 2) > gap;
 
+/**
+ * 카메라는 길 위를 9m 뒤에서 따라온다. 키 큰 것이 길 가까이 있으면 화면을 가리므로 길에서 gap 만큼 밀어낸다
+ */
+export function besidePath(x, z, gap) {
+  for (let i = 0; i < 24; i++) {
+    const d = pathDist(x, z, gap + 2);
+    if (d >= gap) break;
+    const gx = pathDist(x + 0.5, z, gap + 3) - pathDist(x - 0.5, z, gap + 3);
+    const gz = pathDist(x, z + 0.5, gap + 3) - pathDist(x, z - 0.5, gap + 3);
+    const l = Math.hypot(gx, gz) || 1;
+    x += (gx / l) * 0.4;
+    z += (gz / l) * 0.4;
+  }
+  return [x, z];
+}
+const TALL = 6;
+
 const open = { collide: false };
 /** 소품 하나: 땅에 살짝 묻고 자리를 맡는다 */
 export function put(b, geo, at, o = {}) {
@@ -67,7 +84,8 @@ export function reserveTrack(path, r = 5) {
   });
 }
 export function trees(b, list) {
-  list.forEach(([x, z, kind = 0, s = 1.4], i) => {
+  list.forEach(([x0, z0, kind = 0, s = 1.4], i) => {
+    const [x, z] = besidePath(x0, z0, TALL);
     const y = b.heightAt(x, z) - 0.2;
     reserve(x, z, 1.6 * s);
     b.add(LP.place(treeGeo(kind, i), { x, y, z, s, ry: i * 1.9 }), {
@@ -84,7 +102,8 @@ const BLOOMS = [
 ];
 /** 거인 꽃 무리 [x, z, 키, 색 번호, 방향] */
 export function blooms(b, list) {
-  list.forEach(([x, z, h, c = 0, ry = 0], i) => {
+  list.forEach(([x0, z0, h, c = 0, ry = 0], i) => {
+    const [x, z] = h > 3 ? besidePath(x0, z0, TALL) : [x0, z0];
     const [color, center] = BLOOMS[c % 5];
     reserve(x, z, 1.2);
     b.prop(
@@ -96,7 +115,8 @@ export function blooms(b, list) {
 }
 /** 바위 무리: 큰 것 하나에 작은 것 둘 */
 export function boulders(b, list, tone = [0xf0dcb8, 0xfff3d4]) {
-  list.forEach(([x, z, s = 1], i) => {
+  list.forEach(([x0, z0, s = 1], i) => {
+    const [x, z] = besidePath(x0, z0, 3 + s * 1.6);
     reserve(x, z, s * 1.3);
     [
       [0, 0, 1],
@@ -112,7 +132,7 @@ export function boulders(b, list, tone = [0xf0dcb8, 0xfff3d4]) {
 export function tulipRows(
   b,
   [x0, z0, x1, z1],
-  { gap = 1.4, step = 0.95, colors = [PAL.coral, 0xffd66b, 0xffa9b8, 0xfff3e2, 0xc9a8f5], seed = 5, ry = 0 } = {},
+  { gap = 1.4, step = 0.95, colors = [0xff5548, 0xffc22e, 0xff7fa0, 0xf4ead8, 0xa97cf0], seed = 5, ry = 0 } = {},
 ) {
   const R = LP.rng(seed);
   const geos = colors.map((c) => Plants.tulip(c));

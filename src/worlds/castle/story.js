@@ -3,7 +3,9 @@ import * as LP from '../../gfx/lowpoly.js';
 import * as P from './parts.js';
 import { DrawBridge } from './drawbridge.js';
 import { CloudKing } from './boss/King.js';
-import { HIGH, LOW, MID, STAGE } from './layout.js';
+import { dressStage } from './arena.js';
+import { iceGate } from './icegate.js';
+import { LOW, MID, STAGE } from './layout.js';
 
 const { C } = P;
 /** 무대 위 속성 코인 자리 */
@@ -62,32 +64,9 @@ function secondGate(b, k) {
   b.elementCoin('water', 6, null, -78);
   for (const s of [-1, 1]) k.lamp(s * 9, -84, { h: 4.4 });
 }
-/** 관문 3: 얼리면 계단이 되는 간헐천 둘 */
-function thirdGate(b, k) {
-  b.elementCoin('ice', -5, null, -117.5);
-  b.elementCoin('ice', 5, null, -117.5);
-  b.geyser({ x: 0, y: HIGH, z: -120.6, h: 2.8, r: 1.7 }).isStepA = true;
-  b.geyser({ x: 0, y: HIGH, z: -124.2, h: 5.5, r: 1.6 }).isStepB = true;
-  // 얼지 않는 옆길: 무대에 한 번 오르면 쓸 일이 없도록 낮은 벽으로 감싼다
-  for (const s of [-1, 1]) {
-    b.wall(s * 4.4, HIGH, -124.6, 0.8, 40, 5);
-    k.put(P.topiarySpiral(4.4), { x: s * 6.2, z: -121 }, { col: P.boxCol(1.4, 4, 1.4) });
-    k.lamp(s * 8.6, -118, { h: 3.8 });
-  }
-}
-
-/** 달빛 무대: 넓은 원형 연회장. 가운데는 비우고 살림은 가장자리로 */
+/** 달빛 무대: 넓은 원형 연회장. 가운데는 비우고 살림은 가장자리로(바닥과 빛은 arena.js) */
 function stage(b, k) {
   const { x, y, z, r } = STAGE;
-  const rings = [
-    [0, 3.4, 12, 0xf2cf72, 0xeec666],
-    [3.4, 9.6, 16, 0x8f86c4, 0x867dbc],
-    [9.6, 10.2, 48, 0xf2cf72, 0xe8bf5c],
-    [10.2, 18.4, 24, 0x837ab8, 0x8b82c0],
-    [18.4, 19, 48, 0xf2cf72, 0xe8bf5c],
-    [19, r + 0.9, 32, 0x776fae, 0x7f77b6],
-  ];
-  k.put(P.roundFloor(rings), { x, y: y + 0.06, z }, { col: false });
   // 왕좌는 비켜 놓아 무지개 문이 바로 보이게 한다
   k.put(P.throne(), { x: x - 9.4, y, z: z - r + 5.6, ry: 0.4 }, { col: P.boxCol(4.4, 5, 3.6) });
   // 뒤쪽 가장자리의 잔칫상과 기사상
@@ -119,6 +98,7 @@ function stage(b, k) {
     },
   });
   b.entity(king);
+  dressStage(b, k, king);
   b.level.cullable(king.g, 150);
   b.level.cullable(goal.g, 170);
   for (const [el, [cx, cz]] of Object.entries(STAGE_COINS)) b.elementCoin(el, cx, y, cz);
@@ -129,11 +109,11 @@ function stage(b, k) {
 export function buildStory(b, k) {
   const bridge = firstGate(b, k);
   secondGate(b, k);
-  thirdGate(b, k);
+  iceGate(b, k); // 관문 3: 얼리면 계단이 되는 간헐천 둘
   stage(b, k);
   b.checkpoint({ x: 5, z: 145, name: '시작 언덕' });
   b.checkpoint({ x: 4, z: 39, name: '다리목' });
   b.checkpoint({ x: 4.5, z: -38, name: '성 안마당' });
-  b.checkpoint({ x: 3.6, z: -115.4, name: '달빛 무대 앞' });
+  b.checkpoint({ x: 6.6, z: -114.8, name: '달빛 무대 앞' });
   return bridge;
 }

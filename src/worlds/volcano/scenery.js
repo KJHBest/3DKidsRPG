@@ -3,6 +3,7 @@ import * as LP from '../../gfx/lowpoly.js';
 import * as THREE from 'three';
 import { C } from './palette.js';
 import { POOLS, TRACK, TREE, Z, roadDist, volPolar } from './layout.js';
+import { zoneAt } from './ground.js';
 import { glowVeins } from './fx.js';
 import { hexColumns, mintCrystal } from './models/nature.js';
 
@@ -53,13 +54,13 @@ const clump = (x, z, seed, cut) => LP.noise2(x * 0.045, z * 0.045, seed) > cut;
 
 /** 구역마다 다른 풀 */
 const GRASS = [
-  { area: [-60, 40, 60, 126], count: 2200, color: 0x9a5a86, tip: 0xffa884, h: 0.5 },
+  { area: [-60, 40, 60, 126], count: 2200, color: 0xa05a5c, tip: 0xffb884, h: 0.5 },
   { area: [-178, 8, -86, 100], count: 2600, color: 0x3f9a8a, tip: 0xb8f0c0, h: 0.6 },
   { area: [-178, -150, -88, -22], count: 2800, color: 0xc08a4a, tip: 0xffe69a, h: 0.7 },
-  { area: [78, 100, 176, 180], count: 2200, color: 0x8a4a80, tip: 0xff9a6a, h: 0.55 },
-  { area: [-176, 104, -62, 182], count: 1500, color: 0x4a4a86, tip: 0xa8a0e8, h: 0.5 },
+  { area: [78, 100, 176, 180], count: 2200, color: 0xa03c38, tip: 0xffa050, h: 0.55 },
+  { area: [-176, 104, -62, 182], count: 1500, color: 0x34406e, tip: 0x7c90d8, h: 0.5 },
   { area: [84, -150, 176, -24], count: 1200, color: 0x6ab8a8, tip: 0xe8fff0, h: 0.45 },
-  { area: [84, -10, 178, 96], count: 1500, color: 0x5a4ab0, tip: 0xc8b0ff, h: 0.5 },
+  { area: [84, -10, 178, 96], count: 1500, color: 0x3c44a0, tip: 0xa8a0ff, h: 0.5 },
   { area: [-80, -190, 80, -36], count: 2000, color: 0x8a3f6c, tip: 0xffa070, h: 0.5 },
 ];
 
@@ -76,16 +77,24 @@ export function groundCover(b) {
     seed: 4,
     scale: [0.5, 1.5],
   });
-  const pick = (lo, hi) => pts.filter((p) => p.r >= lo && p.r < hi);
-  b.scatter(LP.rock(0.5, C.basalt, { seed: 2, top: 0xc4a4cc }), pick(0, 0.45), { cast: true, far: 74 });
-  b.scatter(LP.rock(1.1, 0x6d5a9c, { seed: 8, top: 0xb79cc4 }), pick(0.45, 0.6), { cast: true, far: 74 });
-  b.scatter(hexColumns({ h: 1.3, r: 0.42, n: 7, seed: 12 }), pick(0.6, 0.78), { cast: true, far: 74 });
-  b.scatter(mintCrystal({ h: 0.95, n: 4, seed: 9 }), pick(0.78, 0.9), { mat: 'softglow', far: 80 });
-  b.scatter(
-    mintCrystal({ h: 1.1, n: 4, seed: 5, color: C.violet, top: C.violetTop, dark: C.violetDark }),
-    pick(0.9, 1),
-    { mat: 'softglow', far: 80 },
-  );
+  // 돌무더기도 구역마다 다르다: 수정은 광산·온천, 주상절리는 바닷가·화산
+  const kinds = { rock: [], hex: [], mint: [], violet: [], ochre: [], glass: [], ash: [] };
+  for (const p of pts) {
+    const zone = zoneAt(p.x, p.z);
+    const k = p.r < 0.5 ? null : { beach: 'hex', volcano: 'hex', mine: p.r > 0.75 ? 'mint' : 'violet', spring: 'mint', nest: 'ochre', geyser: 'ochre', race: 'glass', forest: 'ash' }[zone];
+    kinds[k ?? (zone === 'race' ? 'glass' : zone === 'forest' ? 'ash' : zone === 'nest' ? 'ochre' : 'rock')].push(p);
+  }
+  const near = { cast: true, far: 74 };
+  b.scatter(LP.rock(0.7, C.basalt, { seed: 2, top: 0xc4a4cc }), kinds.rock, near);
+  b.scatter(hexColumns({ h: 1.3, r: 0.42, n: 7, seed: 12, color: 0x453a58, top: 0x7c6a88 }), kinds.hex, near);
+  b.scatter(LP.rock(0.7, 0xc08444, { seed: 5, top: 0xf6dca0 }), kinds.ochre, near);
+  b.scatter(LP.rock(0.7, 0x2c3052, { seed: 9, top: 0x8f9ae0 }), kinds.glass, near);
+  b.scatter(LP.rock(0.6, 0x4a3448, { seed: 8, top: 0xb85c44 }), kinds.ash, near);
+  b.scatter(mintCrystal({ h: 0.95, n: 4, seed: 9 }), kinds.mint, { mat: 'softglow', far: 80 });
+  b.scatter(mintCrystal({ h: 1.1, n: 4, seed: 5, color: C.violet, top: C.violetTop, dark: C.violetDark }), kinds.violet, {
+    mat: 'softglow',
+    far: 80,
+  });
   const bloom = b.randomPoints(all, 260, {
     ok: (x, z, y) => clump(x, z, 77, 0.3) && ok(x, z, y),
     minDist: 1.3,
@@ -104,8 +113,45 @@ export function groundCover(b) {
   );
 }
 
+/** 엄마 화산 얼굴 둘레의 벽을 타고 내려오는 용암 금. 얼굴(가운데 폭 34m)은 비켜 간다 */
+function faceCracks(b) {
+  const R = LP.rng(31);
+  const onWall = (x, y) => {
+    let [lo, hi] = [-44, -84];
+    if ((b.heightAt(x, hi) ?? 0) < y) return null;
+    for (let i = 0; i < 10; i++) {
+      const m = (lo + hi) / 2;
+      if ((b.heightAt(x, m) ?? 0) > y) hi = m;
+      else lo = m;
+    }
+    return [x, y, hi];
+  };
+  const out = [];
+  const run = (x, y, down, lean, w) => {
+    const pts = [];
+    for (let k = 0; k <= down; k += 1.1) {
+      const p = onWall(x, y - k);
+      if (p) pts.push(p);
+      x += lean + R.range(-0.8, 0.8);
+      if (w > 0.3 && k > 3 && R() < 0.22) run(x, y - k, down * 0.35, lean + (R() < 0.5 ? 0.8 : -0.8), w * 0.55);
+    }
+    if (pts.length > 3) out.push({ pts, w });
+  };
+  for (const [x, y, down, lean] of [
+    [-19, 33, 20, -0.12],
+    [19.5, 34, 21, 0.1],
+    [-27, 28, 14, -0.1],
+    [28, 29, 15, 0.12],
+    [-8, 19, 7, -0.25],
+    [9, 19.5, 7.5, 0.2],
+    [0.5, 18, 6, 0.05],
+  ])
+    run(x, y, down, lean, 0.46);
+  return out;
+}
+
 /** 땅에 난 빛나는 금: 구역마다 색이 다르다 [x, z, 길이, 방향] */
-export function veins(b) {
+export function veins(b, roads) {
   const lava = [
     [-40, 146, 16, 0.4],
     [-28, 134, 12, 2],
@@ -156,7 +202,7 @@ export function veins(b) {
     [120, -108, 12, 2.6],
   ];
   glowVeins(b, [
-    { list: lava, tones: [0xffc05a, 0xff6a2a], rim: 0x55304a },
+    { list: lava, tones: [0xffc05a, 0xff6a2a], rim: 0x55304a, roads, walls: faceCracks(b) },
     { list: crystal, tones: [0xe0c0ff, 0xa06af0], rim: 0x3f3a8c },
     { list: spring, tones: [0xd0fff4, 0x4fd8c8], rim: 0xc99a72 },
   ]);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as LP from '../gfx/lowpoly.js';
 import { getMat, makeLiquid } from '../gfx/materials.js';
+import { Detail, geoHeft, shareGeometry, splitWide } from '../gfx/detail.js';
 import * as E from './entities.js';
 import { makeRides } from './rides.js';
 import { makeToys } from './toys.js';
@@ -24,7 +25,18 @@ function splitPoly(poly, k) {
   return [inside, outside];
 }
 
+/** 늘 같은 결과가 나오는 섞기 */
+function shuffle(list) {
+  const r = LP.rng(list.length);
+  for (let i = list.length - 1; i > 0; i--) {
+    const k = Math.floor(r() * (i + 1));
+    [list[i], list[k]] = [list[k], list[i]];
+  }
+}
+
 const CHUNK = 48;
+const WIDE = 170; // 이보다 훨씬 넓은 원경은 이 크기로 가른다
+const FAR_CHUNK = 96; // 멀리서도 보이는 랜드마크·원경은 어차피 늘 그리므로 크게 묶는다
 export class WorldBuilder {
   constructor(game, level) {
     this.game = game;
@@ -62,16 +74,18 @@ export class WorldBuilder {
       geo.setAttribute('aSway', new THREE.BufferAttribute(a, 1));
     }
     if (collide) this.level.physics.addStatic(o.collider ?? geo);
-    const key = [
-      mat,
-      cast ? 1 : 0,
-      o.far ? 1 : 0,
-      Math.floor((bb.min.x + bb.max.x) / 2 / CHUNK),
-      Math.floor((bb.min.z + bb.max.z) / 2 / CHUNK),
-    ].join('|');
+    const wide = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) > WIDE * 1.5;
+    const chunk = wide ? WIDE : o.far ? FAR_CHUNK : CHUNK;
+    for (const g of wide ? splitWide(geo, WIDE) : [geo]) this._bucket(g, mat, cast, !!o.far, chunk);
+    return geo;
+  }
+  _bucket(geo, mat, cast, far, chunk) {
+    const { min, max } = geo.boundingBox;
+    const [i, j] = [(min.x + max.x) / 2, (min.z + max.z) / 2].map((v) => Math.floor(v / chunk));
+    // 이미 크게 묶은 칸은 m으로 시작한다(월드가 더 합치지 않게 하는 표시)
+    const key = [mat, cast ? 1 : 0, far ? 1 : 0, chunk === CHUNK ? i : `m${chunk}:${i}`, j].join('|');
     if (!this.buckets.has(key)) this.buckets.set(key, []);
     this.buckets.get(key).push(geo);
-    return geo;
   }
   /** 지오메트리 + 배치({x,y,z,ry,s,...}). y 생략 시 지형 높이. 원본 geo는 보존(clone) */
   prop(geo, at, o) {
@@ -394,8 +408,15 @@ export class WorldBuilder {
     geo.computeBoundingSphere();
     const grass = o.mat === 'grass';
     const tiny = !grass && geo.boundingSphere.radius < 0.4 && pts.length > 40;
+    // 작은데 삼각형이 많은 것(꽃 무더기)은 저사양에서 멀어질수록 솎아 낸다
+    const small = !grass && !tiny && pts.length > 40 && geoHeft(geo) < 1.6 && geo.attributes.position.count > 400;
+    const base = this.level.def.cullProps ?? 130;
+    const far = o.far ?? (grass || tiny ? Math.min(base, 85) : base);
+    const steps = this.level.detailOf(geo)?.steps;
     for (const g of groups.values()) {
-      const im = new THREE.InstancedMesh(geo, getMat(o.mat ?? 'std'), g.length);
+      if (small) shuffle(g); // 솎아도 한쪽만 비지 않게
+      const own = steps ? shareGeometry(geo) : geo;
+      const im = new THREE.InstancedMesh(own, getMat(o.mat ?? 'std', far), g.length);
       g.forEach((p, i) => {
         im.setMatrixAt(
           i,
@@ -411,13 +432,16 @@ export class WorldBuilder {
       im.receiveShadow = true;
       this.scene.add(im);
       made.push(im);
-      if (grass || tiny) {
-        im.userData.thin = grass ? 'grass' : 'tiny';
+      if (grass || tiny || small) {
+        im.userData.thin = grass ? 'grass' : tiny ? 'tiny' : 'small';
         im.userData.full = g.length;
         this.thinned.push(im);
       }
-      const base = this.level.def.cullProps ?? 130;
-      this.level.cullable(im, o.far ?? (grass || tiny ? Math.min(base, 85) : base));
+      const cu = this.level.cullable(im, far);
+      cu.scale = Math.max(...g.map((p) => p.s ?? 1));
+      cu.size = geoHeft(geo) * cu.scale;
+      cu.thin = small && g.length > 6;
+      if (steps) cu.detail = new Detail(own, steps);
     }
     return made;
   }
@@ -507,12 +531,13 @@ export class WorldBuilder {
   coin(x, y, z) {
     this.coinPts.push([x, y ?? (this.heightAt(x, z) ?? 0) + 0.9, z]);
   }
-  /** a,b:[x,z] 또는 [x,y,z]. y 없으면 지형을 따라간다 */
+  /** a,b:[x,z] 또는 [x,y,z]. y가 없거나 null이면 지형을 따라간다 */
   coinLine(a, b, n) {
+    const flat = a.length === 2 || a[1] == null || b[1] == null;
     for (let i = 0; i < n; i++) {
       const t = n === 1 ? 0.5 : i / (n - 1),
         L = (k) => a[k] + (b[k] - a[k]) * t;
-      a.length === 2 ? this.coin(L(0), null, L(1)) : this.coin(L(0), L(1), L(2));
+      flat ? this.coin(L(0), null, L(a.length - 1)) : this.coin(L(0), L(1), L(2));
     }
   }
   /** 점프 궤적 안내용 포물선 (a,b는 [x,y,z] 코인 높이) */
@@ -626,11 +651,14 @@ export class WorldBuilder {
       for (const g of list) for (const k of Object.keys(g.attributes)) if (!want.includes(k)) g.deleteAttribute(k);
       const g = LP.merge(list);
       if (!g) throw new Error('merge 실패: ' + key);
-      const m = new THREE.Mesh(g, getMat(mat));
+      const dist = far === '1' ? Infinity : (this.level.def.cull ?? Infinity);
+      const m = new THREE.Mesh(g, getMat(mat, dist));
       m.castShadow = cast === '1';
       m.receiveShadow = mat === 'std' || mat === 'foliage';
       this.scene.add(m);
-      if (far !== '1' && this.level.def.cull) this.level.cullable(m, this.level.def.cull);
+      const cu = this.level.cullable(m, dist);
+      cu.detail = this.level.detailOf(g);
+      cu.land = far === '1';
     }
     this.buckets.clear();
     this.level.physics.build();

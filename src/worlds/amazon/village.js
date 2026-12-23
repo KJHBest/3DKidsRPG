@@ -110,6 +110,13 @@ export function buildVillage(b) {
     z: 92,
     ry: 2.2,
     quest: 'ride',
+    period: 20,
+    // 꼭대기에서 2초 멈춰 숲을 둘러본다
+    onTop: (game, ride) => {
+      const w = ride.w;
+      ride.w = 0;
+      game.after(2, () => (ride.w = w));
+    },
     color: 0x7fd06a,
     trim: P.magentaTop,
     frame: P.bark,

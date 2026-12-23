@@ -6,9 +6,9 @@ import * as L from './layout.js';
 const { smooth, noise2, clamp } = LP;
 const hex = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, new THREE.Color(v)]));
 const K = hex({
-  snow: 0xd3dcf6,
-  snowHi: 0xedf1fd,
-  shade: 0xb0baee,
+  snow: 0xe6eefc,
+  snowHi: 0xf4f7ff,
+  shade: 0xbcd0fa,
   rock: 0x7a74b6,
   rockHi: 0xb6b0e6,
   ice: 0x568fdc,
@@ -18,17 +18,17 @@ const K = hex({
   violet: 0x7668c8,
   violetHi: 0xbcaef6,
   bed: 0x5f86d2,
-  wet: 0xa4b4e4,
+  wet: 0x9cc0ea,
 });
 /** 구역마다 눈에 살짝 물드는 색 [x, z, 반지름, 색, 세기] */
 const TINTS = [
-  [L.PLAZA.x, L.PLAZA.z, 52, 0xffe2cf, 0.6],
-  [L.FOREST.x, L.FOREST.z, 58, 0xc4dcf4, 0.75],
-  [L.LAKE.x, L.LAKE.z, 62, 0xbfeaf6, 0.6],
-  [L.SCOOTER.x, L.SCOOTER.z, 52, 0xe6e2ff, 0.6],
+  [L.PLAZA.x, L.PLAZA.z, 52, 0xfff1e6, 0.6],
+  [L.FOREST.x, L.FOREST.z, 58, 0xd9ecfa, 0.6],
+  [L.LAKE.x, L.LAKE.z, 62, 0xd4f3fa, 0.6],
+  [L.SCOOTER.x, L.SCOOTER.z, 52, 0xeeebff, 0.5],
   [L.PEAK.x, L.PEAK.z, 76, 0xf2f7ff, 0.7],
-  [L.SPRING.x, L.SPRING.z, 48, 0xf6c9b4, 0.85],
-  [L.HARBOR.x, L.HARBOR.z, 48, 0xd3e6ff, 0.5],
+  [L.SPRING.x, L.SPRING.z, 48, 0xf6d3c0, 0.8],
+  [L.HARBOR.x, L.HARBOR.z, 48, 0xfff4e2, 0.5],
   [L.CAVE.x, L.CAVE.z, 44, 0xb9a4f0, 0.9],
   [L.AURORA.x, L.AURORA.z, 56, 0xa9ead8, 0.75],
   [0, -170, 52, 0xd9ccff, 0.7],
@@ -79,23 +79,15 @@ const patch = (at, r, color, seed, size = 0.12) => ({
   color,
 });
 const PATH = 0xfff3e2;
-const PATH_EDGE = 0xccc4ee;
-const road = (pts, w) => ({
-  d: (x, z) => L.nearPath(x, z, pts) - w / 2,
-  color: PATH,
-  edge: PATH_EDGE,
-  edgeW: 0.8,
-  wob: 0.9,
-});
+/** 눈길은 셰이더가 흐린 가장자리로 그린다(groundfx.js) */
 export const PAINT = [
-  ...Object.entries(L.ROADS).map(([k, pts]) => road(pts, k === 'main' ? 9 : 6.5)),
   // 광장: 따뜻한 돌바닥과 눈꽃 고리
   { x: L.PLAZA.x, z: L.PLAZA.z, r: 25, color: 0xffe9d0, edge: 0xe0b9c4, edgeW: 1.2, wob: 0.5 },
   // 호수: 하얀 눈둑 안에 얼음
   { x: L.LAKE.x, z: L.LAKE.z, r: L.LAKE.r, color: 0x9cdcf6, edge: 0xfafcff, edgeW: 2.4 },
   { d: (x, z) => Math.max(noise2(x * 0.11, z * 0.05, 21) * -9 + 3.2, L.dist(x, z, L.LAKE) - 33), color: 0xb9ebfb },
   // 활강로와 점프대 길: 파란 얼음 줄이 있는 하얀 눈
-  { d: (x, z) => L.nearPath(x, z, L.RUN) - 8, color: 0xf8fbff, edge: 0x9dc4f6, edgeW: 1.1, slope: 0.62 },
+  { d: (x, z) => L.nearPath(x, z, L.RUN) - 8, color: 0xd6e8ff, edge: 0x86b4f4, edgeW: 1.1, slope: 0.62 },
   {
     d: (x, z) => (x > -124 ? L.nearPath(x, z, L.JUMP) - 4.6 : 9),
     color: 0xbfe6ff,

@@ -4,6 +4,16 @@ import * as LP from '../../gfx/lowpoly.js';
 import { C } from './palette.js';
 import { hexColumns, emberTree, mintCrystal } from './models/nature.js';
 import { crystalLamp, banner } from './models/village.js';
+import { SPIKE, zoneLamp } from './models/zoneprops.js';
+import { zoneAt } from './ground.js';
+
+/** 이 자리의 구역. 화산 위는 어디든 화산이다 */
+const zoneOf = (x, z) => zoneAt(x, z);
+/** 수정은 광산과 온천에만, 주상절리는 바닷가와 화산 길에만 난다. 다른 구역에는 그 구역만의 것이 솟는다 */
+function spike(b, zone, x, y, z, h, seed, o) {
+  const geo = (SPIKE[zone] ?? SPIKE.base)(h, seed);
+  b.prop(geo, { x, y, z, ry: seed * 1.7 }, { far: o.far, collider: LP.place(LP.cyl(h * 0.18, h * 0.24, h * 0.8, 6, 0), { x, y, z }) });
+}
 
 /** { body, glow } 모델을 같은 자리에 놓는다 */
 export function put(b, model, at, o = {}) {
@@ -20,6 +30,8 @@ export function crystals(b, list, o = {}) {
   };
   list.forEach(([x, z, h, t = 'mint', seed], i) => {
     const s = seed ?? i + 1;
+    const zone = zoneOf(x, z);
+    if (zone !== 'mine' && zone !== 'spring') return spike(b, zone, x, o.y ?? b.heightAt(x, z) ?? 0, z, h, s, o);
     const geo = mintCrystal({ h, n: h > 4 ? 7 : 5, seed: s, ...tone[t] });
     const stem = h > 1.6 ? LP.cyl(h * 0.17, h * 0.24, h * 0.8, 6, 0) : null;
     const y = o.y ?? b.heightAt(x, z) ?? 0;
@@ -30,6 +42,9 @@ export function crystals(b, list, o = {}) {
 /** 주상절리 무리. list: [x, z, 높이, 기둥 반지름, 개수] */
 export function columns(b, list, o = {}) {
   list.forEach(([x, z, h, r = 0.9, n = 7], i) => {
+    const zone = zoneOf(x, z);
+    if (zone !== 'beach' && zone !== 'volcano' && !(zone === 'base' && z < 60 && z > -40))
+      return spike(b, zone, x, (o.y ?? b.heightAt(x, z) ?? 0) - 0.3, z, zone === 'village' ? h * 0.55 : h * 0.95, i + 3 + Math.round(h), o);
     const geo = hexColumns({ h, r, n, seed: i + 3 + Math.round(h), color: o.color, top: o.top });
     b.prop(geo, { x, z, y: o.y, dy: -0.6, ry: i * 1.3 }, { far: o.far });
   });
@@ -55,9 +70,8 @@ export const trunk = (b, x, z, h, r = 0.35) =>
 let lamp;
 /** 수정 가로등(길에서 조금 비켜 세운다) */
 export function lamps(b, list) {
-  lamp ??= crystalLamp();
   for (const [x, z, y] of list) {
-    put(b, lamp, { x, z, y }, { collide: false });
+    put(b, zoneLamp(zoneOf(x, z)) ?? (lamp ??= crystalLamp()), { x, z, y }, { collide: false });
     b.level.physics.addStatic(LP.place(LP.cyl(0.25, 0.4, 3, 6, 0), { x, z, y: y ?? b.heightAt(x, z) ?? 0 }));
   }
 }

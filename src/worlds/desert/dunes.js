@@ -42,7 +42,7 @@ export function buildDunes(b) {
     style: 'plain',
     color: 0xffd98a,
     trim: C.ruby,
-    lift: [106, -88],
+    lift: [115.5, -91],
     coins: 16,
     quest: 'ride',
     vMax: 19,
