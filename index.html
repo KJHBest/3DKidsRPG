@@ -6,14 +6,61 @@
 <title>말랑 슬라임 대모험</title>
 <meta name="description" content="불·물·얼음으로 변신하는 귀여운 슬라임의 로우폴리 3D 모험">
 <meta name="theme-color" content="#7fd3ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말랑 슬라임">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="./assets/fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./src/ui/styles.css">
+<link rel="stylesheet" href="./src/ui/hud.css">
+<link rel="stylesheet" href="./src/ui/worldmap.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three-addons":"./vendor/three-addons.min.js","three-mesh-bvh":"./vendor/three-mesh-bvh.min.js"}}</script>
 </head>
 <body>
 <canvas id="game" aria-label="게임 화면"></canvas>
 <div id="ui"></div>
-<div id="boot"><div class="boot-slime"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 11C23 5 17 1 9 3C11 10 17 13 24 11ZM24 11C25 6 31 2 39 5C36 11 30 13 24 11Z" fill="#7be05a" stroke="#2a2c5e" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(24 48) scale(1 .88) translate(-24 -46)"><g transform="translate(24 24) scale(.9) translate(-24 -24)"><path d="M24 4L28 13L36 19L42 29L42 37L36 43L12 43L6 37L6 29L12 19L20 13Z" fill="#3fd9b6" stroke="#2a2c5e" stroke-width="6.4" stroke-linejoin="round"/><path d="M24 4L28 13L22 29Z" fill="#6de2c7" stroke="#6de2c7" stroke-width=".6"/><path d="M28 13L36 19L22 29Z" fill="#54ddbe" stroke="#54ddbe" stroke-width=".6"/><path d="M36 19L42 29L22 29Z" fill="#41ceb4" stroke="#41ceb4" stroke-width=".6"/><path d="M42 29L42 37L22 29Z" fill="#44bfb1" stroke="#44bfb1" stroke-width=".6"/><path d="M42 37L36 43L22 29Z" fill="#45b7b0" stroke="#45b7b0" stroke-width=".6"/><path d="M36 43L12 43L22 29Z" fill="#45b8b0" stroke="#45b8b0" stroke-width=".6"/><path d="M12 43L6 37L22 29Z" fill="#40d5b5" stroke="#40d5b5" stroke-width=".6"/><path d="M6 37L6 29L22 29Z" fill="#54ddbe" stroke="#54ddbe" stroke-width=".6"/><path d="M6 29L12 19L22 29Z" fill="#73e3ca" stroke="#73e3ca" stroke-width=".6"/><path d="M12 19L20 13L22 29Z" fill="#7ee6ce" stroke="#7ee6ce" stroke-width=".6"/><path d="M20 13L24 4L22 29Z" fill="#75e4ca" stroke="#75e4ca" stroke-width=".6"/><circle cx="18" cy="31" r="2.8" fill="#2a2c5e"/><circle cx="30" cy="31" r="2.8" fill="#2a2c5e"/><circle cx="17.2" cy="30" r="1.0639999999999998" fill="#fff"/><circle cx="29.2" cy="30" r="1.0639999999999998" fill="#fff"/><path d="M21 35.5Q24 38.5 27 35.5" fill="none" stroke="#2a2c5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="35" r="2.4" fill="#ff8fae" opacity=".8"/><circle cx="34.5" cy="35" r="2.4" fill="#ff8fae" opacity=".8"/></g></g></svg></div><p>말랑말랑 불러오는 중…</p></div>
+<div id="boot"><div class="boot-slime"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M24 11C23 5 17 1 9 3C11 10 17 13 24 11ZM24 11C25 6 31 2 39 5C36 11 30 13 24 11Z" fill="#7be05a" stroke="#2a2c5e" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(24 48) scale(1 .88) translate(-24 -46)"><g transform="translate(24 24) scale(.9) translate(-24 -24)"><path d="M24 4L28 13L36 19L42 29L42 37L36 43L12 43L6 37L6 29L12 19L20 13Z" fill="#3fd9b6" stroke="#2a2c5e" stroke-width="6.4" stroke-linejoin="round"/><path d="M24 4L28 13L22 29Z" fill="#6de2c7" stroke="#6de2c7" stroke-width=".6"/><path d="M28 13L36 19L22 29Z" fill="#54ddbe" stroke="#54ddbe" stroke-width=".6"/><path d="M36 19L42 29L22 29Z" fill="#41ceb4" stroke="#41ceb4" stroke-width=".6"/><path d="M42 29L42 37L22 29Z" fill="#44bfb1" stroke="#44bfb1" stroke-width=".6"/><path d="M42 37L36 43L22 29Z" fill="#45b7b0" stroke="#45b7b0" stroke-width=".6"/><path d="M36 43L12 43L22 29Z" fill="#45b8b0" stroke="#45b8b0" stroke-width=".6"/><path d="M12 43L6 37L22 29Z" fill="#40d5b5" stroke="#40d5b5" stroke-width=".6"/><path d="M6 37L6 29L22 29Z" fill="#54ddbe" stroke="#54ddbe" stroke-width=".6"/><path d="M6 29L12 19L22 29Z" fill="#73e3ca" stroke="#73e3ca" stroke-width=".6"/><path d="M12 19L20 13L22 29Z" fill="#7ee6ce" stroke="#7ee6ce" stroke-width=".6"/><path d="M20 13L24 4L22 29Z" fill="#75e4ca" stroke="#75e4ca" stroke-width=".6"/><circle cx="18" cy="31" r="2.8" fill="#2a2c5e"/><circle cx="30" cy="31" r="2.8" fill="#2a2c5e"/><circle cx="17.2" cy="30" r="1.0639999999999998" fill="#fff"/><circle cx="29.2" cy="30" r="1.0639999999999998" fill="#fff"/><path d="M21 35.5Q24 38.5 27 35.5" fill="none" stroke="#2a2c5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="35" r="2.4" fill="#ff8fae" opacity=".8"/><circle cx="34.5" cy="35" r="2.4" fill="#ff8fae" opacity=".8"/></g></g></svg></div><p role="status">말랑말랑 불러오는 중…</p><button type="button" class="jelly sun big" id="boot-retry" hidden><span>다시 해 보기</span></button></div>
+<noscript><style>#boot p{display:none}</style><div class="boot-note">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요.</div></noscript>
+<script>
+// 게임 코드가 아예 실행되지 못했을 때를 위한 안내. 그래서 모듈이 아닌 보통 스크립트로 둔다.
+(function () {
+  var boot = document.getElementById('boot');
+  var text = boot.querySelector('p');
+  var button = document.getElementById('boot-retry');
+  var SLOW = 15000;
+  function say(message) {
+    if (!boot.isConnected || boot.classList.contains('done')) return;
+    if (message) text.textContent = message;
+    button.hidden = false;
+  }
+  button.onclick = function () {
+    location.reload();
+  };
+  if (location.protocol === 'file:') {
+    say('이 파일은 바로 열 수 없어요. README의 안내대로 작은 서버를 켠 뒤 열어 주세요.');
+  } else if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+    say('브라우저가 오래됐어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.');
+  }
+  addEventListener(
+    'error',
+    function (e) {
+      if (e.target && e.target.tagName === 'SCRIPT') say('앗, 불러오지 못했어. 인터넷을 확인하고 다시 해 보자!');
+      else if (e.message && !window.__game) say('앗, 문이 안 열려! 다시 해 볼까?');
+    },
+    true
+  );
+  // main.js가 스스로 알린 실패에도 다시 하기 버튼을 붙인다
+  new MutationObserver(function () {
+    if (!/불러오는 중/.test(text.textContent)) button.hidden = false;
+  }).observe(text, { childList: true });
+  setTimeout(function () {
+    if (!window.__game) say(/불러오는 중/.test(text.textContent) ? '조금 오래 걸리네… 조금만 더 기다려 줘!' : '');
+  }, SLOW);
+})();
+</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

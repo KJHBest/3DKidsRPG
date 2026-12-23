@@ -73,16 +73,22 @@ export default {
 
 ### 넓은 월드 성능
 - `def.cull: 숫자(m)`를 켜면 청크로 병합된 정적 지오메트리가 그 거리 밖에서 숨는다(안개 far보다 크게, 보통 170~220). 멀리서도 보여야 하는 랜드마크·원경은 `add/prop/terrain`에 `{far:true}`.
-- `scatter`는 기본 130m(`def.cullProps`, 개별 `{far}`)에서, 키트 엔티티는 130m(`def.cullEntity`)에서 자동으로 숨고 계산도 쉰다. 직접 만든 엔티티는 `cull = true`, `g`(Group), `pos`(Vector3)를 주면 똑같이 숨는다. 제자리 장식은 `b.object(obj, fn, {cull:120})`.
+- `scatter`는 기본 130m(`def.cullProps`, 개별 `{far}`)에서, 키트 엔티티는 130m(`def.cullEntity`)에서 자동으로 숨고 계산도 쉰다. 직접 만든 엔티티를 `b.entity(e)`로 넣을 때는 `cull: true`, `g`(Group), `pos`(Vector3)를 주면 똑같이 숨는다(`cull`을 안 적으면 늘 움직인다). 제자리 장식은 `b.object(obj, fn, {cull:120})`.
 - 어디에 서 있든 예산(드로우콜 260, 삼각형 350k)을 지킨다. 월드 생성 시간은 헤드리스에서 3초 이하.
 - `def.map: {x0,z0,x1,z1,top}`: 지도 화면에 찍을 범위(top보다 높은 것은 잘라 낸다). 실제 땅과 떠 있는 나무·구름 덮개가 지도를 가리지 않게 정한다.
 
 ### 구역 · 할 일 · 표시 (공용 API)
 - `b.zone({id,name,x,z,r,icon?,color?})`: 처음 들어가면 이름이 뜨고 지도에 열린다.
 - `b.quest({id,title,need,reward,icon?})` → `level.progress(id, n=1)`. 키트의 모든 놀이·기구는 `quest:'id'` 옵션을 받아 끝날 때 스스로 진행시킨다. 전부 끝내면 `save.world(id).perfect`와 월드 한정 꾸미기를 준다.
+  이미 끝낸 할 일은 완료된 채 시작한다 → 진행을 막는 문은 할 일 완료가 아니라 `link`/`onDone`에 건다. 중간 숫자는 저장하지 않는다.
+- `b.zone`에 `y, dy`를 주면 높이가 다른 층을 구별한다(기본 위아래 14m).
+- `b.checkpoint({x,z, r?=9, dy?=4, yaw?, name?})`: 달려 지나가기만 해도 켜진다. 이름을 안 주면 그 구역 이름. 부활·순간이동 자리(`spot`)는 깃발이 아니라 **처음 안전하게 선 자리**라 최대 `r`만큼 떨어질 수 있다. 낭떠러지 옆이면 `r`을 줄인다.
+- `b.terrain`의 `color(x, y, z, slope, r)`는 삼각형마다 한 번 불린다. **길 경계를 `seg`의 배수 자리에 맞추면 반듯하고, 어긋나면 톱니 모양**이 된다.
+- 그 밖에 월드에서 쓸 만한 것: `game.giveCoins(n)`, `game.busy`(연출·완료 화면 중), `game.playing`(하고 있는 미니게임), `game.after(초, fn)`, `player.toCheckpoint()`, `level.signal(id, game)`.
+- 길잡이: 오래 헤매면 `def.route`를 따라 다음 갈 곳을 알려 준다. 그래서 `route`는 봇뿐 아니라 아이에게도 쓰인다. 지금 가리키는 자리는 `game.guideTarget`으로 읽는다(지도의 화살표).
 - 엔티티에 `mark = {icon,label}`과 `pos`가 있으면 미니맵·지도에 표시된다. icon: ride, car, game, flag, goal, npc, baby, star.
 - 탑승: `player.mount(m)` / `player.unmount(v)`, 운전: `player.drive(v)` / `player.dismount()` (`src/player/Player.js` 주석).
-- UI 훅: `setQuests(list)`, `questProgress(q)`, `setRide({label,kind:'ride'|'vehicle',canExit}|null)`, `zone(z, first)`, `openWorldMap()`, `worldPerfect(def)`, `gotItem(key)`. 지도 데이터는 `game.getMap()`, 순간이동은 `game.warpTo(checkpoint)`.
+- UI 훅: `setQuests(list)`, `questProgress(q)`, `setRide({label,kind:'ride'|'vehicle',canExit}|null)`, `zone(z, first)`, `game({title,icon?,time?,score?,need?})`(미니게임 판. 끝: `game({result:'win'|'lose', msg})`, 그만둠: `game(null,'quit')`), `openWorldMap()`, `worldPerfect(def)`, `gotItem(key)`. 지도 데이터는 `game.getMap()`, 순간이동은 `game.warpTo(checkpoint)`.
 - 효과음 이름(`game.audio.sfx`): 기존 41종 + zone, quest, tick, warp, ride_start, ride_end, whoosh, clack(레일), cannon, honk, engine, firework, bell, drum, note(`{n:0..14}` 음계), whistle, pop, squeak, rustle, crate, goal, baby, spin, splash_big, win, lose.
 
 ## 아트 디렉션 — "로우폴리지만 환상적인"
@@ -95,4 +101,6 @@ export default {
 
 ## 검증 도구
 - `node tools/shot.mjs <world> <출력접두어> '<JSON 배열>'` : 스크린샷(JPG). `at`(플레이어 순간이동)+`yaw/pitch/dist`, 또는 `cam/look`(자유 카메라). 반드시 플레이어 시점과 조감 모두 확인. 같이 돌리는 사람이 많으므로 한 번에 여러 장을 한 배열로.
-- `node tools/route.mjs <world>` : 봇이 실제 물리로 시작→포털까지 주행. `PASS`가 나와야 한다. 봇은 막히면 알아서 2단 점프한다.
+- `node tools/route.mjs <world>` : 봇이 실제 물리로 시작→포털까지 주행. `PASS`가 나와야 한다. 봇은 막히면 알아서 2단 점프한다. 기구는 `mount: true`, 탈것은 `drive: true`(자세히는 RIDES.md 6).
+- `node tools/audit.mjs <world>` : 넓이·종류·할 일·코인 수, 만질 것이 없는 빈자리, 여러 자리의 드로우콜·삼각형을 기준과 견준다.
+- 진짜 화면(제목·지도·축하·미니게임 결과)은 `?test` 없이 열어 본다. `?test`에서는 커튼과 축하 화면을 건너뛴다.

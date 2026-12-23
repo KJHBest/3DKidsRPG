@@ -8,15 +8,28 @@ export class Sky {
     const s = theme.sky;
     this.group = new THREE.Group();
     this.uniforms = {
-      uTime: U.uTime, uSunDir: U.uSunDir, uSunColor: U.uSunColor,
-      uTop: { value: new THREE.Color(s.top) }, uMid: { value: new THREE.Color(s.mid) }, uBot: { value: new THREE.Color(s.bottom) },
-      uStars: { value: s.stars ?? 0 }, uAurora: { value: s.aurora ?? 0 }, uSunSize: { value: s.sunSize ?? 1 },
-      uAur1: { value: new THREE.Color(s.aurora1 ?? 0x4dffc3) }, uAur2: { value: new THREE.Color(s.aurora2 ?? 0xa06bff) },
+      uTime: U.uTime,
+      uSunDir: U.uSunDir,
+      uSunColor: U.uSunColor,
+      uTop: { value: new THREE.Color(s.top) },
+      uMid: { value: new THREE.Color(s.mid) },
+      uBot: { value: new THREE.Color(s.bottom) },
+      uStars: { value: s.stars ?? 0 },
+      uAurora: { value: s.aurora ?? 0 },
+      uSunSize: { value: s.sunSize ?? 1 },
+      uAur1: { value: new THREE.Color(s.aurora1 ?? 0x4dffc3) },
+      uAur2: { value: new THREE.Color(s.aurora2 ?? 0xa06bff) },
     };
-    const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(400, 5), new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: this.uniforms,
-      vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.); gl_Position = p; }',
-      fragmentShader: /* glsl */`
+    const dome = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(400, 5),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        depthTest: false,
+        uniforms: this.uniforms,
+        vertexShader:
+          'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.); gl_Position = p; }',
+        fragmentShader: /* glsl */ `
         varying vec3 vD; uniform float uTime, uStars, uAurora, uSunSize; uniform vec3 uTop, uMid, uBot, uSunDir, uSunColor, uAur1, uAur2;
         float h(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
         float h1(float p){ return fract(sin(p*91.7)*4375.5); }
@@ -36,24 +49,42 @@ export class Sky {
             c += mix(uAur1, uAur2, clamp(y*1.8,0.,1.)) * a * uAurora * smoothstep(.02,.18,y) * .75; }
           gl_FragColor = vec4(c, 1.);
         }`,
-    }));
-    dome.renderOrder = -10; dome.frustumCulled = false;
+      }),
+    );
+    dome.renderOrder = -10;
+    dome.frustumCulled = false;
     this.group.add(dome);
     // 구름
     this.clouds = [];
     const cl = theme.clouds ?? { count: 14 };
     const R = rng(cl.seed ?? 5);
     for (let i = 0; i < (cl.count ?? 14); i++) {
-      const a = R() * 6.28, r = R.range(cl.rMin ?? 90, cl.rMax ?? 210), sc = R.range(3, 8) * (cl.size ?? 1);
-      const m = new THREE.Mesh(cloud({ s: sc, seed: i + 1, color: cl.color ?? 0xffffff, bottom: cl.bottom ?? 0xd6e6ff }), getMat('cloud'));
+      const a = R() * 6.28,
+        r = R.range(cl.rMin ?? 90, cl.rMax ?? 210),
+        sc = R.range(3, 8) * (cl.size ?? 1);
+      const m = new THREE.Mesh(
+        cloud({ s: sc, seed: i + 1, color: cl.color ?? 0xffffff, bottom: cl.bottom ?? 0xd6e6ff }),
+        getMat('cloud'),
+      );
       m.position.set(Math.cos(a) * r, R.range(cl.yMin ?? 38, cl.yMax ?? 80), Math.sin(a) * r);
-      m.rotation.y = R() * 6.28; m.userData.speed = R.range(0.3, 1);
-      this.clouds.push(m); this.group.add(m);
+      m.rotation.y = R() * 6.28;
+      m.userData.speed = R.range(0.3, 1);
+      this.clouds.push(m);
+      this.group.add(m);
     }
   }
   update(dt, camPos) {
-    this.group.position.x = camPos.x * 0.85; this.group.position.z = camPos.z * 0.85; // 약한 시차
-    for (const c of this.clouds) { c.position.x += dt * c.userData.speed; if (c.position.x > 220) c.position.x = -220; }
+    this.group.position.x = camPos.x * 0.85;
+    this.group.position.z = camPos.z * 0.85; // 약한 시차
+    for (const c of this.clouds) {
+      c.position.x += dt * c.userData.speed;
+      if (c.position.x > 220) c.position.x = -220;
+    }
   }
-  dispose() { this.group.traverse((o) => { o.geometry?.dispose(); if (o.material?.isShaderMaterial) o.material.dispose(); }); }
+  dispose() {
+    this.group.traverse((o) => {
+      o.geometry?.dispose();
+      if (o.material?.isShaderMaterial) o.material.dispose();
+    });
+  }
 }

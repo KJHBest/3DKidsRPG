@@ -14,9 +14,36 @@ export const U = {
   uRim: { value: 0.35 },
   uWind: { value: 0.35 },
   uPlayer: { value: new THREE.Vector3(0, -999, 0) },
+  /** 시야를 가리는 물체 비우기: (세기 0/1, 원통 반지름, 슬라임 쪽에서 남겨 둘 길이) */
+  uFade: { value: new THREE.Vector3(0, 1.2, 1.7) },
+  /** 1이면 액체를 단순하게 그린다(저사양) */
+  uCheap: { value: 0 },
 };
 
-export const FOG_PARS = /* glsl */`
+/**
+ * 카메라와 슬라임 사이 원통 안에 있는 조각을 점무늬로 버린다. 투명 정렬 문제가 없고 모든 재질에 똑같이 듣는다.
+ * 그림자는 따로 있는 깊이 재질로 그리므로 영향을 받지 않는다. 발아래 땅(위를 보는 면 + 시선보다 아래)은 남긴다.
+ */
+const FADE_PARS = /* glsl */ `
+uniform vec3 uFade; uniform vec3 uPlayer;
+float bayer2(vec2 a) { a = floor(a); return fract(a.x * .5 + a.y * a.y * .75); }
+float seeThrough(vec3 wpos, vec3 face) {
+  vec3 axis = uPlayer - cameraPosition; float len = length(axis); axis /= max(len, 1e-3);
+  vec3 d = wpos - cameraPosition; float along = dot(d, axis);
+  vec3 off = d - axis * along; float gap = length(off);
+  float ground = step(.72, abs(face.y)) * step(.35, -off.y);
+  float inside = 1. - smoothstep(uFade.y * .7, uFade.y, gap);
+  float span = smoothstep(0., .4, along) * (1. - smoothstep(len - uFade.z - .8, len - uFade.z, along));
+  return inside * span * uFade.x * (1. - ground);
+}`;
+const FADE_MAIN = /* glsl */ `
+{
+  vec3 fadeN = cross(dFdx(vWPos), dFdy(vWPos));
+  float see = seeThrough(vWPos, fadeN / max(length(fadeN), 1e-6));
+  if (see > 0. && bayer2(gl_FragCoord.xy * .5) * .25 + bayer2(gl_FragCoord.xy) < see * .93) discard;
+}`;
+
+export const FOG_PARS = /* glsl */ `
 uniform vec3 uFogColor; uniform vec3 uFogGlow; uniform vec2 uFogRange; uniform vec3 uFogHeight; uniform vec3 uSunDir;
 vec3 applyWorldFog(vec3 col, vec3 wpos) {
   vec3 dv = wpos - cameraPosition; float dist = length(dv); vec3 dir = dv / max(dist, 1e-4);
@@ -29,19 +56,29 @@ vec3 applyWorldFog(vec3 col, vec3 wpos) {
 
 /** three 기본 머티리얼에 월드 안개 + 림 + (선택)바람/코인회전을 주입 */
 export function patch(mat, o = {}) {
-  const { rim = 1, sway = false, spin = false, grass = false } = o;
+  const { rim = 1, sway = false, spin = false, grass = false, fade = true } = o;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     if (mat.userData.uniforms) Object.assign(sh.uniforms, mat.userData.uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>
+      .replace(
+        '#include <common>',
+        `#include <common>
         varying vec3 vWPos; uniform float uTime; uniform float uWind; uniform vec3 uPlayer;
-        ${sway ? 'attribute float aSway;' : ''}`)
-      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-        ${spin ? `float sa = uTime * 2.6 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .35; mat2 sr = mat2(cos(sa), -sin(sa), sin(sa), cos(sa)); objectNormal.xz = sr * objectNormal.xz;` : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${sway ? 'attribute float aSway;' : ''}`,
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        ${spin ? `float sa = uTime * 2.6 + instanceMatrix[3].x * .35 + instanceMatrix[3].z * .35; mat2 sr = mat2(cos(sa), -sin(sa), sin(sa), cos(sa)); objectNormal.xz = sr * objectNormal.xz;` : ''}`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
         ${spin ? 'transformed.xz = sr * transformed.xz; transformed.y += sin(uTime * 2.2 + instanceMatrix[3].x + instanceMatrix[3].z) * .12;' : ''}
-        ${sway || grass ? `
+        ${
+          sway || grass
+            ? `
           vec4 wp0 = vec4(transformed, 1.0);
           #ifdef USE_INSTANCING
             wp0 = instanceMatrix * wp0;
@@ -54,27 +91,49 @@ export function patch(mat, o = {}) {
           #ifdef USE_INSTANCING
             off = (inverse(mat3(instanceMatrix)) * vec3(off.x, 0.0, off.y)).xz;
           #endif
-          transformed.xz += off;` : ''}`)
-      .replace('#include <fog_vertex>', `
+          transformed.xz += off;`
+            : ''
+        }`,
+      )
+      .replace(
+        '#include <fog_vertex>',
+        `
         vec4 wpF = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
           wpF = instanceMatrix * wpF;
         #endif
-        vWPos = (modelMatrix * wpF).xyz;`);
+        vWPos = (modelMatrix * wpF).xyz;`,
+      );
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vWPos; uniform float uTime; uniform vec3 uRimColor; uniform vec3 uSunColor; uniform float uRim; ${FOG_PARS}`)
-      .replace('#include <normal_fragment_begin>', grass ? 'vec3 normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nonPerturbedNormal = normal;' : '#include <normal_fragment_begin>')
-      .replace('#include <opaque_fragment>', `
-        ${rim ? `{ vec3 nW = inverseTransformDirection(normal, viewMatrix); vec3 vW = normalize(cameraPosition - vWPos);
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vWPos; uniform float uTime; uniform vec3 uRimColor; uniform vec3 uSunColor; uniform float uRim; ${FOG_PARS} ${fade ? FADE_PARS : ''}`,
+      )
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment> ${fade ? FADE_MAIN : ''}`)
+      .replace(
+        '#include <normal_fragment_begin>',
+        grass
+          ? 'vec3 normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nonPerturbedNormal = normal;'
+          : '#include <normal_fragment_begin>',
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+        ${
+          rim
+            ? `{ vec3 nW = inverseTransformDirection(normal, viewMatrix); vec3 vW = normalize(cameraPosition - vWPos);
           float fr = pow(1.0 - clamp(dot(nW, vW), 0.0, 1.0), 3.0);
-          outgoingLight += uRimColor * diffuseColor.rgb * fr * uRim * ${rim.toFixed(2)} * (0.45 + 0.55 * clamp(dot(nW, uSunDir) * .5 + .5, 0., 1.)) * 2.0; }` : ''}
+          outgoingLight += uRimColor * diffuseColor.rgb * fr * uRim * ${rim.toFixed(2)} * (0.45 + 0.55 * clamp(dot(nW, uSunDir) * .5 + .5, 0., 1.)) * 2.0; }`
+            : ''
+        }
         ${o.fragment ?? ''}
-        #include <opaque_fragment>`)
+        #include <opaque_fragment>`,
+      )
       .replace('#include <fog_fragment>', o.fog ?? 'gl_FragColor.rgb = applyWorldFog(gl_FragColor.rgb, vWPos);');
     o.onShader?.(sh);
   };
-  mat.customProgramCacheKey = () => JSON.stringify([rim, sway, spin, grass, o.key ?? '', o.fragment ?? '']);
+  mat.customProgramCacheKey = () => JSON.stringify([rim, sway, spin, grass, fade, o.key ?? '', o.fragment ?? '']);
   mat.fog = false;
   return mat;
 }
@@ -83,26 +142,69 @@ const L = (p) => new THREE.MeshLambertMaterial({ vertexColors: true, ...p });
 const cache = {};
 /** 재질 키 → 공유 머티리얼 (dispose 금지) */
 export function getMat(key) {
-  return (cache[key] ??= {
-    std: () => patch(L()),
-    foliage: () => patch(L({ side: THREE.DoubleSide }), { sway: true, rim: 1.2 }),
-    grass: () => patch(L({ side: THREE.DoubleSide }), { grass: true, rim: 0 }),
-    coin: () => patch(L({ emissive: 0xffa51e, emissiveIntensity: 0.32 }), { spin: true, rim: 1.6 }),
-    // 자체발광: 버텍스 컬러를 그대로 HDR로 출력 → 블룸
-    glow: () => patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.45, 1.45, 1.45) }), { rim: 0 }),
-    softglow: () => patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.15, 1.15, 1.15) }), { rim: 0 }),
-    // 구름: 거리 안개 대신 아래쪽만 하늘색으로 살짝 섞인다
-    cloud: () => patch(new THREE.MeshBasicMaterial({ vertexColors: true }), { rim: 0, key: 'cloud', fog: 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, 0.22) + uSunColor * pow(max(dot(normalize(vWPos - cameraPosition), uSunDir), 0.0), 5.0) * 0.25;' }),
-    ice: () => patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.82, emissive: 0x1f86e0, emissiveIntensity: 0.28, flatShading: true }), { rim: 2.4 }),
-    glass: () => patch(L({ transparent: true, opacity: 0.55, depthWrite: false }), { rim: 2 }),
-  }[key]?.() ?? (() => { throw new Error('unknown material: ' + key); })());
+  return (cache[key] ??=
+    {
+      std: () => patch(L()),
+      foliage: () => patch(L({ side: THREE.DoubleSide }), { sway: true, rim: 1.2 }),
+      grass: () => patch(L({ side: THREE.DoubleSide }), { grass: true, rim: 0, fade: false }),
+      coin: () => patch(L({ emissive: 0xffa51e, emissiveIntensity: 0.32 }), { spin: true, rim: 1.6, fade: false }),
+      // 자체발광: 버텍스 컬러를 그대로 HDR로 출력 → 블룸
+      glow: () =>
+        patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.45, 1.45, 1.45) }), {
+          rim: 0,
+        }),
+      softglow: () =>
+        patch(new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.15, 1.15, 1.15) }), {
+          rim: 0,
+        }),
+      // 이미 찾은 별조각: 속이 비치는 유령
+      ghost: () =>
+        patch(
+          new THREE.MeshBasicMaterial({
+            vertexColors: true,
+            color: new THREE.Color(0.75, 0.9, 1.15),
+            transparent: true,
+            opacity: 0.34,
+            depthWrite: false,
+          }),
+          { rim: 0 },
+        ),
+      // 구름: 거리 안개 대신 아래쪽만 하늘색으로 살짝 섞인다
+      cloud: () =>
+        patch(new THREE.MeshBasicMaterial({ vertexColors: true }), {
+          rim: 0,
+          key: 'cloud',
+          fog: 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, 0.22) + uSunColor * pow(max(dot(normalize(vWPos - cameraPosition), uSunDir), 0.0), 5.0) * 0.25;',
+        }),
+      ice: () =>
+        patch(
+          new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.15,
+            metalness: 0,
+            transparent: true,
+            opacity: 0.82,
+            emissive: 0x1f86e0,
+            emissiveIntensity: 0.28,
+            flatShading: true,
+          }),
+          { rim: 2.4 },
+        ),
+      glass: () => patch(L({ transparent: true, opacity: 0.55, depthWrite: false }), { rim: 2 }),
+    }[key]?.() ??
+    (() => {
+      throw new Error('unknown material: ' + key);
+    })());
 }
 
 /** 불꽃: 아래 노랑 → 주황 → 끝 붉은 반투명. geometry는 y 0..1 원뿔, 인스턴싱 가능. uK로 세기 조절 */
 export function makeFlame() {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, uK: { value: 1 } },
-    vertexShader: /* glsl */`
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: { ...U, uK: { value: 1 } },
+    vertexShader: /* glsl */ `
       varying float vY; varying vec3 vWPos; varying vec3 vN; uniform float uTime; uniform float uK;
       void main() {
         vec3 p = position; vec4 o = vec4(0., 0., 0., 1.);
@@ -118,7 +220,7 @@ export function makeFlame() {
         #endif
         w = modelMatrix * w; vWPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
       }`,
-    fragmentShader: /* glsl */`
+    fragmentShader: /* glsl */ `
       varying float vY; varying vec3 vWPos; uniform float uTime; uniform float uK; ${FOG_PARS}
       void main() {
         vec3 n = normalize(cross(dFdx(vWPos), dFdy(vWPos))); vec3 v = normalize(cameraPosition - vWPos); float f = abs(dot(n, v));
@@ -134,7 +236,8 @@ export function makeFlame() {
 export function makeLiquid(type, o = {}) {
   const lava = type === 'lava';
   return new THREE.ShaderMaterial({
-    transparent: !lava, depthWrite: lava,
+    transparent: !lava,
+    depthWrite: lava,
     uniforms: {
       ...U,
       uShallow: { value: new THREE.Color(o.shallow ?? (lava ? 0xd8822a : 0x6ff0e6)) },
@@ -145,7 +248,7 @@ export function makeLiquid(type, o = {}) {
       uOpacity: { value: o.opacity ?? 0.86 },
       uSky: { value: new THREE.Color(o.sky ?? 0xcdefff) },
     },
-    vertexShader: /* glsl */`
+    vertexShader: /* glsl */ `
       attribute float aDepth; varying vec3 vWPos; varying float vDepth; varying float vH;
       uniform float uTime; uniform float uWave;
       void main() {
@@ -154,11 +257,13 @@ export function makeLiquid(type, o = {}) {
         w.y += h * uWave * smoothstep(0.0, 1.0, aDepth); vH = h; vDepth = aDepth; vWPos = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
-    fragmentShader: /* glsl */`
+    fragmentShader: /* glsl */ `
       varying vec3 vWPos; varying float vDepth; varying float vH;
-      uniform float uTime; uniform vec3 uShallow, uDeep, uFoam, uSky, uSunColor; uniform vec2 uFlow; uniform float uOpacity;
+      uniform float uTime; uniform vec3 uShallow, uDeep, uFoam, uSky, uSunColor; uniform vec2 uFlow; uniform float uOpacity; uniform float uCheap;
       ${FOG_PARS}
       vec2 h2(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+      // 저사양: 9칸을 뒤지는 대신 사인 물결 두 장으로 비슷한 무늬를 낸다. 반환 의미는 voro와 같다(가까움, 경계까지)
+      vec2 waves(vec2 x) { float a = sin(x.x * 3.1 + sin(x.y * 2.3 + uTime * .7)), b = sin(x.y * 2.9 + sin(x.x * 2.6 - uTime * .6)); float k = abs(a + b) * .5; return vec2(.35 + .3 * k, k * .62); }
       vec2 voro(vec2 x) { vec2 n = floor(x), f = fract(x); float a = 8., b = 8.;
         for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)); vec2 o = h2(n + g); o = .5 + .4 * sin(uTime * .8 + 6.2831 * o); float d = length(g + o - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
         return vec2(a, b - a); }
@@ -166,12 +271,15 @@ export function makeLiquid(type, o = {}) {
         vec3 n = normalize(cross(dFdx(vWPos), dFdy(vWPos))); if (n.y < 0.) n = -n;
         vec3 v = normalize(cameraPosition - vWPos);
         float fr = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-        vec2 vo = voro(vWPos.xz * .42 + uFlow * uTime);
-        ${lava ? `
+        vec2 cell = vWPos.xz * .42 + uFlow * uTime; vec2 vo = uCheap > .5 ? waves(cell) : voro(cell);
+        ${
+          lava
+            ? `
           float crust = smoothstep(.02, .32, vo.y);
           vec3 col = mix(uShallow * 2.3, uDeep * 1.05, crust); col = mix(col, uDeep * .45, smoothstep(.35, .8, vo.y) * .7);
           col += uShallow * smoothstep(1.0, 0.0, vDepth) * 1.2;
-          float alpha = 1.0;` : `
+          float alpha = 1.0;`
+            : `
           vec3 col = mix(uShallow, uDeep, smoothstep(0.1, 3.2, vDepth));
           col *= .86 + .2 * clamp(dot(n, uSunDir), 0., 1.) + vH * .025;
           col += (1.0 - smoothstep(.0, .09, vo.y)) * .16 * uFoam;
@@ -179,7 +287,8 @@ export function makeLiquid(type, o = {}) {
           vec3 hv = normalize(v + uSunDir); col += uSunColor * pow(max(dot(n, hv), 0.), 90.) * 1.6;
           float edge = vDepth + sin(uTime * 1.4 + vWPos.x * .8 + vWPos.z * .6) * .08 + (vo.x - .5) * .22;
           float foam = max(smoothstep(.3, .2, edge), smoothstep(.07, .0, abs(edge - .62 - .1 * sin(uTime * .9))) * .45); col = mix(col, uFoam, foam * .8);
-          float alpha = mix(uOpacity * .78, uOpacity, smoothstep(0.0, 1.6, vDepth)); alpha = max(alpha, foam * .9);`}
+          float alpha = mix(uOpacity * .78, uOpacity, smoothstep(0.0, 1.6, vDepth)); alpha = max(alpha, foam * .9);`
+        }
         gl_FragColor = vec4(applyWorldFog(col, vWPos), alpha);
       }`,
   });
@@ -189,16 +298,58 @@ export function makeLiquid(type, o = {}) {
 let _glowTex;
 export function glowTexture() {
   if (_glowTex) return _glowTex;
-  const n = 64, d = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const r = Math.hypot(x - 31.5, y - 31.5) / 31.5, a = Math.max(0, 1 - r) ** 2.2 * 255, i = (y * n + x) * 4;
-    d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = a;
-  }
-  _glowTex = new THREE.DataTexture(d, n, n); _glowTex.magFilter = _glowTex.minFilter = THREE.LinearFilter; _glowTex.needsUpdate = true;
+  const n = 64,
+    d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const r = Math.hypot(x - 31.5, y - 31.5) / 31.5,
+        a = Math.max(0, 1 - r) ** 2.2 * 255,
+        i = (y * n + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = 255;
+      d[i + 3] = a;
+    }
+  _glowTex = new THREE.DataTexture(d, n, n);
+  _glowTex.magFilter = _glowTex.minFilter = THREE.LinearFilter;
+  _glowTex.needsUpdate = true;
   return _glowTex;
 }
 export function glowSprite(color, size = 2, opacity = 0.6) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  const s = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTexture(),
+      color,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+    }),
+  );
   s.scale.setScalar(size);
   return s;
+}
+
+/** 처음 쓰일 때 화면이 멈칫하지 않도록, 아직 씬에 없는 공용 재질까지 미리 컴파일하기 위한 작은 물체들 */
+let _warm;
+export function warmMeshes() {
+  if (_warm) return _warm;
+  const geo = new THREE.TetrahedronGeometry(0.01);
+  const n = geo.attributes.position.count;
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+  geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(n), 1));
+  const list = [];
+  for (const key of ['std', 'foliage', 'glow', 'softglow', 'ice', 'glass', 'ghost', 'cloud']) {
+    const m = new THREE.Mesh(geo, getMat(key));
+    m.castShadow = m.receiveShadow = key === 'std' || key === 'foliage';
+    list.push(m);
+  }
+  for (const key of ['std', 'foliage', 'grass', 'glow', 'softglow', 'ice', 'coin']) {
+    const m = new THREE.InstancedMesh(geo, getMat(key), 1);
+    m.setMatrixAt(0, new THREE.Matrix4());
+    m.receiveShadow = true;
+    list.push(m);
+  }
+  list.push(new THREE.Mesh(geo, makeFlame()), glowSprite(0xffffff, 0.01, 0.01));
+  for (const m of list) m.position.y = -500;
+  return (_warm = list);
 }

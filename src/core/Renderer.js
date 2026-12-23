@@ -1,20 +1,36 @@
 // 렌더러 + 후처리(블룸 → 톤매핑/컬러그레이딩/비네트). 품질 단계: low | medium | high
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, UnrealBloomPass, ShaderPass } from 'three-addons';
+import { U } from '../gfx/materials.js';
 
+/**
+ * pr: 픽셀 비율 상한, pixels: 총 픽셀 상한, shadow: 그림자맵 크기(0=끔), grass: 풀 양,
+ * view: 시야(숨김 거리·안개) 배율, cheap: 액체를 단순하게
+ */
 const Q = {
-  low: { pr: 1, bloom: false, shadow: 1024, msaa: 0, grass: 0.35 },
-  medium: { pr: 1.35, bloom: true, shadow: 1536, msaa: 2, grass: 0.7 },
-  high: { pr: 2, bloom: true, shadow: 2048, msaa: 4, grass: 1 },
+  low: { pr: 0.85, pixels: 0.8e6, bloom: false, shadow: 0, msaa: 0, grass: 0.3, view: 0.68, cheap: true },
+  medium: { pr: 1.35, pixels: 1.6e6, bloom: true, shadow: 1536, msaa: 2, grass: 0.7, view: 1, cheap: false },
+  high: { pr: 2, pixels: 3.5e6, bloom: true, shadow: 2048, msaa: 4, grass: 1, view: 1, cheap: false },
 };
+export const DOWN = { high: 'medium', medium: 'low' };
+export const UP = { low: 'medium', medium: 'high' };
+/** 기기만 보고 정하는 첫 품질 */
+export const deviceQuality = () => (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high');
+
 const FinalShader = {
   uniforms: {
-    tDiffuse: { value: null }, uExposure: { value: 1 }, uSat: { value: 1.0 }, uContrast: { value: 1.04 },
-    uLift: { value: new THREE.Color(0x000000) }, uGain: { value: new THREE.Color(0xffffff) }, uVig: { value: 0.28 },
-    uFlash: { value: new THREE.Color(0xffffff) }, uFlashA: { value: 0 },
+    tDiffuse: { value: null },
+    uExposure: { value: 1 },
+    uSat: { value: 1.0 },
+    uContrast: { value: 1.04 },
+    uLift: { value: new THREE.Color(0x000000) },
+    uGain: { value: new THREE.Color(0xffffff) },
+    uVig: { value: 0.28 },
+    uFlash: { value: new THREE.Color(0xffffff) },
+    uFlashA: { value: 0 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
     varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uExposure, uSat, uContrast, uVig, uFlashA; uniform vec3 uLift, uGain, uFlash;
     // 채도를 지키는 부드러운 숄더 톤매핑 (Khronos PBR Neutral 계열)
     vec3 tone(vec3 c){ float s = .58, p = max(c.r, max(c.g, c.b)); if (p < s) return c; float d = 1. - s; float np = 1. - d*d/(p + d - s); c *= np/p; float g = 1. - 1./(0.2*(p-np)+1.); return mix(c, vec3(np), g); }
@@ -33,50 +49,147 @@ const FinalShader = {
 };
 export class Renderer {
   constructor(canvas, quality = 'high') {
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+    this.gl = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      powerPreference: 'high-performance',
+      stencil: false,
+    });
     this.gl.shadowMap.enabled = true;
     this.gl.shadowMap.type = THREE.PCFShadowMap;
     this.gl.toneMapping = THREE.NoToneMapping;
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; // sRGB 인코딩은 FinalShader에서
-    this.camera = null; this.scene = null;
+    this.camera = null;
+    this.scene = null;
+    /** 품질이 바뀌면 불린다 (이미 만든 월드에도 새 품질을 적용하도록 Game이 넣는다) */
+    this.onQuality = null;
     this.setQuality(quality);
     addEventListener('resize', () => this.resize());
   }
-  get q() { return Q[this.quality]; }
-  setQuality(name) { this.quality = Q[name] ? name : 'high'; this._build(); }
+  get q() {
+    return Q[this.quality];
+  }
+  setQuality(name) {
+    this.quality = Q[name] ? name : 'high';
+    U.uCheap.value = this.q.cheap ? 1 : 0;
+    this._build();
+    this.onQuality?.(this.q);
+  }
+  /** 화면 크기에 맞는 픽셀 비율. 큰 모니터에서도 총 픽셀 수가 상한을 넘지 않는다 */
+  _ratio(w, h) {
+    return Math.min(devicePixelRatio || 1, this.q.pr, Math.sqrt(this.q.pixels / Math.max(1, w * h)));
+  }
+  _samples(w, h) {
+    const pr = this._ratio(w, h);
+    return w * h * pr * pr > 2e6 ? Math.min(2, this.q.msaa) : this.q.msaa;
+  }
   _build() {
     const q = this.q;
-    this.composer?.dispose?.(); this.bloom?.dispose?.(); this.final?.dispose?.();
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.msaa });
+    this.composer?.dispose?.();
+    this.bloom?.dispose?.();
+    this.final?.dispose?.();
+    this.samples = this._samples(innerWidth, innerHeight);
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.samples });
     this.composer = new EffectComposer(this.gl, rt);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
     this.bloom = null;
-    if (q.bloom) { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.7, 1.0); this.composer.addPass(this.bloom); }
+    if (q.bloom) {
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.7, 1.0);
+      this.composer.addPass(this.bloom);
+    }
     const old = this.final?.uniforms;
     this.final = new ShaderPass(FinalShader);
     if (old) for (const k in old) if (k !== 'tDiffuse') this.final.uniforms[k].value = old[k].value;
-    this.composer.addPass(this.final); if (this.bloom && this._bloom) { this.bloom.strength = this._bloom[0]; this.bloom.threshold = this._bloom[1]; }
+    this.composer.addPass(this.final);
+    this._applyBloom();
     this.resize();
   }
-  resize() {
-    const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, this.q.pr);
-    this.gl.setPixelRatio(pr); this.gl.setSize(w, h, false);
-    this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
-    if (this.camera) { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  _applyBloom() {
+    if (!this.bloom || !this._bloom) return;
+    this.bloom.strength = this._bloom[0];
+    this.bloom.threshold = this._bloom[1];
   }
-  setView(scene, camera) { this.scene = scene; this.camera = camera; this.renderPass.scene = scene; this.renderPass.camera = camera; this.resize(); }
+  resize() {
+    const w = innerWidth;
+    const h = innerHeight;
+    if (w < 1 || h < 1) return;
+    if (this._samples(w, h) !== this.samples) return this._build();
+    const pr = this._ratio(w, h);
+    this.gl.setPixelRatio(pr);
+    this.gl.setSize(w, h, false);
+    this.composer.setPixelRatio(pr);
+    this.composer.setSize(w, h);
+    if (this.camera) {
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+  setView(scene, camera) {
+    this.scene = scene;
+    this.camera = camera;
+    this.renderPass.scene = scene;
+    this.renderPass.camera = camera;
+    this.resize();
+  }
   /** grade: {exposure,saturation,contrast,lift,gain,vignette,bloom,bloomThreshold} */
   setGrade(g = {}) {
     const u = this.final.uniforms;
-    u.uExposure.value = g.exposure ?? 1; u.uSat.value = g.saturation ?? 1.0; u.uContrast.value = g.contrast ?? 1.04;
-    u.uLift.value = new THREE.Color(g.lift ?? 0x000000); u.uGain.value = new THREE.Color(g.gain ?? 0xffffff); u.uVig.value = g.vignette ?? 0.28;
+    u.uExposure.value = g.exposure ?? 1;
+    u.uSat.value = g.saturation ?? 1.0;
+    u.uContrast.value = g.contrast ?? 1.04;
+    u.uLift.value = new THREE.Color(g.lift ?? 0x000000);
+    u.uGain.value = new THREE.Color(g.gain ?? 0xffffff);
+    u.uVig.value = g.vignette ?? 0.28;
     this._bloom = [g.bloom ?? 0.32, g.bloomThreshold ?? 1.0];
-    if (this.bloom) { this.bloom.strength = this._bloom[0]; this.bloom.threshold = this._bloom[1]; }
+    this._applyBloom();
   }
-  flash(color, a) { this.final.uniforms.uFlash.value.set(color); this.final.uniforms.uFlashA.value = a; }
+  /**
+   * 커튼 뒤에서 할 일: 숨은 물체까지 셰이더를 미리 컴파일하고, 정점 데이터를 한 번 올려 둔다.
+   * 처음 보는 물체가 나올 때 멈칫하지 않게 한다. extra: 아직 씬에 없는 재질을 담은 물체 목록
+   */
+  async warmUp(scene, camera, extra = []) {
+    const g = new THREE.Group();
+    if (extra.length) g.add(...extra);
+    scene.add(g);
+    const seen = [];
+    let rt = null;
+    try {
+      if (this.gl.getContext().getExtension('KHR_parallel_shader_compile')) {
+        const limit = new Promise((ok) => setTimeout(ok, 5000));
+        await Promise.race([this.gl.compileAsync(scene, camera), limit]);
+      }
+      scene.traverse((o) => {
+        if (o.isLight) return;
+        seen.push([o, o.visible, o.frustumCulled]);
+        o.visible = true;
+        o.frustumCulled = false;
+      });
+      rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+      const prev = this.gl.getRenderTarget();
+      this.gl.setRenderTarget(rt);
+      this.gl.render(scene, camera);
+      this.gl.setRenderTarget(prev);
+    } catch (e) {
+      console.warn('미리 준비하기 실패(계속 진행):', e);
+    } finally {
+      for (const [o, visible, culled] of seen) {
+        o.visible = visible;
+        o.frustumCulled = culled;
+      }
+      rt?.dispose();
+      scene.remove(g);
+    }
+  }
+  flash(color, a) {
+    this.final.uniforms.uFlash.value.set(color);
+    this.final.uniforms.uFlashA.value = a;
+  }
   /** 섬광은 게임 시간으로 사그라든다 */
-  update(dt) { const f = this.final.uniforms.uFlashA; if (f.value > 0) f.value = Math.max(0, f.value - dt * 1.8); }
+  update(dt) {
+    const f = this.final.uniforms.uFlashA;
+    if (f.value > 0) f.value = Math.max(0, f.value - dt * 1.8);
+  }
   render(dt) {
     this.composer.render(dt);
   }

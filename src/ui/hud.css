@@ -1,0 +1,1322 @@
+/* 플레이 화면: HUD / 알림 / 말풍선 / 안내 / 터치 버튼.
+   자리: 왼쪽 위 = 나(하트·변신·할 일), 위 가운데 = 지금 벌어지는 일, 오른쪽 위 = 지도·버튼·코인, 아래 = 조작과 말풍선 */
+.hud {
+  --mm: 9rem; /* 미니맵 지름 */
+  --bt: max(50px, 3.2rem); /* 둥근 버튼 지름 */
+  position: absolute;
+  inset: 0;
+}
+.hud > * {
+  position: absolute;
+}
+.hud .jelly.round {
+  width: var(--bt);
+  height: var(--bt);
+}
+
+/* ── 왼쪽 위 ── */
+.hud-hearts {
+  left: var(--sl);
+  top: var(--st);
+  display: flex;
+  gap: 0.1rem;
+  font-size: 2.5rem;
+  filter: drop-shadow(0 0.16rem 0 rgba(42, 44, 94, 0.35));
+}
+.hud-hearts.low i {
+  animation: beat 0.6s infinite;
+}
+.hud-hearts i.gain,
+.hud-stars i.gain {
+  animation: gain 0.7s var(--boing);
+}
+.hud-hearts i.lost {
+  animation: lost 0.5s;
+}
+.hud-elem {
+  left: var(--sl);
+  top: calc(var(--st) + 3rem);
+  display: flex;
+  align-items: center;
+}
+.hud-elem i {
+  z-index: 1;
+  font-size: 3rem;
+}
+.hud-elem div {
+  margin-left: -1.2rem;
+  padding: 0.2rem 0.9rem 0.28rem 1.4rem;
+  background: var(--e, var(--cream));
+  border: 0.2rem solid var(--ink);
+  border-radius: 0.4rem 1.2rem 1.2rem 0.4rem;
+  line-height: 1.12;
+}
+.hud-elem b {
+  display: block;
+  font-size: 1.1rem;
+}
+.hud-elem .can {
+  display: flex;
+  gap: 0.2rem;
+  min-height: 1.3em;
+  align-items: center;
+  font-size: 1rem;
+}
+.hud-elem .can .ico {
+  font-size: 1.5rem;
+}
+[data-el='fire'] {
+  --e: #ffb58a;
+}
+[data-el='water'] {
+  --e: #a4d5ff;
+}
+[data-el='ice'] {
+  --e: #d3f5ff;
+}
+.hud-elem.pop i {
+  animation: gain 0.7s var(--boing);
+}
+.hud-quests {
+  left: var(--sl);
+  top: calc(var(--st) + 6.7rem);
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  max-width: min(17rem, 30vw);
+}
+.q-note {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.15rem 0.8rem 0.25rem 0.35rem;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  background: rgba(255, 249, 236, 0.86);
+  border: 0.16rem solid var(--ink);
+  border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
+}
+.q-note i {
+  font-size: 1.5rem;
+}
+.q-note b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.q-note em {
+  padding: 0 0.45rem 0.05rem;
+  background: var(--sun);
+  border-radius: 0.7rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.q-note.done {
+  padding-right: 3.3rem;
+  background: #d6f5dd;
+}
+.q-note .stamp {
+  position: absolute;
+  right: 0.1rem;
+  top: 50%;
+  margin-top: -1.4rem;
+  width: 2.8rem;
+  height: 2.8rem;
+}
+.q-note.bump {
+  animation: qbump 0.5s;
+}
+.q-note.in {
+  animation: qin 0.4s var(--boing);
+}
+.stamped .stamp {
+  animation: stamp 0.55s 0.15s cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+}
+.stamp {
+  transform: rotate(-12deg);
+}
+
+/* ── 위 가운데 ── */
+.hud-stars {
+  left: 50%;
+  top: calc(var(--st) - 0.1rem);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.25rem 0.9rem 0.3rem;
+  font-size: 2rem;
+  background: rgba(255, 249, 236, 0.86);
+  border: 0.2rem solid var(--ink);
+  border-radius: 1.5rem;
+  transition: opacity 0.2s;
+}
+.boss-on .hud-stars,
+.game-on .hud-stars {
+  opacity: 0;
+}
+.hud-mid {
+  left: 50%;
+  top: calc(var(--st) + 3.4rem);
+  transform: translateX(-50%);
+  width: min(30rem, 40vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+.boss-on .hud-mid,
+.game-on .hud-mid {
+  top: var(--st);
+}
+.zone-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.9rem 0.2rem 0.5rem;
+  font-size: 1.1rem;
+  color: #fff;
+  background: rgba(42, 44, 94, 0.72);
+  border-radius: 1rem;
+}
+.zone-chip .ico {
+  font-size: 1.5rem;
+}
+.zone-chip.in {
+  animation: pop 0.3s var(--boing);
+}
+
+.boss {
+  width: 100%;
+}
+.boss-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: -0.35rem;
+  color: #fff;
+  font-size: 1.25rem;
+  text-shadow:
+    0 0.12rem 0 var(--ink),
+    0 0 0.3rem var(--ink),
+    0 0 0.3rem var(--ink);
+}
+.boss-name .ico {
+  font-size: 2.4rem;
+}
+.boss-bar {
+  position: relative;
+  height: 1.7rem;
+  padding: 0.16rem;
+  background: #cfc9ea;
+  border: 0.22rem solid var(--ink);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.boss-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 0.7rem;
+  background: var(--coral);
+  box-shadow:
+    inset 0 -0.3rem 0 rgba(42, 44, 94, 0.2),
+    inset 0 0.2rem 0 rgba(255, 255, 255, 0.5);
+  transition: width 0.5s var(--boing);
+}
+.boss-bar span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+.boss.hit {
+  animation: shake 0.4s;
+}
+
+/* 미니게임 */
+.gp {
+  min-width: 15rem;
+  padding: 0.3rem 1rem 0.45rem;
+  text-align: center;
+  background: var(--cream);
+  border: 0.22rem solid var(--ink);
+  border-radius: 1.5rem 1.7rem 1.4rem 1.6rem;
+  box-shadow: 0 0.28rem 0 var(--ink);
+}
+.gp.in {
+  animation: pop 0.45s var(--boing);
+}
+.gp-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+.gp-top > i {
+  font-size: 2rem;
+}
+.gp-time {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  padding: 0 0.6rem 0.05rem 0.3rem;
+  font-size: 1.35rem;
+  background: var(--cloud);
+  border-radius: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.gp-time em {
+  min-width: 1.6em;
+}
+.gp-time.hurry {
+  color: #fff;
+  background: #e0406a;
+}
+.gp-time.tick {
+  animation: beat 0.35s;
+}
+.gp-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15rem;
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.gp-score small {
+  font-size: 1.1rem;
+  color: var(--ink-2);
+  margin-left: 0.3rem;
+}
+.gp-score.pop {
+  animation: coinpop 0.3s;
+}
+.gp-result {
+  left: 50%;
+  top: 32%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 2rem 0.8rem 1.2rem;
+  background: var(--sun);
+  border: 0.24rem solid var(--ink);
+  border-radius: 2rem 2.2rem 1.9rem 2.1rem;
+  box-shadow: 0 0.35rem 0 var(--ink);
+  white-space: nowrap;
+}
+.gp-result.lose {
+  background: #cfe3ff;
+}
+.gp-result.in {
+  animation: pop 0.5s var(--boing);
+}
+.gp-result i {
+  font-size: 4.4rem;
+}
+.gp-result h2 {
+  font-size: 2.4rem;
+  line-height: 1.1;
+}
+.gp-result p {
+  font-size: 1.2rem;
+}
+.gp-result small {
+  margin-left: 0.5rem;
+  font-size: 1.05rem;
+  opacity: 0.8;
+}
+
+/* 알림 한 칸 */
+.notices {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: max-content;
+  max-width: 88vw;
+}
+.hud-mid .notices {
+  position: static;
+  transform: none;
+  max-width: 100%;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: calc(1.15rem * var(--ts));
+  line-height: 1.25;
+}
+.notice p {
+  text-wrap: balance;
+}
+.notice.in {
+  animation: pop 0.35s var(--boing);
+}
+.notice.out {
+  opacity: 0;
+  transform: translateY(-0.7rem);
+  transition: 0.25s;
+}
+.notice.toast {
+  padding: 0.35rem 1.3rem 0.5rem;
+  text-align: center;
+  color: #fff;
+  background: var(--ink);
+  border: 0.2rem solid #fff;
+  border-radius: 1.5rem;
+}
+.notice.hint {
+  padding: 0.4rem 1.2rem 0.5rem 0.7rem;
+  background: var(--cream);
+  border: 0.2rem solid var(--ink);
+  border-radius: 1.4rem 1.6rem 1.3rem 1.5rem;
+  box-shadow: 0 0.25rem 0 var(--ink);
+}
+.pics {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 2.1rem;
+}
+.pics .to {
+  font-size: 1.2rem;
+}
+
+/* 이름 카드 */
+.world-title,
+.zone-card {
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.world-title i {
+  font-size: 6rem;
+}
+.world-title small,
+.zone-card small {
+  padding: 0.1rem 0.8rem 0.2rem;
+  font-size: 1.1rem;
+  background: var(--sun);
+  border: 0.18rem solid var(--ink);
+  border-radius: 1rem;
+  white-space: nowrap;
+}
+.world-title h2,
+.zone-card h2 {
+  --o: 0.2rem;
+  font-size: 3.4rem;
+  line-height: 1.15;
+  color: #fff;
+  white-space: nowrap;
+}
+.world-title p {
+  width: fit-content;
+  max-width: 88vw;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.9rem 0.3rem;
+  font-size: 1.1rem;
+  background: rgba(255, 249, 236, 0.94);
+  border-radius: 0.9rem;
+}
+.world-title p span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1.25rem;
+}
+.world-title p .ico {
+  font-size: 1.7rem;
+}
+.world-title.in {
+  animation: title 3.8s both;
+}
+.world-title.in i {
+  animation: gain 0.9s var(--boing);
+}
+.zone-card {
+  top: 24%;
+  gap: 0.7rem;
+}
+.zone-card.in {
+  animation: title 2.8s both;
+}
+.zone-card i {
+  font-size: 4.4rem;
+}
+.zone-card h2 {
+  font-size: 2.8rem;
+}
+.talk .world-title,
+.talk .zone-card {
+  top: 20%;
+}
+
+/* ── 오른쪽 위 ── */
+.hud-btns {
+  right: calc(var(--sr) + var(--mm) + 0.6rem);
+  top: var(--st);
+  display: flex;
+  gap: 0.5rem;
+}
+.hud-btns .b-map {
+  display: none;
+}
+.minimap {
+  right: var(--sr);
+  top: var(--st);
+  width: var(--mm);
+  height: var(--mm);
+  padding: 0;
+  border: 0.24rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow:
+    0 0 0 0.24rem var(--cream),
+    0 0.28rem 0 0.24rem var(--ink);
+  transition: transform 0.28s var(--boing);
+}
+.minimap:active {
+  transform: scale(0.95);
+}
+.minimap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.minimap kbd {
+  position: absolute;
+  left: -0.3rem;
+  bottom: -0.2rem;
+  min-width: 1.8rem;
+  height: 1.8rem;
+}
+.is-touch .minimap kbd {
+  display: none;
+}
+.mm-ico {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  font-size: 2.1rem;
+}
+.no-map .mm-ico {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+}
+.teach-map .minimap,
+.teach-map .b-map {
+  animation: teach 0.9s infinite;
+}
+.hud-count {
+  right: calc(var(--sr) + var(--mm) + 0.6rem);
+  top: calc(var(--st) + var(--bt) + 0.7rem);
+  display: grid;
+  gap: 0.3rem;
+}
+.hud-coin,
+.hud-score {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 6.4rem;
+  padding: 0.1rem 0.8rem 0.15rem 0.25rem;
+  font-size: 1.35rem;
+  background: rgba(255, 249, 236, 0.88);
+  border: 0.18rem solid var(--ink);
+  border-radius: 1.3rem;
+}
+.hud-count .ico {
+  font-size: 1.7rem;
+}
+.hud-count b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.hud-coin.pop .ico {
+  animation: coinpop 0.3s;
+}
+.combo,
+.plus {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  color: var(--sun);
+  font-size: 1.35rem;
+  opacity: 0;
+}
+.combo.on {
+  opacity: 1;
+}
+.combo.pop {
+  animation: combo 0.3s var(--boing);
+}
+.plus.go {
+  animation: plus 1.1s both;
+  color: #fff;
+}
+
+/* ── 아래 ── */
+.ride {
+  right: var(--sr);
+  bottom: var(--sb);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ride.in {
+  animation: pop 0.4s var(--boing);
+}
+.ride-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 1rem 0.25rem 0.5rem;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  background: rgba(255, 249, 236, 0.9);
+  border: 0.18rem solid var(--ink);
+  border-radius: 1.2rem;
+}
+.ride-label .ico {
+  font-size: 1.9rem;
+}
+.ride-exit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0.3rem 1rem 0.5rem 0.7rem;
+  font-size: 1.3rem;
+  background: var(--coral);
+  border: 0.22rem solid var(--ink);
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 -0.35rem 0 rgba(42, 44, 94, 0.17),
+    0 0.28rem 0 var(--ink);
+}
+.ride-exit:active {
+  transform: translateY(0.2rem);
+}
+.ride-exit .ico {
+  font-size: 2rem;
+}
+.is-touch .ride {
+  bottom: calc(var(--sb) + 8.3rem);
+}
+.is-touch .ride-exit kbd {
+  display: none;
+}
+.is-touch .ride[data-kind='ride'] {
+  right: calc(var(--sr) + 0.3rem);
+  bottom: calc(var(--sb) + 0.5rem);
+  flex-direction: column;
+  align-items: flex-end;
+}
+.is-touch .ride[data-kind='ride'] .ride-exit {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  width: 7rem;
+  height: 7rem;
+  padding: 0 0 0.4rem;
+  border-radius: 50%;
+}
+.is-touch .ride[data-kind='ride'] .ride-exit .ico {
+  font-size: 2.8rem;
+}
+.hurt {
+  inset: 0;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 1rem rgba(255, 90, 120, 0.75),
+    inset 0 0 0 1.7rem rgba(255, 90, 120, 0.35);
+}
+.hurt.go {
+  animation: hurt 0.5s;
+}
+
+/* 처음 조작 안내: 한 번에 하나 */
+.coach {
+  left: 50%;
+  bottom: calc(var(--sb) + 0.6rem);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 1.4rem 0.65rem 1rem;
+  font-size: 1.35rem;
+  white-space: nowrap;
+  background: var(--cream);
+  border: 0.22rem solid var(--ink);
+  border-radius: 1.6rem;
+  box-shadow: 0 0.3rem 0 var(--ink);
+  animation: pop 0.4s var(--boing);
+}
+.talk .coach {
+  bottom: calc(var(--sb) + 8.6rem);
+}
+.coach .keys {
+  min-width: 0;
+}
+.coach kbd {
+  min-width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.15rem;
+  animation: key 1.1s infinite;
+}
+.coach .ico {
+  font-size: 2.4rem;
+  animation: sway 1.3s infinite ease-in-out;
+}
+.coach.by-touch::after {
+  content: '';
+  position: absolute;
+  border: 0.7rem solid transparent;
+}
+.coach.by-touch[data-step='move'] {
+  max-width: 60vw;
+  left: var(--sl);
+  translate: none;
+  bottom: calc(var(--sb) + 10rem);
+}
+.coach.by-touch[data-step='jump'],
+.coach.by-touch[data-step='jump2'] {
+  left: auto;
+  right: var(--sr);
+  bottom: calc(var(--sb) + 8.8rem);
+  translate: none;
+}
+.coach.by-touch[data-step='attack'] {
+  left: auto;
+  right: calc(var(--sr) + 3.6rem);
+  bottom: calc(var(--sb) + 8.8rem);
+  translate: none;
+}
+.coach.by-touch[data-step='jump']::after,
+.coach.by-touch[data-step='jump2']::after,
+.coach.by-touch[data-step='attack']::after {
+  right: 3rem;
+  top: 100%;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+}
+.coach[data-step='map'] {
+  left: auto;
+  right: calc(var(--sr) + 0.4rem);
+  top: calc(var(--st) + var(--mm) + 1.4rem);
+  bottom: auto;
+  translate: none;
+}
+.coach[data-step='map']::after {
+  content: '';
+  position: absolute;
+  right: 3rem;
+  bottom: 100%;
+  border: 0.7rem solid transparent;
+  border-bottom-color: var(--ink);
+  border-top: 0;
+}
+
+/* ── 말풍선 ── */
+.speech {
+  left: 50%;
+  bottom: var(--sb);
+  transform: translateX(-50%);
+  display: block;
+  width: min(36rem, 58vw);
+  min-height: 5.4rem;
+  padding: 1.35rem 2.8rem 0.9rem 5.9rem;
+  text-align: left;
+  background: var(--cream);
+  border: 0.24rem solid var(--ink);
+  border-radius: 1.8rem 2rem 1.7rem 1.9rem;
+  box-shadow: 0 0.35rem 0 var(--ink);
+}
+.speech .face {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.3rem;
+  font-size: 4.7rem;
+}
+.speech .who {
+  position: absolute;
+  left: 5.4rem;
+  top: -1.05rem;
+  padding: 0.15rem 1rem 0.25rem;
+  font-size: 1.1rem;
+  background: var(--sun);
+  border: 0.2rem solid var(--ink);
+  border-radius: 1rem;
+}
+.speech p {
+  text-wrap: pretty;
+  font-size: calc(1.3rem * var(--ts));
+  line-height: 1.35;
+}
+.speech p s {
+  opacity: 0;
+}
+.speech .more {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  font-size: 1.6rem;
+  opacity: 0;
+}
+.speech.done:not(.last) .more {
+  opacity: 1;
+  animation: nudgex 0.8s infinite ease-in-out;
+}
+.speech.in {
+  animation: speech 0.45s var(--boing);
+}
+.is-touch .speech {
+  width: min(30rem, calc(100vw - 34rem));
+}
+
+/* ── 터치 조작 ── */
+.touch {
+  position: absolute;
+  inset: 0;
+}
+.stick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  height: 60%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.stick {
+  position: absolute;
+  left: calc(var(--sl) + 5.2rem);
+  bottom: calc(var(--sb) + 5rem);
+  width: 8.4rem;
+  height: 8.4rem;
+  margin: 0 0 -4.2rem -4.2rem;
+  border: 0.22rem solid rgba(42, 44, 94, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 249, 236, 0.32);
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.stick.live {
+  opacity: 1;
+  margin: -4.2rem 0 0 -4.2rem;
+  background: rgba(255, 249, 236, 0.5);
+}
+.stick svg {
+  display: block;
+  width: 100%;
+}
+.stick i {
+  position: absolute;
+  inset: 24%;
+  border: 0.2rem solid var(--ink);
+  border-radius: 50% 50% 48% 48%;
+  background: var(--mint);
+  box-shadow:
+    inset 0 -0.4rem 0 rgba(42, 44, 94, 0.18),
+    inset 0.5rem 0.45rem 0 -0.2rem rgba(255, 255, 255, 0.45);
+}
+.tbtn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0.24rem solid var(--ink);
+  border-radius: 50% 48% 52% 50% / 50% 52% 48% 50%;
+  background: var(--e, var(--cream));
+  box-shadow:
+    inset 0 -0.45rem 0 rgba(42, 44, 94, 0.17),
+    0 0.3rem 0 var(--ink);
+  touch-action: none !important;
+  opacity: 0.92;
+}
+.tbtn.down {
+  transform: translateY(0.25rem) scale(1.06, 0.92);
+  filter: brightness(1.1);
+}
+.tbtn.jump {
+  right: calc(var(--sr) + 0.3rem);
+  bottom: calc(var(--sb) + 0.5rem);
+  width: 7rem;
+  height: 7rem;
+  background: var(--mint);
+  font-size: 3.9rem;
+}
+.tbtn.atk {
+  right: calc(var(--sr) + 7.9rem);
+  bottom: calc(var(--sb) + 0.2rem);
+  width: 5.2rem;
+  height: 5.2rem;
+  font-size: 3.3rem;
+}
+.tbtn.atk.pop {
+  animation: gain 0.6s var(--boing);
+}
+.tbtn.teach {
+  opacity: 1;
+  animation: teach 0.9s infinite;
+}
+
+/* ── 휴대폰: 이름 카드나 결과가 뜬 동안은 둘레를 비운다 ── */
+.hud-quests,
+.hud-count {
+  transition: opacity 0.2s;
+}
+/* 미니게임 결과가 뜬 동안 놀이 방법 안내는 쉰다 */
+.hud:has(.gp-result:not([hidden])) .notices {
+  opacity: 0;
+}
+@media (max-height: 460px), (max-width: 520px) {
+  .hud:has(.notice) .combo {
+    opacity: 0;
+  }
+  .hud:has(.world-title:not([hidden]), .zone-card:not([hidden]), .gp-result:not([hidden]))
+    :is(.hud-quests, .hud-count),
+  .hud:has(.coach[data-step='move']:not([hidden])) .hud-quests {
+    opacity: 0;
+  }
+}
+
+/* ── 가로로 든 휴대폰 ── */
+@media (max-height: 460px) and (min-aspect-ratio: 19/20) {
+  .hud {
+    --mm: 6rem;
+  }
+  .hud-hearts {
+    font-size: 2.1rem;
+  }
+  .hud-elem {
+    top: calc(var(--st) + 2.5rem);
+  }
+  .hud-elem i {
+    font-size: 2.6rem;
+  }
+  .hud-elem b {
+    font-size: 1rem;
+  }
+  .hud-elem .can .ico {
+    font-size: 1.3rem;
+  }
+  .hud-quests {
+    top: calc(var(--st) + 5.8rem);
+    max-width: 14rem;
+  }
+  .q-note:nth-child(2) {
+    display: none;
+  }
+  .hud-stars {
+    font-size: 1.6rem;
+    padding: 0.15rem 0.7rem 0.2rem;
+  }
+  .hud-score {
+    display: none;
+  }
+  .hud-mid {
+    top: calc(var(--st) + 2.6rem);
+    width: calc(100vw - 31rem);
+    min-width: 17rem;
+  }
+  .zone-chip {
+    font-size: 1rem;
+  }
+  .notice {
+    gap: 0.5rem;
+    font-size: calc(1rem * var(--ts));
+    line-height: 1.2;
+  }
+  .notice.hint {
+    padding: 0.25rem 0.9rem 0.35rem 0.5rem;
+  }
+  .pics {
+    font-size: 1.7rem;
+  }
+  .boss {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .boss-name {
+    margin: 0;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .boss-name .ico {
+    font-size: 1.7rem;
+  }
+  .boss-bar {
+    flex: 1;
+    height: 1.5rem;
+  }
+  .gp {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+    padding: 0.1rem 0.9rem 0.25rem;
+  }
+  .gp-top {
+    font-size: 1.05rem;
+  }
+  .gp-top > i {
+    font-size: 1.6rem;
+  }
+  .gp-time {
+    font-size: 1.2rem;
+  }
+  .gp-score {
+    font-size: 1.45rem;
+    white-space: nowrap;
+  }
+  .gp-score small {
+    font-size: 1rem;
+  }
+  .gp-result {
+    top: 26%;
+  }
+  .world-title,
+  .talk .world-title {
+    top: 18%;
+  }
+  .world-title i {
+    font-size: 4.6rem;
+  }
+  .world-title h2 {
+    font-size: 2.5rem;
+  }
+  .world-title p {
+    font-size: 1rem;
+  }
+  .world-title p span {
+    font-size: 1.1rem;
+  }
+  .zone-card,
+  .talk .zone-card {
+    top: 17%;
+  }
+  .zone-card h2 {
+    font-size: 2.2rem;
+  }
+  .zone-card i {
+    font-size: 3.4rem;
+  }
+  .coach {
+    font-size: 1.15rem;
+    padding: 0.3rem 1.1rem 0.45rem 0.8rem;
+  }
+  .coach .ico {
+    font-size: 1.9rem;
+  }
+  .is-touch .speech {
+    width: calc(100vw - 30rem);
+    min-width: 21rem;
+    min-height: 4.6rem;
+    padding: 1.1rem 2rem 0.6rem 4.9rem;
+  }
+  .speech .face {
+    left: 0.4rem;
+    font-size: 4rem;
+  }
+  .speech .who {
+    left: 4.4rem;
+    font-size: 1rem;
+  }
+  .speech p {
+    font-size: calc(1.1rem * var(--ts));
+    line-height: 1.28;
+  }
+  .speech .more {
+    right: 0.5rem;
+    bottom: 0.4rem;
+  }
+}
+/* 아주 작은 휴대폰 */
+@media (max-height: 460px) and (max-width: 740px) and (min-aspect-ratio: 19/20) {
+  .hud {
+    --mm: 5.2rem;
+  }
+  .hud-mid {
+    width: 16.5rem;
+    min-width: 0;
+  }
+  .hud-elem .can {
+    font-size: 0.95rem;
+  }
+  .boss-on .hud-mid,
+  .game-on .hud-mid {
+    left: calc(50% - 3.2rem);
+    width: 20rem;
+  }
+  .gp {
+    gap: 0.5rem;
+    padding-inline: 0.6rem;
+  }
+  .gp-top {
+    gap: 0.3rem;
+    font-size: 1rem;
+  }
+  .gp-score {
+    font-size: 1.2rem;
+    gap: 0;
+  }
+  .hud-quests {
+    max-width: 12rem;
+  }
+  .tbtn.jump,
+  .is-touch .ride[data-kind='ride'] .ride-exit {
+    width: 6rem;
+    height: 6rem;
+  }
+  .tbtn.atk {
+    right: calc(var(--sr) + 6.7rem);
+    width: 4.7rem;
+    height: 4.7rem;
+  }
+  .is-touch .speech {
+    left: calc(var(--sl) + 9.6rem);
+    right: calc(var(--sr) + 11.8rem);
+    width: auto;
+    min-width: 0;
+    transform: none;
+    animation: none;
+    padding: 1.1rem 1.6rem 0.6rem 4.1rem;
+  }
+  .speech .face {
+    left: 0.3rem;
+    font-size: 3.5rem;
+  }
+  .speech .who {
+    left: 3.8rem;
+  }
+  .coach.by-touch[data-step='move'] {
+    left: var(--sl);
+    bottom: calc(var(--sb) + 9rem);
+    translate: none;
+  }
+  .stick {
+    left: calc(var(--sl) + 4.4rem);
+    bottom: calc(var(--sb) + 4.3rem);
+  }
+}
+
+/* ── 세로 화면 ── */
+@media (max-aspect-ratio: 19/20) {
+  .hud-mid,
+  .boss-on .hud-mid,
+  .game-on .hud-mid {
+    top: calc(var(--st) + 10.8rem);
+    width: min(34rem, calc(100vw - 2rem));
+  }
+  .hud-elem {
+    top: calc(var(--st) + 3.4rem);
+  }
+  .hud-quests {
+    top: calc(var(--st) + 7rem);
+    max-width: 58vw;
+  }
+  .hud-stars,
+  .boss-on .hud-stars,
+  .game-on .hud-stars {
+    left: auto;
+    right: var(--sr);
+    top: calc(var(--st) + var(--mm) + 0.8rem);
+    transform: none;
+    opacity: 1;
+  }
+  .world-title {
+    flex-direction: column;
+    gap: 0.2rem;
+    text-align: center;
+    top: 26%;
+  }
+  .world-title p {
+    margin-inline: auto;
+  }
+  .world-title p span {
+    justify-content: center;
+  }
+  .world-title h2 {
+    font-size: 3rem;
+  }
+  .zone-card,
+  .talk .zone-card {
+    top: 30%;
+  }
+  .gp-result {
+    top: 36%;
+  }
+  .stick-zone {
+    width: 50%;
+    height: 45%;
+  }
+  .tbtn.atk {
+    right: calc(var(--sr) + 1.2rem);
+    bottom: calc(var(--sb) + 8.4rem);
+  }
+  .is-touch .ride {
+    bottom: calc(var(--sb) + 14.6rem);
+  }
+  .is-touch .ride[data-kind='ride'] {
+    bottom: calc(var(--sb) + 0.5rem);
+  }
+  .is-touch .ride[data-kind='ride'] .ride-label {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6.8rem);
+  }
+  .coach.by-touch[data-step='jump'],
+  .coach.by-touch[data-step='jump2'],
+  .coach.by-touch[data-step='attack'] {
+    bottom: calc(var(--sb) + 15rem);
+  }
+  .speech,
+  .is-touch .speech {
+    width: min(38rem, calc(100vw - var(--sl) - var(--sr)));
+  }
+  .is-touch .speech {
+    bottom: calc(var(--sb) + 14.6rem);
+  }
+}
+@media (max-aspect-ratio: 19/20) and (max-width: 520px) {
+  /* 세로로 든 휴대폰: 미니맵 대신 지도 버튼 */
+  .hud {
+    --mm: 0rem;
+  }
+  .minimap {
+    display: none;
+  }
+  .hud-btns {
+    right: var(--sr);
+    gap: 0.35rem;
+  }
+  .hud-btns .b-map {
+    display: inline-flex;
+  }
+  .q-note:nth-child(2) {
+    display: none;
+  }
+  .hud-hearts {
+    font-size: 2.1rem;
+    top: calc(var(--st) + 0.4rem);
+    gap: 0;
+  }
+  .hud-count {
+    right: var(--sr);
+  }
+  .hud-score {
+    display: none;
+  }
+  .hud-stars,
+  .boss-on .hud-stars,
+  .game-on .hud-stars {
+    top: calc(var(--st) + var(--bt) + 3rem);
+    font-size: 1.5rem;
+    padding: 0.15rem 0.6rem 0.2rem;
+  }
+  .hud-mid,
+  .boss-on .hud-mid,
+  .game-on .hud-mid {
+    top: calc(var(--st) + 11.4rem);
+  }
+  .boss-on .hud-mid,
+  .game-on .hud-mid {
+    top: calc(var(--st) + 9.2rem);
+  }
+  .boss-on .hud-quests,
+  .game-on .hud-quests {
+    display: none;
+  }
+  .coach {
+    font-size: 1.15rem;
+    padding-inline: 0.7rem 1rem;
+  }
+  .combo,
+  .plus {
+    font-size: 1.15rem;
+  }
+  .coach[data-step='map'] {
+    top: calc(var(--st) + var(--bt) + 0.9rem);
+    right: var(--sr);
+  }
+  .coach[data-step='map']::after {
+    right: 7.2rem;
+  }
+  .hud:has(.coach[data-step='map']:not([hidden])) :is(.hud-count, .hud-stars, .hud-quests) {
+    opacity: 0;
+  }
+  .coach.by-touch[data-step='move'] {
+    left: var(--sl);
+    translate: none;
+  }
+  .is-touch .ride[data-kind='vehicle'] .ride-label {
+    display: none;
+  }
+}
+
+@keyframes qbump {
+  40% {
+    transform: scale(1.12);
+    background: #ffe08a;
+  }
+}
+@keyframes qin {
+  from {
+    transform: translateX(-120%);
+  }
+}
+@keyframes stamp {
+  from {
+    transform: rotate(20deg) scale(3);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes teach {
+  50% {
+    transform: scale(1.12);
+    filter: brightness(1.15);
+  }
+}
+@keyframes key {
+  50% {
+    transform: translateY(0.22rem);
+    background: #fff3c9;
+    box-shadow: inset 0 -0.08rem 0 #dcd9f5;
+  }
+}
+
+/* 아주 작은 세로 휴대폰: 세상 이름이 공격 버튼에 닿지 않게 올린다 */
+@media (max-aspect-ratio: 19/20) and (max-width: 385px) {
+  .world-title {
+    top: 21%;
+  }
+  .world-title i {
+    font-size: 4.4rem;
+  }
+}

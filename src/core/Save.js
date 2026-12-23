@@ -1,25 +1,112 @@
-// localStorage 저장. 형식이 바뀌면 DEFAULT에 필드만 추가하면 된다.
+// localStorage 저장. 불러올 때 필드마다 검사해서 이상한 값만 기본값으로 바꾼다.
 const KEY = 'mallang-slime-v1';
+const BACKUP = KEY + '-backup'; // 고쳐 쓴 적이 있으면 원본을 여기에 남긴다
+const QUALITIES = ['low', 'medium', 'high'];
+const PARTS = ['color', 'hat', 'wings', 'face', 'back', 'trail'];
+
 const DEFAULT = () => ({
-  score: 0, coins: 0, // score: 누적 점수(감소하지 않음), coins: 상점에서 쓰는 지갑
-  worlds: {},         // id → {cleared, stars:[bool×3], bestScore, bestTime, quests:{id:true}, perfect}
-  owned: ['color:mint'], outfit: { color: 'mint', hat: null, wings: null, face: null, back: null, trail: null },
-  settings: { music: 0.6, sfx: 0.8, quality: null, camSpeed: 1 },
-  seen: {},           // 튜토리얼/도움말 표시 여부
+  score: 0, // 누적 점수(줄어들지 않음)
+  coins: 0, // 상점에서 쓰는 지갑
+  worlds: {}, // id → {cleared, stars:[bool×3], bestScore, bestTime, quests:{id:true}, perfect, allCoins}
+  owned: ['color:mint'],
+  outfit: { color: 'mint', hat: null, wings: null, face: null, back: null, trail: null },
+  // quality: 직접 고른 품질(null=자동), autoQuality: 자동으로 낮춘 결과(다음 접속의 시작 단계)
+  settings: { music: 0.6, sfx: 0.8, quality: null, autoQuality: null, camSpeed: 1 },
+  seen: {}, // 튜토리얼/도움말 표시 여부
 });
+const WORLD = () => ({ cleared: false, stars: [false, false, false], bestScore: 0, bestTime: 0, quests: {} });
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const num = (v, base, lo = 0, hi = Number.MAX_SAFE_INTEGER) => {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : base;
+};
+const pick = (v, list, base) => (list.includes(v) ? v : base);
+
+function cleanWorld(w) {
+  const base = WORLD();
+  if (!isObj(w)) return base;
+  return {
+    ...w,
+    cleared: w.cleared === true,
+    stars: Array.isArray(w.stars) ? base.stars.map((_, i) => w.stars[i] === true) : base.stars,
+    bestScore: num(w.bestScore, 0),
+    bestTime: num(w.bestTime, 0),
+    quests: isObj(w.quests) ? w.quests : {},
+  };
+}
+/** 형식이 틀린 필드만 기본값으로 바꾼 새 데이터. 모르는 필드는 그대로 둔다 */
+export function cleanSave(d) {
+  const base = DEFAULT();
+  if (!isObj(d)) return base;
+  const outfit = { ...base.outfit };
+  if (isObj(d.outfit)) for (const k of PARTS) if (typeof d.outfit[k] === 'string') outfit[k] = d.outfit[k];
+  const s = isObj(d.settings) ? d.settings : {};
+  const worlds = {};
+  if (isObj(d.worlds)) for (const id of Object.keys(d.worlds)) worlds[id] = cleanWorld(d.worlds[id]);
+  const owned = Array.isArray(d.owned) ? d.owned.filter((k) => typeof k === 'string') : [];
+  return {
+    ...d,
+    score: num(d.score, 0),
+    coins: Math.floor(num(d.coins, 0)),
+    worlds,
+    owned: [...new Set([...base.owned, ...owned])],
+    outfit,
+    settings: {
+      ...s,
+      music: num(s.music, base.settings.music, 0, 1),
+      sfx: num(s.sfx, base.settings.sfx, 0, 1),
+      quality: pick(s.quality, QUALITIES, null),
+      autoQuality: pick(s.autoQuality, QUALITIES, null),
+      camSpeed: num(s.camSpeed, 1, 0.2, 3),
+    },
+    seen: isObj(d.seen) ? d.seen : {},
+  };
+}
+/** 저장된 값 중 clean이 버리거나 바꾼 것이 있는가 (새로 생긴 기본 필드는 세지 않는다) */
+function changed(from, to) {
+  if (!isObj(from) && !Array.isArray(from)) return from !== to;
+  if (!isObj(to) && !Array.isArray(to)) return true;
+  return Object.keys(from).some((k) => changed(from[k], to[k]));
+}
+
 export class Save {
   constructor() {
     this.data = DEFAULT();
+    this.dirty = false;
+    let text = null;
     try {
-      const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && typeof d === 'object') {
-        const base = DEFAULT();
-        this.data = { ...base, ...d, outfit: { ...base.outfit, ...d.outfit }, settings: { ...base.settings, ...d.settings } };
-      }
-    } catch { /* 저장소 사용 불가 → 메모리만 사용 */ }
+      text = localStorage.getItem(KEY);
+      if (!text) return;
+      const raw = JSON.parse(text);
+      this.data = cleanSave(raw);
+      if (changed(raw, this.data)) this._backup(text);
+    } catch {
+      this._backup(text); // 읽을 수 없는 글자이거나 저장소를 쓸 수 없음 → 메모리만 사용
+    }
   }
-  write() { try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* 무시 */ } }
-  reset() { this.data = DEFAULT(); this.write(); }
-  world(id) { const w = (this.data.worlds[id] ??= { cleared: false, stars: [false, false, false], bestScore: 0, bestTime: 0 }); w.quests ??= {}; return w; }
-  get starCount() { return Object.values(this.data.worlds).reduce((s, w) => s + w.stars.filter(Boolean).length, 0); }
+  _backup(text) {
+    try {
+      if (text) localStorage.setItem(BACKUP, text);
+    } catch {
+      /* 무시 */
+    }
+  }
+  write() {
+    this.dirty = false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.data));
+    } catch {
+      /* 무시 */
+    }
+  }
+  reset() {
+    this.data = DEFAULT();
+    this.write();
+  }
+  world(id) {
+    return (this.data.worlds[id] ??= WORLD());
+  }
+  get starCount() {
+    return Object.values(this.data.worlds).reduce((s, w) => s + w.stars.filter(Boolean).length, 0);
+  }
 }

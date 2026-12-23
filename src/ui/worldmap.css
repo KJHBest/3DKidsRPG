@@ -1,0 +1,563 @@
+/* 큰 지도(모험 지도)와 축하 화면 */
+.worldmap {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: calc(var(--st) + 0.4rem) calc(var(--sr) + 0.3rem) calc(var(--sb) + 0.2rem) calc(var(--sl) + 0.3rem);
+  background: rgba(42, 44, 94, 0.5);
+  pointer-events: auto;
+}
+.wm-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(74rem, 100%);
+  margin: auto;
+  height: min(100%, 52rem);
+  animation: pop 0.35s var(--boing);
+}
+.wm-panel .goo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wm-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(15rem, 25%);
+  gap: 1rem;
+  padding: 1rem;
+}
+.wm-map {
+  position: relative;
+  min-height: 0;
+}
+.wm-view {
+  --room: 3.6rem; /* 아래 안내 글이 지도를 가리지 않게 비우는 자리 */
+  padding-bottom: var(--room);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: #a9dcf5;
+  border: 0.22rem solid var(--ink);
+  border-radius: 1.2rem 1.3rem 1.2rem 1.2rem;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  display: grid;
+}
+.wm-view::-webkit-scrollbar {
+  display: none;
+}
+.wm-view:active {
+  cursor: grabbing;
+}
+.wm-sheet {
+  position: relative;
+  margin: auto;
+}
+.wm-sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wm-over,
+.wm-over > * {
+  position: absolute;
+}
+.wm-over {
+  inset: 0;
+}
+.wm-over > * {
+  translate: -50% -50%;
+}
+.wm-zone {
+  z-index: 1;
+  padding: 0 0.6rem 0.1rem;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(42, 44, 94, 0.62);
+  border-radius: 0.8rem;
+  margin-top: -2.1rem;
+  pointer-events: none;
+}
+.wm-cloud {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 5rem;
+  pointer-events: none;
+  animation: drift 5s calc(var(--i) * -0.9s) infinite ease-in-out;
+}
+.wm-cloud svg {
+  width: 100%;
+}
+.wm-cloud b {
+  position: absolute;
+  font-size: 2.2rem;
+  color: #8d86c4;
+}
+.wm-cloud.part {
+  z-index: 5;
+  animation: part 1.2s 0.5s both;
+}
+.wm-mark {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  font-size: 1.75rem;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+.wm-mark.k-goal {
+  font-size: 2.3rem;
+}
+.wm-mark.got {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+.wm-mark.k-flag {
+  z-index: 4;
+  width: max(48px, 3rem);
+  height: max(48px, 3rem);
+  font-size: 2.2rem;
+}
+.wm-mark.k-flag::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  background: rgba(236, 233, 255, 0.85);
+  border: 0.18rem solid var(--ink);
+  border-radius: 50%;
+}
+.wm-mark.k-flag .ico {
+  position: relative;
+  font-size: 1.75rem;
+}
+.wm-mark.lit::before {
+  background: #d9ffe2;
+  box-shadow: 0 0.2rem 0 var(--ink);
+  animation: lit 1.6s infinite;
+}
+.wm-mark.bump {
+  animation: jelly1 0.45s;
+}
+.wm-me {
+  z-index: 6;
+  font-size: 2.6rem;
+  pointer-events: none;
+  animation: me 1s infinite;
+  filter: drop-shadow(0 0.2rem 0 rgba(42, 44, 94, 0.45));
+}
+.wm-guide {
+  z-index: 5;
+  font-size: 2rem;
+  rotate: 90deg;
+  margin-top: -2rem;
+  pointer-events: none;
+}
+.wm-zoom {
+  position: absolute !important;
+  right: 0.6rem;
+  bottom: 0.7rem;
+}
+.wm-tip {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 5.4rem);
+  padding: 0.2rem 1rem 0.3rem 0.5rem;
+  font-size: calc(1.08rem * var(--ts));
+  line-height: 1.2;
+  background: var(--cream);
+  border: 0.18rem solid var(--ink);
+  border-radius: 1.2rem;
+  pointer-events: none;
+}
+.wm-tip.in {
+  animation: pop 0.3s var(--boing);
+}
+.wm-tip i {
+  font-size: 1.7rem;
+}
+.wm-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 0.5rem;
+}
+.wm-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+  font-size: 1.15rem;
+}
+.wm-stats span {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.wm-stats .ico {
+  font-size: 1.7rem;
+  margin-right: 0.15rem;
+}
+.wm-stats .wm-stars {
+  width: 100%;
+}
+.wm-stars .ico {
+  font-size: 2.1rem;
+}
+.wm-side h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.3rem;
+  font-size: 1.35rem;
+}
+.wm-side h3 em {
+  margin-left: auto;
+  font-size: 1.15rem;
+}
+.wm-quests {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lilac) transparent;
+}
+.quest {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+  margin-bottom: 0.4rem;
+  padding: 0.35rem 0.7rem 0.45rem 0.5rem;
+  background: #fff;
+  border: 0.17rem solid var(--ink);
+  border-radius: 1.1rem;
+}
+.quest.done {
+  background: #d9f6df;
+  border-color: #6fbf87;
+}
+.quest.done b {
+  color: #3f6e55;
+}
+.quest .q-ico {
+  font-size: 2.1rem;
+}
+.quest div {
+  flex: 1;
+  min-width: 0;
+}
+.quest b {
+  display: block;
+  font-size: calc(1.08rem * var(--ts));
+  line-height: 1.2;
+}
+.q-gift {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 1rem;
+  color: #8a5a00;
+}
+.q-gift .ico {
+  font-size: 1.3rem;
+}
+.q-bar {
+  position: relative;
+  display: block;
+  height: 1.2rem;
+  margin-top: 0.2rem;
+  background: var(--cloud);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.q-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+}
+.q-bar em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.quest .stamp {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.3rem -0.2rem;
+}
+
+/* ── 축하 ── */
+.celebrate {
+  display: grid;
+  place-items: center;
+  padding: var(--st) var(--sr) var(--sb) var(--sl);
+  background: rgba(42, 44, 94, 0.5);
+  pointer-events: auto;
+  overflow: hidden;
+}
+.celebrate .confetti {
+  pointer-events: none;
+}
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160vmax;
+  height: 160vmax;
+  margin: -80vmax;
+  background: repeating-conic-gradient(rgba(255, 224, 120, 0.34) 0 10deg, transparent 10deg 20deg);
+  animation: spin 40s linear infinite;
+}
+.party-card {
+  width: min(32rem, 100%);
+  max-height: 100%;
+  padding: 1rem 1.6rem 1.4rem;
+  text-align: center;
+  animation: pop 0.5s var(--boing);
+}
+.party-card h1 {
+  --o: 0.24rem;
+  font-size: 4rem;
+  line-height: 1.1;
+  color: var(--sun);
+}
+.party-top {
+  display: flex;
+  justify-content: center;
+  margin-top: -3.4rem;
+}
+.party-top i {
+  font-size: 5rem;
+  filter: drop-shadow(0 0.25rem 0 rgba(42, 44, 94, 0.4));
+}
+.party-top .medal {
+  margin-left: -1rem;
+  animation: gain 0.8s 0.3s var(--boing) backwards;
+}
+.party-text {
+  font-size: calc(1.3rem * var(--ts));
+}
+.stamps {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0.4rem 0 0.6rem;
+}
+.stamps i {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 -0.1rem;
+}
+.stamps .stamp {
+  animation: stamp 0.45s calc(0.6s + var(--i) * 0.16s) cubic-bezier(0.3, 0, 0.4, 1.4) backwards;
+}
+.prize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  padding: 0.3rem 1rem;
+  background: #fff3c9;
+  border-radius: 1.3rem;
+  text-align: left;
+}
+.prize p {
+  font-size: 1.1rem;
+}
+.prize b {
+  display: block;
+  font-size: 1.5rem;
+}
+.gift-pic {
+  display: grid;
+  place-items: center;
+  width: 6.4rem;
+  height: 6.4rem;
+  font-size: 4rem;
+}
+.gift-pic.big {
+  width: 13rem;
+  height: 12rem;
+  margin: 0 auto;
+  font-size: 8rem;
+}
+.gift-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: gain 0.7s var(--boing);
+}
+.gift .party-text {
+  margin-bottom: 0.9rem;
+  font-size: calc(1.5rem * var(--ts));
+}
+
+@media (max-height: 460px) and (min-aspect-ratio: 19/20) {
+  .wm-panel .goo {
+    min-height: 2.3rem;
+  }
+  .wm-panel .goo h2 {
+    font-size: 1.4rem;
+  }
+  .wm-body {
+    grid-template-columns: minmax(0, 1fr) 15.5rem;
+    gap: 0.6rem;
+    padding: 0.5rem 0.6rem 0.6rem;
+  }
+  .wm-side {
+    padding-top: 0.9rem;
+  }
+  .wm-stats {
+    gap: 0 0.6rem;
+    font-size: 1rem;
+  }
+  .wm-stats .ico {
+    font-size: 1.4rem;
+  }
+  .wm-stats .wm-stars .ico {
+    font-size: 1.5rem;
+  }
+  .wm-side h3 {
+    margin: 0.2rem 0;
+    font-size: 1.15rem;
+  }
+  .quest {
+    min-height: 2.6rem;
+    margin-bottom: 0.3rem;
+    padding: 0.15rem 0.6rem 0.25rem 0.4rem;
+  }
+  .quest .q-ico {
+    font-size: 1.7rem;
+  }
+  .quest b {
+    font-size: calc(1rem * var(--ts));
+  }
+  .quest .stamp {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .wm-tip {
+    font-size: calc(1rem * var(--ts));
+  }
+  .wm-zone {
+    font-size: 1rem;
+  }
+  .party-card {
+    width: min(38rem, 100%);
+    padding: 0.6rem 1.4rem 0.9rem;
+  }
+  .party-card h1 {
+    font-size: 2.6rem;
+  }
+  .party-top {
+    position: absolute;
+    left: -1.4rem;
+    top: -0.4rem;
+    margin: 0;
+  }
+  .party-top i {
+    font-size: 4rem;
+  }
+  .party-text {
+    font-size: calc(1.1rem * var(--ts));
+  }
+  .stamps {
+    margin: 0.1rem 0 0.2rem;
+  }
+  .stamps i {
+    width: 2.7rem;
+    height: 2.7rem;
+  }
+  .prize {
+    margin-bottom: 0.5rem;
+    padding: 0 1rem;
+  }
+  .gift-pic {
+    width: 4.6rem;
+    height: 4.6rem;
+    font-size: 3rem;
+  }
+  .gift-pic.big {
+    width: 8.5rem;
+    height: 7.6rem;
+    font-size: 5.4rem;
+  }
+  .gift .party-text {
+    margin-bottom: 0.5rem;
+    font-size: calc(1.2rem * var(--ts));
+  }
+}
+@media (max-height: 460px) and (max-width: 740px) and (min-aspect-ratio: 19/20) {
+  .wm-body {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
+}
+@media (max-aspect-ratio: 19/20) {
+  .wm-panel {
+    height: 100%;
+  }
+  .wm-body {
+    grid-template: minmax(0, 1.5fr) minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.7rem;
+  }
+  .wm-stats .wm-stars {
+    width: auto;
+  }
+  .wm-stars .ico {
+    font-size: 1.7rem;
+  }
+}
+
+@keyframes drift {
+  50% {
+    transform: translate(0.4rem, -0.3rem) scale(1.03);
+  }
+}
+@keyframes part {
+  40% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.7) translateY(-20%);
+    opacity: 0;
+  }
+}
+@keyframes lit {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes me {
+  50% {
+    transform: translateY(-0.35rem) scale(0.96, 1.05);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
