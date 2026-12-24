@@ -19,7 +19,7 @@ export function serve(port = 0) {
   return new Promise((ok) => {
     const s = http.createServer(async (q, r) => {
       try {
-        let p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname));
+        let p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replaceAll('\\', '/'); // 윈도우에서는 /가 역슬래시로 바뀐다
         if (p.endsWith('/')) p += 'index.html';
         const f = join(root, p);
         if (!f.startsWith(root)) throw 0;

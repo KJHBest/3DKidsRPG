@@ -13,10 +13,11 @@
 
 1. 준비: Qwen3-TTS가 깔린 파이썬 환경(`pip install -U qwen-tts soundfile`)과 `ffmpeg`.
 2. 먼저 들어 보기: `python tools/voice/make_voices.py --sample` → `assets/voice/`에 목소리마다 한 줄씩.
-3. 마음에 안 드는 목소리: `cast.json`의 `design`을 고치고 `--sample --redo boy --redo-refs`.
-4. 전부 만들기: `python tools/voice/make_voices.py`. 이미 있는 것은 건너뛰므로 중간에 꺼도 된다. 다 되면 약 25분 길이, 10MB 안팎.
-5. 확인: `node tools/serve.mjs`로 게임을 열어 친구들에게 말을 걸어 본다. 끝에 "길이가 이상하니 들어 볼 것"으로 나온 줄은 직접 듣고 `--redo <key>`.
-6. `assets/voice/`를 커밋하고 푸시한다.
+3. 남자 배역은 `man`의 기준 음성(`refs/man.wav`)을 같이 쓴다. `cast.json`의 `same`이 빌려 올 목소리, `shift`가 바꿀 높낮이(반음)다. 둘을 지우면 `design`대로 따로 만든다.
+4. 마음에 안 드는 목소리: `cast.json`의 `design`을 고치고 `--sample --redo boy --redo-refs`.
+5. 전부 만들기: `python tools/voice/make_voices.py`. 이미 있는 것은 건너뛰므로 중간에 꺼도 된다. 다 되면 약 18분 길이, 7MB 안팎.
+6. 확인: `node tools/serve.mjs`로 게임을 열어 친구들에게 말을 걸어 본다. 끝에 "길이가 이상하니 들어 볼 것"으로 나온 줄은 직접 듣고 `--redo <key>`.
+7. `assets/voice/`와 `tools/voice/refs/`를 커밋하고 푸시한다.
 
 ## 가진 모델이 다를 때
 
@@ -25,4 +26,4 @@
 - 직접 녹음한 목소리를 쓰려면 `cast.json`의 `ref` 문장을 읽어 `tools/voice/refs/<목소리>.wav`로 두고 `--mode clone`(`Base`만 필요). 남의 목소리는 허락 없이 쓰지 않는다.
 - ComfyUI, MLX, 웹 서버처럼 `qwen-tts` 파이썬 꾸러미가 아닌 방식이면 `make_voices.py`의 `Qwen` 클래스, `make_refs()`, `speak()`만 그 방식에 맞게 바꾼다. 나머지(이어 하기, 자르기, 크기 맞추기, 목록)는 그대로 쓴다.
 
-이 스크립트는 진짜 모델 없이 가짜 소리로만 끝까지 돌려 보았다. 처음에는 꼭 `--sample`로 시작한다.
+허브에 접속하지 않고(`HF_HUB_OFFLINE=1`) 쓸 때는 모델 이름으로 열리지 않으니 받아 둔 `snapshots/<해시>` 폴더의 경로를 준다. `refs/man.wav`는 새로 뽑으면 다른 목소리가 되므로 지우지 않는다.

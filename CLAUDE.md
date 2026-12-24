@@ -4,7 +4,7 @@
 
 - 배포 주소: https://kjhbest.github.io/3DKidsRPG/ 배포 브랜치: `claude/happy-meitner-4id177`(루트). 푸시하면 몇 분 뒤 반영된다.
 - 실행: `node tools/serve.mjs`. 조작과 도구는 `README.md`, 제작 규약은 `docs/ARCHITECTURE.md`, `docs/RIDES.md`, `docs/TOYS.md`.
-- **지금 이어서 할 일은 `docs/HANDOFF.md`에 있다. 먼저 읽을 것.**
+- **지금 상태와 남은 일은 `docs/HANDOFF.md`에 있다. 먼저 읽을 것.**
 
 ## 지킬 것
 

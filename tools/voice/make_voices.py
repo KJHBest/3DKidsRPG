@@ -111,11 +111,17 @@ def odd(line, wav, sr):
     return sec < 0.25 + letters * 0.06 or sec > 2.5 + letters * 0.42
 
 
+def base_of(voices, v):
+    """기준 음성을 빌려 쓰는 목소리면 그 주인(cast.json 의 same)"""
+    return voices[v].get("same", v)
+
+
 def make_refs(o, voices, need):
     """배역마다 기준 음성 하나. 이 파일을 내가 녹음한 것으로 바꿔도 된다(cast.json 의 ref 문장을 읽을 것)"""
     import soundfile as sf
 
     REFS.mkdir(exist_ok=True)
+    need = dict.fromkeys(base_of(voices, v) for v in need)
     todo = [v for v in need if not (REFS / f"{v}.wav").exists() or (o.redo_refs and v in o.redo)]
     if not todo:
         return
@@ -171,7 +177,8 @@ def main():
         group = [l for l in todo if l["voice"] == voice]
         prompt = None
         if o.mode != "custom":
-            prompt = model.m.create_voice_clone_prompt(ref_audio=str(REFS / f"{voice}.wav"), ref_text=voices[voice]["ref"])
+            base = base_of(voices, voice)
+            prompt = model.m.create_voice_clone_prompt(ref_audio=str(REFS / f"{base}.wav"), ref_text=voices[base]["ref"])
         for i in range(0, len(group), o.batch):
             left = group[i : i + o.batch]
             for attempt in range(3):
@@ -185,7 +192,7 @@ def main():
                         continue
                     if odd(line, wav, sr):
                         doubtful.append(line)
-                    save_mp3(wav, sr, OUT / f"{line['key']}.mp3", line["pitch"] if o.mode == "custom" else line["tune"])
+                    save_mp3(wav, sr, OUT / f"{line['key']}.mp3", line["pitch"] if o.mode == "custom" else line["tune"] + voices[voice].get("shift", 0))
                     done += 1
                     print(f"[{done}/{len(todo)}] {line['who']}({voice}) {line['key']}: {line['say']}", flush=True)
                 left = bad
