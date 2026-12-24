@@ -1,6 +1,6 @@
 // 게임 상태 기계 + 메인 루프 + 진행/점수. UI/오디오/월드를 잇는 허브.
 import * as THREE from 'three';
-import { Renderer, DOWN, UP, deviceQuality } from './Renderer.js';
+import { Renderer, down, UP, deviceQuality } from './Renderer.js';
 import { Input } from './Input.js';
 import { Save } from './Save.js';
 import { CameraRig } from './CameraRig.js';
@@ -552,8 +552,8 @@ export class Game {
     m.good = fps > 55 ? m.good + 1 : 0;
     const now = this.renderer.quality;
     let next = null;
-    if (fps < 18) next = 'low';
-    else if (m.bad >= 2) next = DOWN[now];
+    if (fps < 18) next = now === 'low' || now === 'mini' ? down(now) : 'low';
+    else if (m.bad >= 2) next = down(now);
     else if (m.good >= 20 && !m.raised && now !== deviceQuality()) {
       m.raised = true;
       next = UP[now];

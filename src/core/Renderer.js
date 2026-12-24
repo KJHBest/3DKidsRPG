@@ -8,14 +8,18 @@ import { U } from '../gfx/materials.js';
  * view: 시야(숨김 거리·안개) 배율, speck: 크기/거리가 이보다 작은 물건은 생략, cheap: 액체를 단순하게
  */
 const Q = {
+  // 옛 기기에서 low도 버거울 때만 자동으로 쓴다. 설정에는 나오지 않는다
+  mini: { pr: 0.62, pixels: 0.45e6, bloom: false, shadow: 0, msaa: 0, grass: 0.12, view: 0.52, speck: 0.018, cheap: true },
   low: { pr: 0.85, pixels: 0.8e6, bloom: false, shadow: 0, msaa: 0, grass: 0.3, view: 0.64, speck: 0.014, cheap: true },
   medium: { pr: 1.35, pixels: 1.6e6, bloom: true, shadow: 1536, msaa: 2, grass: 0.7, view: 1, speck: 0.005, cheap: false },
   high: { pr: 2, pixels: 3.5e6, bloom: true, shadow: 2048, msaa: 4, grass: 1, view: 1, speck: 0.003, cheap: false },
 };
-export const DOWN = { high: 'medium', medium: 'low' };
-export const UP = { low: 'medium', medium: 'high' };
-/** 기기만 보고 정하는 첫 품질 */
-export const deviceQuality = () => (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high');
+const DOWN = { high: 'medium', medium: 'low' };
+export const UP = { mini: 'low', low: 'medium', medium: 'high' };
+/** 기기만 보고 정하는 첫 품질. 옛 브라우저(src/compat/old.js)는 기기도 오래됐으므로 가장 가볍게 시작한다 */
+const isOld = () => document.documentElement.classList.contains('old');
+export const down = (name) => DOWN[name] ?? (isOld() ? 'mini' : name);
+export const deviceQuality = () => (isOld() ? 'low' : matchMedia('(pointer: coarse)').matches ? 'medium' : 'high');
 
 const FinalShader = {
   uniforms: {
@@ -64,6 +68,22 @@ const BRIGHT = /* glsl */ `
     gl_FragColor = vec4(min(c.rgb, vec3(4.)), 1.) * smoothstep(luminosityThreshold, luminosityThreshold + .45, v);
   }`;
 
+/** 밝기를 넉넉히 담는 화면(half float)에 그릴 수 있는가. 못 그리면 까만 화면이 되므로 옛 기기에서는 먼저 물어본다 */
+function canHalf(gl) {
+  const tex = gl.createTexture();
+  const fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, 4, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.deleteFramebuffer(fb);
+  gl.deleteTexture(tex);
+  return ok;
+}
+
 export class Renderer {
   constructor(canvas, quality = 'high') {
     this.gl = new THREE.WebGLRenderer({
@@ -76,6 +96,7 @@ export class Renderer {
     this.gl.shadowMap.type = THREE.PCFShadowMap;
     this.gl.toneMapping = THREE.NoToneMapping;
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; // sRGB 인코딩은 FinalShader에서
+    this.hdr = isOld() && !canHalf(this.gl.getContext()) ? THREE.UnsignedByteType : THREE.HalfFloatType;
     this.camera = null;
     this.scene = null;
     /** 품질이 바뀌면 불린다 (이미 만든 월드에도 새 품질을 적용하도록 Game이 넣는다) */
@@ -106,7 +127,7 @@ export class Renderer {
     this.bloom?.dispose?.();
     this.final?.dispose?.();
     this.samples = this._samples(innerWidth, innerHeight);
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.samples });
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: this.hdr, samples: this.samples });
     this.composer = new EffectComposer(this.gl, rt);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
@@ -183,7 +204,7 @@ export class Renderer {
         o.visible = true;
         o.frustumCulled = false;
       });
-      rt = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType });
+      rt = new THREE.WebGLRenderTarget(8, 8, { type: this.hdr });
       const prev = this.gl.getRenderTarget();
       this.gl.setRenderTarget(rt);
       this.gl.render(scene, camera);

@@ -62,7 +62,7 @@ export function cleanSave(d) {
       sfx: num(s.sfx, base.settings.sfx, 0, 1),
       voice: num(s.voice, base.settings.voice, 0, 1),
       quality: pick(s.quality, QUALITIES, null),
-      autoQuality: pick(s.autoQuality, QUALITIES, null),
+      autoQuality: pick(s.autoQuality, [...QUALITIES, 'mini'], null),
       camSpeed: num(s.camSpeed, 1, 0.2, 3),
       textSize: num(s.textSize, 1, 0.8, 1.6),
       unmute: isObj(s.unmute) ? s.unmute : undefined,

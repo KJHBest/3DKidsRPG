@@ -99,6 +99,10 @@
 <link rel="modulepreload" href="./src/worlds/index.js">
 <link rel="modulepreload" href="./src/world/mapImage.js">
 <!-- /modulepreload -->
+<script>
+// 새 브라우저는 그냥 지나간다. importmap을 모르는 옛 브라우저에서만 호환 파일을 부른다
+if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) document.write('<script src="./src/compat/old.js"><\/script>');
+</script>
 </head>
 <body>
 <canvas id="game" aria-label="게임 화면"></canvas>
@@ -122,14 +126,15 @@
   };
   if (location.protocol === 'file:') {
     say('이 파일은 바로 열 수 없어요. README의 안내대로 작은 서버를 켠 뒤 열어 주세요.');
-  } else if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
-    say('브라우저가 오래됐어요. 최신 크롬, 사파리, 엣지에서 열어 주세요.');
+  } else if (!window.WebGL2RenderingContext) {
+    say('브라우저가 오래됐어요. 기기를 업데이트하거나 최신 크롬, 사파리, 엣지에서 열어 주세요.');
   }
   addEventListener(
     'error',
     function (e) {
       if (e.target && e.target.tagName === 'SCRIPT') say('앗, 불러오지 못했어. 인터넷을 확인하고 다시 해 보자!');
-      else if (e.message && !window.__game) say('앗, 문이 안 열려! 다시 해 볼까?');
+      // 옛 브라우저는 스스로 한 번 실패한 뒤 호환 도구가 다시 부르므로 여기서 놀라지 않는다
+      else if (e.message && !window.__game && !document.documentElement.classList.contains('old')) say('앗, 문이 안 열려! 다시 해 볼까?');
     },
     true
   );

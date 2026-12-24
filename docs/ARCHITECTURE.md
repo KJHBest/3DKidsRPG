@@ -106,3 +106,11 @@ export default {
 - `node tools/route.mjs <world>` : 봇이 실제 물리로 시작→포털까지 주행. `PASS`가 나와야 한다. 봇은 막히면 알아서 2단 점프한다. 기구는 `mount: true`, 탈것은 `drive: true`(자세히는 RIDES.md 6).
 - `node tools/audit.mjs <world>` : 넓이·종류·할 일·코인 수, 할 일마다 진행시켜 줄 것이 충분한지, 코인마다 실제로 주워지는지(`tools/reach.mjs`), 만질 것이 없는 빈자리, 여러 자리의 드로우콜·삼각형을 기준과 견준다.
 - 진짜 화면(제목·지도·축하·미니게임 결과)은 `?test` 없이 열어 본다. `?test`에서는 커튼과 축하 화면을 건너뛴다.
+
+## 옛 브라우저 (사파리 15.4~16.3, 아이패드 에어 2 등)
+
+- `index.html`이 `importmap`을 모르는 브라우저에서만 `src/compat/old.js`를 부른다. 새 브라우저는 관련 파일을 하나도 받지 않는다.
+- `old.js`가 하는 일: `<html class="old">`, 없는 기능 채우기(`roundRect` 등), `three`를 옛 문법 판(`vendor/three.old.min.js`)으로 바꾸기, es-module-shims로 게임 부르기.
+- `old`이면 품질은 `low`로 시작하고, 버거우면 `mini`까지 내려간다(`src/core/Renderer.js`).
+- three.js를 올리면 옛 문법 판도 다시 만든다: `npx esbuild vendor/three.module.min.js --minify --target=safari15 --legal-comments=inline --outfile=vendor/three.old.min.js`
+- 사파리 16 이후에 생긴 문법(클래스 `static {}`, 정규식 뒤돌아보기)과 기능은 `src/`에 쓰지 않는다. 꼭 써야 하면 `old.js`에서 채운다.

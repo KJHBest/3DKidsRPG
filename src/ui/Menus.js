@@ -1,6 +1,7 @@
 // 일시정지, 설정, 조작법, 확인 창
 import { el, $, btn, iconBtn } from './dom.js';
 import { icon, worldIcon } from './icons.js';
+import { deviceQuality } from '../core/Renderer.js';
 
 const closeBtn = () => iconBtn('닫기', icon('close'), { tone: 'coral', cls: 'x', attr: 'data-act="close"' });
 /** 젤리가 흘러내리는 머리띠가 달린 패널 */
@@ -195,7 +196,7 @@ export function openSettings(ui) {
 /** 품질을 바꾸면 후처리가 새로 만들어지므로 장면을 다시 건다 (색 보정은 렌더러가 기억한다) */
 function applyQuality(g) {
   const s = g.save.data.settings;
-  const auto = s.autoQuality ?? (matchMedia('(pointer: coarse)').matches ? 'medium' : 'high');
+  const auto = s.autoQuality ?? deviceQuality();
   const r = g.renderer;
   r.setQuality(s.quality ?? auto);
   r.setView(r.scene, r.camera);

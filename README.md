@@ -1,6 +1,6 @@
 # 말랑 슬라임 대모험
 
-말랑말랑한 슬라임이 되어 별조각을 모으는 어린이용 로우폴리 3D 놀이터 게임. 빌드 과정 없이 브라우저에서 바로 돈다(Three.js, WebGL 2).
+말랑말랑한 슬라임이 되어 별조각을 모으는 어린이용 로우폴리 3D 놀이터 게임. 빌드 과정 없이 브라우저에서 바로 돈다(Three.js, WebGL 2). 아이패드 에어 2처럼 오래된 기기도 iPadOS 15.4 이상이면 가벼운 화면으로 열린다.
 
 ## 실행
 
@@ -38,6 +38,7 @@ npm start        # http://localhost:8080
 | | 쓰는 곳 | 라이선스 |
 |---|---|---|
 | [three.js](https://threejs.org) © three.js authors | `vendor/three.module.min.js`, `vendor/three-addons.min.js` | MIT · `vendor/LICENSE-three.txt` |
+| [es-module-shims](https://github.com/guybedford/es-module-shims) © Guy Bedford (옛 브라우저에서만 불러온다) | `vendor/es-module-shims.min.js` | MIT · `vendor/LICENSE-es-module-shims.txt` |
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) © 2018 Garrett Johnson | `vendor/three-mesh-bvh.min.js` | MIT · `vendor/LICENSE-three-mesh-bvh.txt` |
 | 주아체(Jua) © 2018 The Jua Project Authors | `assets/fonts/jua.woff2` | SIL Open Font License 1.1 · `assets/fonts/OFL-Jua.txt` |
 
