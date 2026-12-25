@@ -29,7 +29,8 @@ npm start        # http://localhost:8080
 - `docs/ARCHITECTURE.md` 제작 규약, `docs/RIDES.md` 놀이기구, `docs/TOYS.md` 소품·미니게임
 - `src/worlds/_tour.js` 작은 본보기 월드. `_rides.js`, `_toys.js`는 모든 부품 전시장
 - `node tools/audit.mjs <world>` 월드 점검표(빈 곳, 성능, 모든 할 일을 끝낼 수 있는지, 모든 코인에 닿는지)
-- `src/`의 파일을 더하거나 지웠으면 `node tools/preload.mjs`(첫 화면에 미리 받을 목록을 `index.html`에 채운다)
+- 배포되는 파일을 조금이라도 고쳤으면 커밋 직전에 `node tools/preload.mjs`(미리 받을 목록, 앱에 담을 목록, 버전을 새로 쓴다)
+- 앱으로 설치: 타이틀의 '앱으로 설치'. 설치한 앱은 게임 전체(약 12MB)를 기기에 담아 인터넷 없이도 열린다
 - 대사 음성(한국어)은 `tools/voice/README.md`
 - `npm test` 봇이 모든 월드를 처음부터 무지개 문까지 달린다(Playwright 필요)
 

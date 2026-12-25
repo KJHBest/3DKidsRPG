@@ -1,4 +1,5 @@
 // 타이틀: 젤리 로고 + 시작/꾸미기/설정. 가운데 3D 슬라임을 가리지 않도록 위와 아래에만 놓는다.
+import { installBtn, paintInstall } from './Install.js';
 import { el, btn, num, $ } from './dom.js';
 import { icon, shade } from './icons.js';
 import { muteBtn, fullBtn, paintToggles } from './Menus.js';
@@ -47,7 +48,7 @@ export class TitleScreen {
   constructor(ui) {
     this.ui = ui;
     this.el =
-      el(`<section class="screen title" aria-label="타이틀"><div class="corner">${muteBtn()}${fullBtn()}</div><h1>${logo()}</h1><div class="title-wallet"></div>
+      el(`<section class="screen title" aria-label="타이틀"><div class="corner">${muteBtn()}${fullBtn()}${installBtn()}</div><h1>${logo()}</h1><div class="title-wallet"></div>
       <nav>${btn('시작하기', { tone: 'sun', cls: 'big', icon: icon('play'), attr: 'data-act="map" data-sfx="ui_open" data-focus' })}<div class="pair">${btn('꾸미기', { tone: 'lilac', icon: icon('outfit'), attr: 'data-act="shop"' })}${btn('설정', { tone: 'sky', icon: icon('gear'), attr: 'data-act="settings"' })}</div></nav></section>`);
   }
   show() {
@@ -56,6 +57,7 @@ export class TitleScreen {
     $(this.el, '.big span').textContent = played ? '이어하기' : '시작하기';
     $(this.el, '.title-wallet').innerHTML = played ? walletHtml(this.ui) : '';
     paintToggles(this.ui);
+    paintInstall(this.ui);
   }
 }
 /** 모은 별과 코인 */

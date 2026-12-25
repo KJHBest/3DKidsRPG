@@ -1,6 +1,7 @@
 // UI 허브: Game이 부르는 공개 API와 화면 전환, 메뉴 키보드/게임패드 조작, 장면 전환 커튼.
 // 화면 하나 = 파일 하나. 각 화면은 { el, show(), hide?(), update?(dt), back?(), actions } 형태다.
 // 주의: 게임 본체는 this.app 이다. this.game(...) 은 미니게임 표시를 켜는 공개 함수.
+import { openInstall, paintInstall } from './Install.js';
 import { el, $, wait, css } from './dom.js';
 import { worldIcon, icon } from './icons.js';
 import { Hud } from './Hud.js';
@@ -73,6 +74,7 @@ export class UI {
     this.applyTextSize();
     this._bindClicks();
     this._bindKeys();
+    addEventListener('installable', () => paintInstall(this)); // index.html이 알려 준다
   }
 
   // ── 화면 전환 ─────────────────────────────────────────
@@ -351,6 +353,7 @@ export class UI {
     ending: () => this.showEnding(),
     mute: () => toggleMute(this),
     full: () => toggleFull(),
+    install: () => openInstall(this),
     leaveRide: () => this.hud.leaveRide(),
     worldmap: () => {
       this.sfx('ui_open');

@@ -1,6 +1,8 @@
 // 일시정지, 설정, 조작법, 확인 창
 import { el, $, btn, iconBtn } from './dom.js';
 import { icon, worldIcon } from './icons.js';
+import { appRow, paintSaved } from './Install.js';
+import { isFull } from '../core/Offline.js';
 import { deviceQuality } from '../core/Renderer.js';
 
 const closeBtn = () => iconBtn('닫기', icon('close'), { tone: 'coral', cls: 'x', attr: 'data-act="close"' });
@@ -20,7 +22,7 @@ const isMuted = (ui) => {
 export const muteBtn = () =>
   iconBtn('소리 끄기', '', { tone: 'cream', cls: 'b-mute', attr: 'data-act="mute" data-sfx="none"' });
 export const fullBtn = () =>
-  document.documentElement.requestFullscreen
+  document.documentElement.requestFullscreen && !isFull()
     ? iconBtn('크게 보기', '', { tone: 'sky', cls: 'b-full', attr: 'data-act="full"' })
     : '';
 /** 버튼 그림을 지금 상태에 맞춘다 */
@@ -124,6 +126,7 @@ export function openSettings(ui) {
     `${slider('music', '음악', 'music', 0, 1)}${slider('sfx', '효과음', 'sound', 0, 1)}${slider('voice', '목소리', 'npc', 0, 1)}${slider('camSpeed', '둘러보기 빠르기', 'camera', 0.4, 2)}
     <div class="row"><i>${icon('text')}</i><span>글씨</span>${seg('text', '글씨 크기', TEXT)}</div>
     <div class="row"><i>${icon('sparkle')}</i><span>그림</span>${seg('quality', '그래픽 품질', QUALITY)}</div>
+    ${appRow()}
     <button type="button" class="danger" data-act="wipe">저장한 모험 모두 지우기</button>`,
     'settings',
   );
@@ -172,9 +175,15 @@ export function openSettings(ui) {
           then: () => wipe(ui),
         }),
     });
+  const { offline } = g;
+  offline.onChange = () => paintSaved(box, offline);
+  offline.onChange();
   ui.openModal({
     el: box,
-    onClose: () => g.save.write(),
+    onClose: () => {
+      offline.onChange = null;
+      g.save.write();
+    },
     actions: {
       quality: (b) => {
         S().quality = b.dataset.v || null;

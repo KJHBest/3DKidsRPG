@@ -34,6 +34,7 @@ try {
     game.toTitle(); // 첫 화면이 실제로 만들어진 다음에 로딩 화면을 치운다
     game.start();
     hideBoot();
+    game.offline.start();
   }
 } catch (e) {
   showProblem(e);

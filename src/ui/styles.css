@@ -448,6 +448,24 @@ kbd {
   display: flex;
   gap: 0.6rem;
 }
+.corner .b-install {
+  position: absolute;
+  right: 0;
+  top: calc(var(--tap) + 0.8rem);
+  white-space: nowrap;
+}
+.app-row .jelly {
+  margin-left: auto;
+}
+.for-adult {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.8rem;
+  background: #ece8fb;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
 .title nav {
   display: flex;
   align-items: center;
@@ -1613,6 +1631,17 @@ input[type='range']::-moz-range-thumb {
   }
   .help li {
     padding: 0.2rem 0;
+  }
+}
+@media (min-aspect-ratio: 5/4) and (max-width: 600px) {
+  .corner .b-install span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 5/4) {
+  /* 설치 버튼이 보이면 제목이 비켜 준다 */
+  .title .corner:has(.b-install:not([hidden])) + h1 {
+    margin-top: 7rem;
   }
 }
 @media (max-aspect-ratio: 19/20) {

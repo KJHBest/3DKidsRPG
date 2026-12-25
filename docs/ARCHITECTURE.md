@@ -114,3 +114,11 @@ export default {
 - `old`이면 품질은 `low`로 시작하고, 버거우면 `mini`까지 내려간다(`src/core/Renderer.js`).
 - three.js를 올리면 옛 문법 판도 다시 만든다: `npx esbuild vendor/three.module.min.js --minify --target=safari15 --legal-comments=inline --outfile=vendor/three.old.min.js`
 - 사파리 16 이후에 생긴 문법(클래스 `static {}`, 정규식 뒤돌아보기)과 기능은 `src/`에 쓰지 않는다. 꼭 써야 하면 `old.js`에서 채운다.
+
+## 웹앱 (설치와 인터넷 없이 놀기)
+
+- `src/ui/Install.js`: 설치 버튼과 기기별 안내. `src/core/Offline.js`: 앱으로 열었을 때만 켜진다. 브라우저 탭에서는 서비스 워커도 등록하지 않는다.
+- `src/core/saver.js`(Worker)가 `files.json`에 적힌 파일을 모두 `mallang-<이름표>` 상자(Cache)에 담는다. 바뀐 파일만 새로 받고, 이름표(git sha1)가 다르면 담지 않는다.
+- `sw.js`: 화면을 열 때 인터넷이 되면 늘 새것, 안 되거나 4초보다 느리면 담아 둔 상자. 담아 둔 화면은 `<base href="~<이름표>/">`로 열려 그 상자의 파일만 쓴다. 그래서 새 버전과 옛 버전이 섞이지 않는다.
+- 경로는 `document.baseURI` 기준으로 쓴다. 주소창 기준이 필요한 곳은 `Offline.js`의 `ROOT`뿐이다.
+- `index.html`의 `<meta name="version">`과 `files.json`은 `node tools/preload.mjs`가 만든다. `node tools/preload.mjs --check`로 확인.

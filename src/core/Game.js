@@ -1,5 +1,6 @@
 // 게임 상태 기계 + 메인 루프 + 진행/점수. UI/오디오/월드를 잇는 허브.
 import * as THREE from 'three';
+import { Offline } from './Offline.js';
 import { Renderer, down, UP, deviceQuality } from './Renderer.js';
 import { Input } from './Input.js';
 import { Save } from './Save.js';
@@ -48,6 +49,7 @@ export class Game {
     this.guideTarget = null;
     this.player = new Player(this);
     this.stage = new Stage(this);
+    this.offline = new Offline(this);
     this.ui = new UI(this);
     this.applyOutfit();
     this.time = 0;

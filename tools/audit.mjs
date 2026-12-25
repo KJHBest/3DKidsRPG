@@ -195,7 +195,7 @@ try {
   bad++;
   console.log('실패:', e.message);
 }
-check(preloadFresh(), 'index.html의 modulepreload 목록이 코드와 맞음', 'node tools/preload.mjs 실행');
+check(preloadFresh(), 'index.html과 files.json의 목록이 지금 파일과 맞음', 'node tools/preload.mjs 실행');
 if (b.errors.length) {
   bad++;
   console.log('콘솔 에러:\n' + [...new Set(b.errors)].join('\n'));

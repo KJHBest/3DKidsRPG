@@ -11,7 +11,7 @@
 - 화면 글, 주석, 커밋 메시지는 한국어로 쉽고 짧게. 아이가 읽는 글은 다정한 반말.
 - 외부 주소에서 아무것도 불러오지 않는다. 라이브러리는 `vendor/`, 경로는 모두 상대 경로.
 - 예산: 드로우콜 260, 삼각형 35만, 월드 생성 3초. 아마존과 별나라는 거의 찼다.
-- `src/`의 파일을 더하거나 지웠으면 `node tools/preload.mjs`.
+- **배포되는 파일(`index.html`, `manifest.webmanifest`, `src/`, `assets/`, `vendor/`)을 조금이라도 고쳤으면 커밋 직전에 `node tools/preload.mjs`.** 빼먹으면 설치한 앱이 새 버전을 기기에 담지 못한다.
 - 월드를 고쳤으면 `node tools/route.mjs <world>`(봇 완주)와 `node tools/audit.mjs <world>`(부족 0)를 돌린다. Playwright가 필요하다.
 - 대사를 고치거나 더했으면 `node tools/voice/lines.mjs`를 돌리고 그 줄의 음성을 만든다(`tools/voice/README.md`).
 - 저장 형식(`mallang-slime-v1`)을 깨지 않는다. 새 칸은 `src/core/Save.js`에서 기본값을 채운다.
