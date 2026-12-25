@@ -35,8 +35,20 @@ function fence(b, c, height) {
   }
 }
 
+/** 별등이 있는 곳(켜는 순서는 자유) */
+const LAMPS = ['유리 별 정원', '달나라', '고래 바다'];
+
+/** 돌려주는 함수는 월드를 다 지은 뒤에 부른다: 하다 말고 나갔으면 켠 별등과 별자리를 이어 간다 */
 export function buildStory(b) {
   const rainbow = b.entity(new GreatRainbow(b.level));
+  const lamps = [];
+  const lamp = (o) => {
+    lamps.push(b.entity(new StarLamp(b, { ...o, key: 'plot:lamp' + lamps.length })));
+  };
+  const left = () => {
+    const where = LAMPS.filter((_, i) => lamps[i].active).join(', ');
+    return `아직 안 켠 별등이 있어! ${where}에 가 보자!`;
+  };
   const lit = (i, msg) => (game) => {
     rainbow.light(i);
     game.toast(msg);
@@ -44,29 +56,25 @@ export function buildStory(b) {
   // 유리 정원: 얼음벽 → 얼음 속 별등
   const [gx, gz] = gapPoint(COURT, COURT.r + 1.4);
   b.iceWall({ x: gx, z: gz, w: 8, h: 6, d: 1.6, ry: facing(COURT), blockW: 9.5 });
-  b.entity(
-    new StarLamp(b, {
-      x: COURT.x,
-      z: COURT.z,
-      el: 'fire',
-      name: '유리 별등',
-      onLit: lit(0, '유리 별등이 켜졌어! 무지개가 돌아온다!'),
-    }),
-  );
+  lamp({
+    x: COURT.x,
+    z: COURT.z,
+    el: 'fire',
+    name: '유리 별등',
+    onLit: lit(0, '유리 별등이 켜졌어! 무지개가 돌아온다!'),
+  });
   b.elementCoin('fire', -119, undefined, -47);
   b.elementCoin('fire', -103, undefined, -52);
   // 달나라: 불길 → 불길 속 별등
   const [cx, cz] = gapPoint(CRATER, CRATER.r + 1.4);
   b.fireWall({ x: cx, z: cz, w: 8, h: 5, d: 1.6, ry: facing(CRATER), blockW: 9.5 });
-  b.entity(
-    new StarLamp(b, {
-      x: CRATER.x,
-      z: CRATER.z,
-      el: 'water',
-      name: '달 별등',
-      onLit: lit(1, '달 별등이 켜졌어! 무지개가 돌아온다!'),
-    }),
-  );
+  lamp({
+    x: CRATER.x,
+    z: CRATER.z,
+    el: 'water',
+    name: '달 별등',
+    onLit: lit(1, '달 별등이 켜졌어! 무지개가 돌아온다!'),
+  });
   b.elementCoin('water', 110, undefined, 60);
   b.elementCoin('water', 122, undefined, 62);
   // 고래 바다: 물을 얼려 건너기 → 분수를 얼려 오르기 → 물기둥 속 별등
@@ -82,20 +90,18 @@ export function buildStory(b) {
     foam: 0xffffff,
   });
   b.geyser({ x: GEYSER[0], z: GEYSER[1], y: LAGOON.water - 0.4, h: 3.4, r: 1.5, color: 0xff9f8a });
-  b.entity(
-    new StarLamp(b, {
-      x: ROCK.x,
-      z: ROCK.z - 1.2,
-      el: 'ice',
-      name: '바다 별등',
-      onLit: lit(2, '바다 별등이 켜졌어! 무지개가 돌아온다!'),
-    }),
-  );
+  lamp({
+    x: ROCK.x,
+    z: ROCK.z - 1.2,
+    el: 'ice',
+    name: '바다 별등',
+    onLit: lit(2, '바다 별등이 켜졌어! 무지개가 돌아온다!'),
+  });
   b.elementCoin('ice', 118, undefined, -15);
   b.elementCoin('ice', 88, undefined, -36);
   b.elementCoin('ice', ROCK.x + 4, undefined, ROCK.z + 3);
   // 별 문
-  b.door({
+  const door = b.door({
     id: 'stardoor',
     x: DOOR[0],
     z: DOOR[1],
@@ -107,18 +113,28 @@ export function buildStory(b) {
     blockH: 13,
     color: 0x5a63b8,
     trim: 0xffcf5e,
-    hint: '별 문이 잠겨 있어. 별등 셋을 켜면 열려!',
+    more: left,
   });
   // 문 옆 섬 끝에서 다리로 뛰어 들어가지 못하게 다리 양옆을 높이 막는다
   for (const side of [-1, 1]) b.wall(DOOR[0] + side * 4.5, b.heightAt(...DOOR) - 1, DOOR[1] - 14, 0.6, 16, 28);
   fence(b, COURT, 22);
   fence(b, CRATER, 34);
   // 별자리 + 별 계단 + 무지개 문
-  const goal = b.goal({ x: 0, z: -186, y: b.heightAt(0, -186), locked: true });
-  b.entity(new Constellation(b, { spots: STARS, steps: STEPS, onDone: () => (goal.unlock(), b.party?.open()) }));
+  const goal = b.goal({ x: 0, z: -186, y: b.heightAt(0, -186), locked: true, hint: () => (constellation.awake ? '별자리 광장의 별 셋을 불, 물, 얼음으로 깨우면 문이 열려!' : left()) });
+  const constellation = b.entity(new Constellation(b, { spots: STARS, steps: STEPS, onDone: () => (goal.unlock(), b.party?.open()) }));
   b.elementCoin('fire', -8, undefined, -103);
   b.elementCoin('water', 0, undefined, -101);
   b.elementCoin('ice', 8, undefined, -103);
+  return () => {
+    lamps.forEach((l, i) => {
+      if (!b.did(l.o.key)) return;
+      l.resume();
+      rainbow.light(i);
+    });
+    const n = lamps.filter((l) => !l.active).length;
+    door.resume(n);
+    constellation.resume(n, (key) => b.did(key));
+  };
 }
 
 const lampLit = (i) => (g) => g.level.entities.filter((e) => e.constructor === StarLamp)[i].lit > 0;

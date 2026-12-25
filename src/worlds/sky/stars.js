@@ -15,6 +15,7 @@ class SleepyStar {
   constructor(b, x, z, el, group) {
     this.el = el;
     this.need = el;
+    this.key = 'plot:star-' + el;
     this.group = group;
     this.reacts = [el];
     this.active = true;
@@ -76,7 +77,14 @@ class SleepyStar {
       life: 1.4,
     });
     game.onSolved(this, true);
+    game.level.remember(this.key);
     this.group.wake(game);
+  }
+  /** 전에 깨운 별은 깨어 있는 채로 시작한다 */
+  resume() {
+    this.active = this.dim.visible = false;
+    this.lit.visible = true;
+    this.k = 1;
   }
   update(dt, t) {
     if (!this.active) this.k = Math.min(1, this.k + dt);
@@ -146,6 +154,21 @@ export class Constellation {
     this.onDone?.(game);
     const s = this.steps[2].g.position;
     game.showSpot?.(s.clone(), 0);
+  }
+  /** 별등 셋을 켠 뒤라면 깨운 별도 이어 간다. 셋 다 깨웠으면 별 계단이 이미 놓여 있다 */
+  resume(lamps, did) {
+    this.lamps = lamps;
+    if (!this.awake) return;
+    for (const s of this.stars) {
+      if (!did(s.key)) continue;
+      s.resume();
+      this.woke++;
+    }
+    if (this.woke < 3) return;
+    this.done = this.line.visible = true;
+    this.k = 99;
+    for (const s of this.steps) s.g.visible = s.col.enabled = true;
+    this.onDone?.(null);
   }
   /** 밟는 순서대로 '작은 별' 한 소절. 한 칸 오를 때마다 음도 이어진다 */
   _tune(dt, game) {

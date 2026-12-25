@@ -458,6 +458,7 @@ export class Game {
     const first = !w.cleared;
     const best = L.score > w.bestScore;
     w.cleared = true;
+    if (w.woke) w.woke = w.woke.filter((k) => !k.startsWith('plot:')); // 다음에 오면 줄거리를 새로 논다
     w.bestScore = Math.max(w.bestScore, L.score);
     w.bestTime = w.bestTime ? Math.min(w.bestTime, L.time) : L.time;
     if (first) this.giveCoins(BONUS.clear);

@@ -647,6 +647,10 @@ export class WorldBuilder {
     this.level.quests.push(q);
     return q;
   }
+  /** 전에 level.remember(key)로 적어 둔 것인가 */
+  did(key) {
+    return !!this.game.save.world(this.level.def.id).woke?.includes(key);
+  }
   /**
    * 전에 해낸 물건들의 key 목록. 개수는 할 일의 숫자와 늘 같다. quest()로 할 일을 만든 뒤에 부른다.
    * 여럿을 모아 길이나 별을 여는 곳은 이것으로 이어 가야 한다. 안 그러면 할 일은 '완료'인데 길은 닫혀 있게 된다

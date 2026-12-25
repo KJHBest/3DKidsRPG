@@ -62,7 +62,7 @@ function flames() {
 }
 
 export class StarLamp {
-  /** o:{x,z,el(필요한 속성), i(무지개 줄 번호), name, onLit(game)} */
+  /** o:{x,z,el(필요한 속성), key(저장에 적는 이름), i(무지개 줄 번호), name, onLit(game)} */
   constructor(b, o) {
     this.o = o;
     this.reacts = [o.el];
@@ -129,8 +129,16 @@ export class StarLamp {
     });
     game.audio.sfx('ignite');
     game.onSolved(this);
+    game.level.remember(this.o.key);
     game.level.signal('stardoor', game);
     this.o.onLit?.(game);
+  }
+  /** 전에 켠 별등은 켜진 채로 시작한다 */
+  resume() {
+    this.active = false;
+    this.lit = 1;
+    this.beam.visible = true;
+    this.badge.visible = false;
   }
   update(dt, t) {
     this.cool = (this.cool ?? 0) - dt;

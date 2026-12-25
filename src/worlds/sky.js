@@ -80,7 +80,7 @@ export default {
     skyLife(b);
     skyWhales(b);
     buildQuests(b);
-    buildStory(b);
+    const resume = buildStory(b);
     for (const zone of [
       buildRanch,
       buildVillage,
@@ -102,6 +102,7 @@ export default {
     catchFalls(b);
     b.entity(new MoonAir(b));
     b.entity(new SafeLanding());
+    resume();
   },
   onStart(game) {
     if (!game.debug) playIntro(game);

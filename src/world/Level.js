@@ -330,12 +330,15 @@ export class Level {
     this.game.addScore(50);
   }
   /**
-   * 길이나 별을 여는 데 쓰는 물건(별 전등, 추억 섬…)을 해냈다고 적는다. progress()보다 먼저 부른다(저장은 그때 함께 된다).
-   * 다시 들어왔을 때 b.resumed()로 이어 간다. key는 월드 안에서 겹치지 않는 글자
+   * 길이나 별을 여는 데 쓰는 물건(별 전등, 추억 섬…)을 해냈다고 적는다. 할 일이 있으면 progress()보다 먼저 부른다.
+   * 다시 들어왔을 때 할 일이 있으면 b.resumed(), 없으면 b.did()로 이어 간다. key는 월드 안에서 겹치지 않는 글자.
+   * 'plot:'으로 시작하면 월드를 깰 때 지워져서, 다음에는 처음부터 새로 논다
    */
   remember(key) {
     const list = (this.game.save.world(this.def.id).woke ??= []);
-    if (!list.includes(key)) list.push(key);
+    if (list.includes(key)) return;
+    list.push(key);
+    this.game.save.write();
   }
   /** 할 일 진행. 이미 끝났거나 없는 id면 무시 */
   progress(id, n = 1) {

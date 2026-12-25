@@ -714,12 +714,22 @@ export class Door {
     const left = this.needs - this.n;
     if (left <= 0) return;
     const more = `화로 ${left}개에 불을 ${this.n ? '더 ' : ''}붙이면 열릴 것 같아!`;
-    p.game.hint('door' + this.id + this.n, (!this.n && this.o.hint) || `잠긴 문이야. ${more}`);
+    p.game.hint('door' + this.id + this.n, this.o.more?.() ?? ((!this.n && this.o.hint) || `잠긴 문이야. ${more}`));
+  }
+  _gem() {
+    this.gems[this.n].material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb040).multiplyScalar(2) });
+    this.n++;
+  }
+  /** 전에 n개를 켜 두었다. 다 켰으면 소리와 장면 없이 열려 있다 */
+  resume(n) {
+    while (this.n < Math.min(n, this.needs)) this._gem();
+    if (this.n < this.needs) return;
+    this.t = 1;
+    this.col.enabled = this.panel.visible = false;
   }
   signal(game) {
     if (this.n >= this.needs) return;
-    this.gems[this.n].material = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb040).multiplyScalar(2) });
-    this.n++;
+    this._gem();
     const left = this.needs - this.n;
     if (left > 0) {
       const pips = '●'.repeat(this.n) + '○'.repeat(left);
@@ -1297,6 +1307,8 @@ export class Goal {
       this.told = true;
       game.toast(this.locked ? '무지개 문이야! 그런데 아직 잠들어 있네…' : '무지개 문이 보여! 들어가면 성공이야!');
     }
+    // 잠긴 문 앞에 서면 무엇을 더 해야 하는지 알려 준다
+    if (this.locked && this.o.hint && near(this.pos, game.player.pos, 7)) game.hint('goal' + this.o.hint(), this.o.hint());
     this.halo.material.opacity = this.locked ? 0.08 : 0.4;
     if (!this.locked && Math.random() < dt * 12 && near(this.pos, game.player.pos, 60))
       game.particles.burst({
