@@ -140,13 +140,17 @@ export function maze({ b, k, T, X }) {
   b.zone({ id: 'maze', name: '장미 미로', x: MAZE.x, z: MAZE.z, r: 48, icon: 'flower', color: 0xff8fb8 });
   const list = hedges(k);
   blooms(b, list);
-  BUDS.forEach(([i, j], n) => {
+  const roses = BUDS.map(([i, j], n) => {
     const [x, z] = at(i, j);
-    X.rosebud({ x, z, i: n, group: 'maze-roses', of: BUDS.length, opens: 'rosegate', quest: 'rose' });
+    return X.rosebud({ x, z, i: n, group: 'maze-roses', of: BUDS.length, opens: 'rosegate', quest: 'rose' });
   });
   // 가운데 별 정자
   const { x, z } = MAZE;
-  X.roseCage({ x, z, r: 5.4, id: 'rosegate' });
+  const cage = X.roseCage({ x, z, r: 5.4, id: 'rosegate' });
+  // 하다 말고 나갔으면 이어서 한다
+  const done = b.resumed('rose', roses.map((r) => r.key)); // prettier-ignore
+  for (const r of roses) if (done.includes(r.key)) r.resume();
+  if (done.length === roses.length) cage.resume();
   k.put(P.greenhouseRibs(4.6, 6.4, 8), { x, z }, { col: false, far: true });
   k.put(LP.merge([LP.cyl(2.1, 2.4, 0.4, 14, C.stoneLt), LP.cyl(1.3, 1.6, 0.4, 12, C.trim).translate(0, 0.4, 0)]), {
     x,

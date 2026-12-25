@@ -181,9 +181,11 @@ class Memory extends Toy {
   }
   sim(dt, game) {
     const p = game.player;
-    if (this.awake || p.state !== 'play' || p.mounted || !p.onGround || this.flat(p.pos) > 5.4 || !this.level_(p, -1, 3)) return;
+    // 섬에 발을 들이면 깨어난다. 폴짝폴짝 뛰는 중이거나 구름차로 낮게 떠 있어도 된다
+    if (this.awake || p.state !== 'play' || p.mounted || this.flat(p.pos) > 8.5 || !this.level_(p, -1.5, 6)) return;
     this.awake = true;
     this.mark = null;
+    this.level.remember(this.o.world);
     this.w.v = 5;
     game.audio.sfx('star');
     this.kit.note(this.ring.n * 2);
@@ -191,6 +193,13 @@ class Memory extends Toy {
     game.toast(NAME[this.o.world]);
     this.finish(game, { coins: 3 });
     this.ring.wake(game, this.pos);
+  }
+  /** 전에 깨운 섬은 깨어 있는 채로 시작한다 */
+  resume() {
+    this.awake = true;
+    this.mark = null;
+    this.first = false;
+    this.k = 1;
   }
   pose(t) {
     const x = clamp(this.w.x, -0.4, 0.5);
@@ -242,12 +251,21 @@ class Ring {
       return { g, col };
     });
   }
+  /** 깨어 있는 섬의 수는 할 일의 숫자와 늘 같다. 다 했으면 길도 열려 있다 */
+  resume(memories, done) {
+    for (const m of memories) if (done.includes(m.o.world)) m.resume();
+    this.n = done.length;
+    if (this.n === memories.length) this.open();
+  }
+  open() {
+    this.steps.forEach((s) => (s.col.enabled = s.g.visible = true));
+  }
   wake(game, at) {
     if (this.n < MEMORY.length - 1) this.helper.woke(game, at);
     if (++this.n < MEMORY.length) return;
     game.toast('추억을 모두 깨웠어! 가운데 별섬으로 가는 길이 생겼어!');
     game.audio.sfx('solve');
-    this.steps.forEach((s) => (s.col.enabled = s.g.visible = true));
+    this.open();
     game.showSpot?.(this.steps[0].g.position.clone(), 0);
   }
   update(dt, t) {
@@ -260,8 +278,10 @@ export function memoryRing(b) {
   b.toy.kit.boot();
   const ring = b.entity(new Ring(b));
   ring.helper = b.entity(new MemoryHelper(b));
-  for (const s of MEMORY)
+  const memories = MEMORY.map((s) =>
     b.toy.kit.add(
       new Memory(b.toy.kit, b.toy.kit.at({ x: s.x, z: s.z, world: s.world, ry: Math.PI / 2 - s.a, quest: 'memory' }), ring),
-    );
+    ),
+  );
+  ring.resume(memories, b.resumed('memory', MEMORY.map((s) => s.world)));
 }

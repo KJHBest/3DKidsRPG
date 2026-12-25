@@ -98,6 +98,14 @@ export class SleepingWhale {
     });
     for (let i = 0; i < 9; i++) game.after(3.3 + i * 0.16, () => this.spout(game, 40, 21, 1.1));
   }
+  /** 하다 만 만큼 이어서 한다. 다 녹였으면 장면 없이 이미 깨어 있다 */
+  resume(n) {
+    this.got = n;
+    if (n < this.need) return;
+    this.waking = true;
+    this.awake = 1;
+    this.onWake?.(null);
+  }
   update(dt, t, game) {
     if (this.awake) {
       this.awake = Math.min(1, this.awake + dt * 0.7);
@@ -196,7 +204,14 @@ export class IceLock {
       life: 1.2,
       gravity: -9,
     });
+    game.level.remember(this.o.key);
     game.level.signal(this.o.link, game);
+  }
+  /** 전에 녹인 자물쇠는 없는 채로 시작한다 */
+  resume() {
+    this.active = this.col.enabled = this.g.visible = false;
+    this.mark = null;
+    this.gone = 1;
   }
   hit(el, game) {
     game.audio.sfx('gate_hit');
@@ -333,9 +348,11 @@ export class Blizzard {
   onContact(p) {
     p.game.hint('snow-blizzard', '휘이잉! 눈보라가 너무 세. 고래 푸우를 깨워서 도와 달라고 하자!');
   }
-  lift() {
+  /** now: 갈라지는 모습 없이 처음부터 걷혀 있다 */
+  lift(now) {
     this.on = false;
     this.col.enabled = false;
+    if (now) this.m.visible = this.grain.visible = false;
   }
   update(dt, t, game) {
     const g = this.uniforms.uGap;

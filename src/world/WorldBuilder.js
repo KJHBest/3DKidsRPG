@@ -647,6 +647,18 @@ export class WorldBuilder {
     this.level.quests.push(q);
     return q;
   }
+  /**
+   * 전에 해낸 물건들의 key 목록. 개수는 할 일의 숫자와 늘 같다. quest()로 할 일을 만든 뒤에 부른다.
+   * 여럿을 모아 길이나 별을 여는 곳은 이것으로 이어 가야 한다. 안 그러면 할 일은 '완료'인데 길은 닫혀 있게 된다
+   */
+  resumed(id, keys) {
+    const n = this.level.quests.find((q) => q.id === id)?.n ?? 0;
+    const was = this.game.save.world(this.level.def.id).woke ?? [];
+    // 무엇을 했는지 적지 않던 옛 저장은 앞에서부터 채운다
+    const list = [...keys].sort((a, b) => was.includes(b) - was.includes(a)).slice(0, n);
+    for (const k of list) this.level.remember(k);
+    return list;
+  }
 
   finish() {
     for (const [key, list] of this.buckets) {

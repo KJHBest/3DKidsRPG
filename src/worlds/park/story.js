@@ -92,6 +92,7 @@ export class Story {
     game.toast(LAMPS[id].say);
     game.audio.sfx('whistle');
     game.giveCoins(5);
+    this.level.remember(id);
     this.level.progress('lamp');
     const from = lamp.pos.clone().setY(lamp.pos.y + 6.4);
     const m = this.b.mesh(star(0.9, 0.4, LAMPS[id].color), 'glow', false);
@@ -100,6 +101,25 @@ export class Story {
     this.level.scene.add(m);
     this.comets.push({ id, m, from, to: SOCKETS[id].clone(), t: 0, T: 3.2 + from.distanceTo(SOCKETS[id]) / 45 });
     if (this.lit.size === 3) this.ready = true;
+  }
+  _seat(id) {
+    const s = this.sockets[id];
+    s.off.visible = false;
+    s.on.visible = s.halo.visible = true;
+  }
+  /** 하다 만 만큼 이어서 한다. 다 끝낸 월드에 다시 오면 처음부터 새로 켜며 논다 */
+  resume() {
+    if (this.b.game.save.world(this.level.def.id).cleared) return;
+    const done = this.b.resumed('lamp', ORDER);
+    for (const id of done) {
+      this.lit.add(id);
+      this.lamps[id].light();
+      this._seat(id);
+    }
+    this.landed = done.length;
+    if (this.landed < 3) return;
+    this.ready = this.opened = true;
+    for (const f of this.onOpen) f(null);
   }
   update(dt, t, game) {
     for (const id of ORDER)
@@ -125,9 +145,7 @@ export class Story {
       if (k < 1) continue;
       c.done = true;
       this.level.scene.remove(c.m);
-      const s = this.sockets[c.id];
-      s.off.visible = false;
-      s.on.visible = s.halo.visible = true;
+      this._seat(c.id);
       this.landed = (this.landed ?? 0) + 1;
       game.audio.sfx('star');
       if (this.landed === 3) this.open(game);

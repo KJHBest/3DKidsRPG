@@ -82,6 +82,7 @@ export default {
 ### 구역 · 할 일 · 표시 (공용 API)
 - `b.zone({id,name,x,z,r,icon?,color?})`: 처음 들어가면 이름이 뜨고 지도에 열린다.
 - `b.quest({id,title,need,reward,icon?})` → `level.progress(id, n=1)`. 키트의 모든 놀이·기구는 `quest:'id'` 옵션을 받아 끝날 때 스스로 진행시킨다. 전부 끝내면 `save.world(id).perfect`와 월드 한정 꾸미기를 준다.
+- **여럿을 모아 길·문·별을 여는 곳**은 나갔다 와도 이어지게 한다: 하나 해낼 때 `progress()`보다 먼저 `level.remember(key)`, 월드를 만들 때 `b.resumed(questId, keys)`가 주는 것들을 이미 해낸 상태로 둔다. 안 그러면 할 일은 '완료'인데 길은 닫혀 있다.
   이미 끝낸 할 일은 완료된 채 시작한다 → 진행을 막는 문은 할 일 완료가 아니라 `link`/`onDone`에 건다. 중간 숫자는 저장하지 않는다.
 - `b.zone`에 `y, dy`를 주면 높이가 다른 층을 구별한다(기본 위아래 14m).
 - `b.checkpoint({x,z, r?=9, dy?=4, yaw?, name?})`: 달려 지나가기만 해도 켜진다. 이름을 안 주면 그 구역 이름. 부활·순간이동 자리(`spot`)는 깃발이 아니라 **처음 안전하게 선 자리**라 최대 `r`만큼 떨어질 수 있다. 낭떠러지 옆이면 `r`을 줄인다.

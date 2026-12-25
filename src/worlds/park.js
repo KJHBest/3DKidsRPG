@@ -142,6 +142,7 @@ export default {
     buildBackdrop(b);
     buildGrass(b);
     guide(b);
+    story.resume();
     lights.finish();
     shadowsNearby(b);
   },

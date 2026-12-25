@@ -60,6 +60,7 @@ export class Rosebud extends Toy {
     super(kit, o, { size: 3, aimY: 1.2 });
     this.mark = { icon: 'flower', label: '잠자는 장미' };
     this.i = o.i ?? 0;
+    this.key = 'rose' + this.i;
     const c = COLORS[this.i % COLORS.length];
     this.c = c;
     this.part(kit.geo('rose-bed', bed));
@@ -93,6 +94,7 @@ export class Rosebud extends Toy {
     this.closed.show(false);
     this.w.v = 6;
     this.mark = null;
+    this.level.remember(this.key);
     const g = this.kit.group(this.o.group);
     g.n = (g.n ?? 0) + 1;
     game.audio.sfx('grow');
@@ -102,6 +104,16 @@ export class Rosebud extends Toy {
     const need = this.o.of ?? 5;
     game.toast(g.n >= need ? '장미가 모두 깨어났어! 가운데 정자가 열렸다!' : `아함~ 잘 잤다! 장미 ${g.n}/${need}`);
     if (g.n === need && this.o.opens) this.level.signal(this.o.opens, game);
+  }
+  /** 전에 깨운 장미는 핀 채로 시작한다 */
+  resume() {
+    this.awake = true;
+    this.first = false;
+    this.mark = null;
+    this.opened.show(true);
+    this.closed.show(false);
+    const g = this.kit.group(this.o.group);
+    g.n = (g.n ?? 0) + 1;
   }
   draw(dt, t) {
     this.w.step(dt);
@@ -159,6 +171,12 @@ export class RoseCage extends Toy {
     this.col.enabled = false;
     game.audio.sfx('solve');
     game.showSpot?.(this.aim, Math.PI);
+  }
+  /** 전에 연 울타리: 처음부터 내려가 있다 */
+  resume() {
+    this.t = 1;
+    this.col.enabled = false;
+    this.g.visible = false;
   }
   draw(dt) {
     if (!this.t || this.t >= 1) return;

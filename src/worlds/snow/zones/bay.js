@@ -92,19 +92,18 @@ export function bay(b, R) {
   const poo = new SleepingWhale(b, Z, {
     tail,
     onWake: (game) => {
-      storm.lift();
+      storm.lift(!game);
       spout.r = 1.8;
       spout.rings.forEach((m) => (m.visible = true));
     },
   });
   b.level.whale = b.entity(poo);
   b.level.storm = storm;
-  for (const [x, z] of [
+  const locks = [
     [0, -56],
     [-62, -52],
     [62, -52],
-  ])
-    new IceLock(b, { x, z, link: 'poo' });
+  ].map(([x, z], i) => new IceLock(b, { x, z, link: 'poo', key: 'lock' + i }));
   // 양쪽 자물쇠는 큰길의 불에서 멀다: 다른 속성으로 왔어도 바로 앞에서 다시 불이 된다
   b.elementCoin('fire', -53, null, -45);
   b.elementCoin('fire', 53, null, -45);
@@ -115,6 +114,12 @@ export function bay(b, R) {
   spout.r = 0;
   spout.rings.forEach((m) => (m.visible = false));
   b.star(h.x, h.y + 7.4, h.z);
+  // 하다 말고 나갔으면 이어서 한다. 다 끝낸 월드에 다시 오면 처음부터 새로 깨우며 논다
+  if (!b.game.save.world(b.level.def.id).cleared) {
+    const done = b.resumed('whale', locks.map((q) => q.o.key)); // prettier-ignore
+    for (const q of locks) if (done.includes(q.o.key)) q.resume();
+    poo.resume(done.length);
+  }
 
   T.fish({ x: 28, z: -72, y: 0, r: 4, n: 3, water: false });
   T.fish({ x: -52, z: -80, y: 0, r: 3.4, n: 3, water: false });

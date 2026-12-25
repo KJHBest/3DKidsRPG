@@ -222,7 +222,7 @@ export function buildStage(b, story) {
     want = 1;
     wall.enabled = false;
     goal.unlock();
-    show.start(26, game);
+    if (game) show.start(26, game); // 전에 열어 둔 막이면 잔치는 빼고
   });
 
   b.checkpoint({ x: -8.4, z: -121.6, r: 13, name: '불꽃놀이 무대' });
